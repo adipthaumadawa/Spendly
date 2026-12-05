@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Spendly.Base" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F5FDFB</item>
+    </style>
+    <style name="Theme.Spendly" parent="Theme.Spendly.Base" />
+</resources>

@@ -1,0 +1,7 @@
+# Start Spendly development with Codex
+
+Extract this ZIP directly into the existing AndroidStudioProjects/Spendly root (same directory as gradlew, app/, settings.gradle.kts). It contains only development guidance and selected prototype screenshots; it does not replace existing Android project code. Do not extract over an existing AGENTS.md without reviewing it. Keep reference materials local and don't publish them without permission.
+
+Start a fresh Codex session in the project directory so it reads AGENTS.md. Use workspace-write permissions, not unrestricted machine access. Paste the following first implementation task:
+
+Read AGENTS.md and all supporting Markdown files. Inspect references/ images, existing source and Gradle files. Verify the successful baseline build and Git status; if not a repository, verify .gitignore excludes local.properties, caches, generated builds and secrets, then initialize local Git (no remote push). Implement Roadmap milestone 1 only: Spendly theme, reusable Compose components, navigation shell with Home/Activity/Goals/Profile and raised Add action, and a Home scaffold based on revised screenshots. Use a true empty state for production, demo data only in previews/tests. Do not implement fake finance features or sign-in. Preserve compile SDK 37, target 36, min 24 and working toolchain. Build and run applicable tests; summarize changes and any visual limitations. Stop after milestone 1 for review.

@@ -1,0 +1,60 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Local build state, signing material, and private design references
+/.kotlin/
+/references/
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
+*.p12
+*.key
+keystore.properties
+secrets.properties
+
+# IDE and machine-specific Android SDK state
+/.idea/
+sdk.properties
+
+# Generated Android packages and local financial data
+build/
+*.apk
+*.aab
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.preferences_pb
+
+# Credentials, signing exports, and service configuration
+credentials.json
+credentials-*.json
+service-account*.json
+google-services.json
+*.pfx
+
+# Private research and source design material
+/research/
+/private-research/
+/research-material/
+*.fig

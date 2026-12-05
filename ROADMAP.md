@@ -1,0 +1,55 @@
+# Implementation milestones
+
+0. Baseline: inspect existing app; debug build already reported successful; verify Git ignore rules and initialize local repo if absent. No remote push.
+1. Foundation: theme tokens, typography, reusable components, navigation shell and Home scaffold matching revised reference. Preview-only sample data in Compose previews/tests, production empty state. Run debug build. Stop and request UI feedback.
+2. Onboarding: skippable language/allowance/categories/reminders setup; DataStore persistence. No fake authentication. Test restart and navigation.
+3. Core ledger: Room, transactions and categories, income/expense methods/keypad/review/save, edit/delete, real Home balance and Activity history. Test persistence and arithmetic.
+4. Reports and automatic categorisation: daily/weekly/monthly/category totals, search/filter, editable local suggestions. This completes Must scope; verify real totals.
+5. Budget and savings: category limits, non-blocking warnings, goals, contributions, period progress. Implement and test the accounting policy before contributions.
+6. Localization/reminders/accessibility: English/Sinhala, optional Tamil; notifications with opt-in, accessibility font/contrast, device tests. Finish Should scope.
+7. Later: charts, dark mode, rewards, garden/streaks, text/voice/scan; opt-in assistant and authentication/cloud only with separate consent and feasibility review.
+8. Release: manual UI review against final Figma, tests and privacy review, signed release preparation (user controls keys), APK/AAB distribution only if requested.
+
+At each milestone: implement narrowly, run build/tests, summarize screenshots or visual differences, changed files, limitations, and next suggested task. Never attempt the entire app in one unreviewed pass.
+
+## Milestone 1 refinement progress
+
+The approved final Figma frames now drive the native Compose Home, navigation shell, and entry layouts. The implementation uses the verified light gradients and ink, Inter Regular and Semi Bold, the Playfair Display Activity heading, original Figma glyphs converted to Android vectors, and the original neutral allowance flower (component `251:2841`). Font license notices are bundled in `app/src/main/assets/licenses/`.
+
+Home Add Expense and center Add open the dedicated method chooser. Keypad opens a read-only expense layout. Add Income opens a separate read-only income layout. Back returns to the previous destination and retains the originating tab. Home also links to the Notifications shell and to Activity through See all.
+
+Intentional differences from the populated prototype
+
+- Home uses a generic greeting, honest empty states, and the original neutral flower as decoration. The balance card grows with its contents. Spending totals, progress, privacy, suggestions, streaks, savings insights, and the companion depend on later milestones.
+- The bottom bar uses a minimum 48 dp touch target and preserves system insets. It retains selected accessibility semantics with the default Figma appearance.
+- Entry layouts show an explicit availability message and disable transaction submission. Text, Scan and Voice are visibly unavailable. Last used, sample suggestions, selected categories and demo amounts are omitted.
+- Activity, Goals, Profile and Notifications retain shell states. Locale-specific typography and preference behavior follow their feature milestones.
+
+Verification completed with the existing Gradle and SDK configuration. Debug assembly passed, the JVM suite passed 1 test, and the connected suite passed all 4 tests on Android 16 in a standalone offline Gradle rerun. The first connected attempt was inconclusive when a direct ADB fallback overlapped it. The final run covered the empty Home, tab selection, both Add routes, back navigation, and disabled entry submission. Manual screenshot comparison, TalkBack, and multi-device font scaling were outside this verification pass.
+
+## Milestone 2 onboarding and preferences
+
+- Implemented the final Figma Splash and locale selection, English/Sinhala/Tamil Welcome variants, the allowance overview and keypad, the category picker and custom category form, reminder setup and its permission sheet, and the Penny introduction. The key English frames are `92:2723`, `92:2742`, `92:2773`, `92:4733`, `92:4769`, `92:4828`, `92:4866`, `92:4918`, `92:4963`, `92:5001`, and `92:2927`. The app uses original logo and Penny artwork exported from individual Figma layers.
+- Persisted completed setup steps, language, allowance minor units and period, selected built-in and custom categories, reminder opt-in/time, and text size with Android Preferences DataStore. Onboarding returns to the last saved step after relaunch and opens Home once complete. Profile (Figma `92:6646`) edits these preferences and links to the daily reminder settings based on `92:3736` and `92:3785`.
+- Reminder delivery is opt-in through the Android notification permission flow. It uses a local inexact daily alarm, reschedules on reboot and time changes, and opens Add Expense from the notification. Actual delivery can be delayed by Android. Preferences remain local and the preferences file is excluded from Android cloud backup.
+- Intentional differences include a custom 1–365 day allowance period beyond Figma’s weekly and monthly choices, blank allowance values before input, Android-native keyboard and permission handoff, and an opt-in reminder default. Welcome leads directly into local setup. Authentication, PIN/biometrics, active AI/voice companion, special-case reminder types, and the prototype-only appearance and mixed-language switches remain deferred. Home acknowledges a saved allowance while the ledger balance remains empty. Allowance preferences create no income or expense records.
+
+Verification on Android 16 used `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest --console=plain --offline`. Debug assembly passed, all 3 JVM tests and all 6 connected tests passed. Tests covered monetary validation and overflow, persisted custom allowance and preferences, reopening from disk into Home, live Tamil selection in Profile, and Milestone 1 navigation. The final rerun passed after retaining the Activity result registry when applying the app locale. Actual timed notification delivery, device-wide large-text and TalkBack review, and pixel comparison across devices were outside the test pass.
+
+## Milestone 3 functional ledger
+
+- Implemented Room transactions and categories, exported schema version 1, and reactive Home and Activity data. Added Room, KSP and Java date desugaring through the existing version catalog with the existing Android SDK, AGP and Gradle versions.
+- Implemented keypad and manual text entry, built-in and custom category choices, local suggestions, date, note, payment selection, editable expense review, income entry, and save confirmation. Activity supports grouped history, basic search and category filters, details, correction and confirmed deletion. Quick add opens review using real expense templates.
+- The live Figma Home, Add method, Keypad, Review, Income, Activity, Detail and confirmation frames guide the native layouts. Intentional differences include separate actual-balance and remaining-allowance labels, Android date selection, a decimal key, local-storage status, and live empty states. Text supports direct manual entry. Voice and receipt scanning are visibly unavailable. Reports, savings, garden and assistant features stay outside this milestone.
+- The localized ledger uses the existing English, Sinhala and Tamil preferences. Allowance stays separate from financial records. See [ARCHITECTURE.md](ARCHITECTURE.md) for period, rounding, identity and duplicate-handling decisions.
+
+Verification used `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest --console=plain --offline`. Debug assembly passed, all 8 JVM tests passed, and all 9 connected tests passed on Android 16. That includes the production Activity launch, Room close/reopen, concurrent draft retry, review and quick-add discard, income, suggestion override, editing/deletion, and onboarding regressions. The existing NDK metadata and native debug-symbol warnings remain non-blocking. Manual pixel comparison and cross-device accessibility checks were outside this pass.
+
+## Milestone 4 Activity and reporting
+
+- Refined Activity against the final frame `92:5039` with original search and folder icons, grouped transaction cards, income and expense labels, combined category/type/date filters, and separate empty states. Report folders follow `92:5267` with grid and list modes, real report counts, and a period chooser. Budget and Savings remain Milestone 5 entry points without results.
+- Added daily, weekly, monthly, yearly and category reports with period navigation and links to contributing ledger records. Summaries include total income, expenses, net, average daily spending, and comparison against the preceding equivalent period.
+- The native doughnut chart, category legend and table use the observed colors and layouts from frame `92:5318`. The requested trend is a labeled bar chart and table using the same palette because the inspected report frame has no separate trend layout. Android date and filter controls, extra requested totals, and omission of the prototype Export preview are intentional differences.
+- All calculations use Room data and update with ledger changes. English, Sinhala, and Tamil use the existing preference, locale date formatting and LKR labels. No chart library, database migration, runtime network service, or build configuration change was required.
+
+Verification used `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest --console=plain --offline`. The debug build passed, all 15 JVM tests passed, and all 11 connected tests passed on Android 16. An initial Activity test timed out before scrolling the keyboard-constrained list. The successful rerun explicitly scrolled to the search result. Manual pixel comparison across devices and TalkBack review were outside this verification pass.

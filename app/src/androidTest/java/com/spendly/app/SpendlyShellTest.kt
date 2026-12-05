@@ -1,0 +1,207 @@
+package com.spendly.app
+
+import android.app.Application
+import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.spendly.app.data.ledger.LedgerDatabase
+import com.spendly.app.data.ledger.RoomLedgerRepository
+import com.spendly.app.ui.navigation.SpendlyApp
+import com.spendly.app.domain.ledger.*
+import java.time.LocalDate
+import com.spendly.app.ui.screens.ledger.LedgerViewModel
+import com.spendly.app.ui.theme.SpendlyTheme
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+class SpendlyShellTest {
+    @get:Rule val compose = createComposeRule()
+    private val application = ApplicationProvider.getApplicationContext<Application>()
+    private val database = Room.inMemoryDatabaseBuilder(application, LedgerDatabase::class.java).build()
+    private val repository = RoomLedgerRepository(database)
+    private val model = LedgerViewModel(application, SavedStateHandle(), repository)
+    private val models = ViewModelStore().apply { put("ledger", model) }
+
+    @Before
+    fun launchShell() {
+        compose.setContent { SpendlyTheme { SpendlyApp(model) } }
+    }
+
+    @After
+    fun tearDown() {
+        models.clear()
+        database.close()
+    }
+
+    @Test
+    fun freshHomeShowsEmptyState() {
+        awaitText("No balance yet")
+        compose.onNodeWithText("Home").assertIsSelected()
+        compose.onNodeWithText("No transactions yet.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun tabsAndAddActionKeepSelectedDestination() {
+        compose.onNodeWithText("Activity").performClick()
+        awaitText("No transactions yet.")
+        compose.onNodeWithText("Goals").performClick()
+        compose.onNodeWithText("No savings goals yet.").assertIsDisplayed()
+        compose.onNodeWithText("Profile").performClick()
+        compose.onNodeWithText("Profile and settings").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Add").performClick()
+        compose.onNodeWithText("Keypad").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Profile and settings").assertIsDisplayed()
+    }
+
+    @Test
+    fun expenseReviewQuickAddIncomeAndHomeBalancesUseSavedRecords() {
+        awaitText("No balance yet")
+        click("Add Expense")
+        click("Keypad")
+        click("Food")
+        click("2")
+        click("5")
+        click("0")
+        click("Continue")
+        compose.onNodeWithText("Review expense").assertIsDisplayed()
+        assertTrue(runBlocking { repository.records.first() }.isEmpty())
+        click("Cash")
+        click("Save Expense")
+        awaitText("Rs. -250")
+        assertEquals(1, runBlocking { repository.records.first() }.size)
+
+        click("Food · Rs. 250")
+        compose.onNodeWithText("Review expense").assertIsDisplayed()
+        click("Cancel and discard")
+        assertEquals(1, runBlocking { repository.records.first() }.size)
+
+        click("Add Income")
+        click("Salary")
+        click("5")
+        click("0")
+        click("0")
+        click("Save Income")
+        awaitText("Rs. 250")
+        assertEquals(2, runBlocking { repository.records.first() }.size)
+    }
+
+    @Test
+    fun textSuggestionCanBeOverriddenAndSavedTransactionCanBeEditedAndDeleted() {
+        awaitText("No balance yet")
+        click("Add Expense")
+        click("Text")
+        compose.onNodeWithText("Amount · LKR").performScrollTo().performTextInput("18.50")
+        compose.onNodeWithText("Note (optional)").performScrollTo().performTextInput("Bus fare")
+        click("Suggested category: Transport · Use suggestion")
+        click("Other")
+        click("Continue")
+        click("Save Expense")
+        awaitText("Rs. -18.50")
+        assertEquals("preset:other", runBlocking { repository.records.first() }.single().categoryId)
+
+        compose.onNodeWithText("Activity").performClick()
+        click("Bus fare")
+        click("Edit")
+        click("Transport")
+        click("Continue")
+        click("Save changes")
+        awaitText("Expense details")
+        assertEquals("preset:transport", runBlocking { repository.records.first() }.single().categoryId)
+
+        click("Delete")
+        compose.onNodeWithText("Delete transaction?").assertIsDisplayed()
+        compose.onAllNodesWithText("Delete").onLast().performClick()
+        awaitText("No transactions yet.")
+        assertTrue(runBlocking { repository.records.first() }.isEmpty())
+    }
+
+    @Test
+    fun reportsReactToRoomUpdatesAndOpenContributingTransactions() {
+        compose.onNodeWithText("Activity").performClick()
+        click("Reports")
+        click("Daily")
+        click("Current period")
+        compose.onNodeWithText("No transactions in this period.").performScrollTo().assertIsDisplayed()
+
+        val today = LocalDate.now()
+        val transport = LedgerCategory("preset:transport")
+        val draft = EntryDraft(kind = TransactionKind.Expense, source = EntrySource.Keypad,
+            date = today.toEpochDay(), amount = "40", categoryId = transport.id, note = "Rail fare")
+        runBlocking {
+            assertNull(repository.save(draft, transport, today))
+            assertNull(repository.save(EntryDraft(kind = TransactionKind.Income, source = EntrySource.Keypad,
+                date = today.toEpochDay(), amount = "100", incomeSource = IncomeSource.Salary), null, today))
+        }
+        awaitText("Rs. 60")
+        val original = runBlocking { repository.records.first().single { it.id == draft.id } }
+        runBlocking {
+            assertNull(repository.save(draft.copy(amount = "60", originalUpdatedAt = original.updatedAt), transport, today))
+        }
+        awaitText("Rs. 40")
+
+        click("Table")
+        compose.onNodeWithText("Share").performScrollTo().assertIsDisplayed()
+        click("Transport")
+        awaitText("Category report: Transport")
+        compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        awaitText("Daily report")
+        click("Total spent")
+        click("Rail fare")
+        compose.onNodeWithText("Expense details").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Rail fare").assertIsDisplayed()
+
+        val changed = runBlocking { repository.records.first().single { it.id == draft.id } }
+        assertTrue(runBlocking { repository.delete(changed) })
+        awaitText("No transactions in this period.")
+    }
+
+    @Test
+    fun activitySearchAndTypeDateFiltersWorkTogether() {
+        val today = LocalDate.now()
+        val food = LedgerCategory("preset:food")
+        runBlocking {
+            assertNull(repository.save(EntryDraft(kind = TransactionKind.Expense, source = EntrySource.Keypad,
+                date = today.toEpochDay(), amount = "30", categoryId = food.id, note = "Campus snack"), food, today))
+            assertNull(repository.save(EntryDraft(kind = TransactionKind.Income, source = EntrySource.Keypad,
+                date = today.minusDays(1).toEpochDay(), amount = "100", incomeSource = IncomeSource.Salary,
+                note = "Campus stipend"), null, today))
+        }
+        compose.onNodeWithText("Activity").performClick()
+        compose.onNodeWithText("Search transactions or categories").performTextInput("stipend")
+        compose.onNodeWithTag("activity_history").performScrollToNode(hasText("Campus stipend"))
+        compose.onNodeWithText("Campus stipend").assertIsDisplayed()
+        compose.onNodeWithTag("activity_history").performScrollToNode(hasText("Filters"))
+        click("Filters")
+        selectRadio("Income")
+        selectRadio("Today")
+        click("Apply filters")
+        awaitText("No matching transactions.")
+        click("Clear filters")
+        awaitText("Campus snack")
+    }
+
+    private fun selectRadio(text: String) {
+        compose.onNode(hasText(text) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+            .performScrollTo().performClick()
+    }
+
+    private fun click(text: String) {
+        compose.onNodeWithText(text).performScrollTo().performClick()
+    }
+
+    private fun awaitText(text: String) {
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().size == 1 }
+    }
+}

@@ -1,0 +1,69 @@
+package com.spendly.app.ui.screens.onboarding
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.spendly.app.data.preferences.*
+import java.io.IOException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+internal class PreferencesViewModel(
+    application: Application,
+    private val repository: SpendlyPreferences,
+    onPreferencesChanged: (PreferencesState) -> Unit
+) : AndroidViewModel(application) {
+    constructor(application: Application) : this(
+        application, SpendlyPreferences(application), { scheduleReminder(application, it) }
+    )
+    private val _saveError = MutableStateFlow(false)
+    val saveError = _saveError.asStateFlow()
+    val preferences = repository.state.retryWhen { error, _ ->
+        if (error !is IOException) return@retryWhen false
+        _saveError.value = true
+        delay(1_000)
+        true
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun move(from: SetupStep, to: SetupStep) = save { repository.move(from, to) }
+    fun language(language: Language, setup: Boolean) = save { repository.setLanguage(language, setup) }
+    fun allowance(value: Allowance?, setup: Boolean, done: () -> Unit = {}) = save {
+        repository.saveAllowance(value, setup)
+        done()
+    }
+    fun categories(value: Set<Category>, names: Set<String>, setup: Boolean, done: () -> Unit = {}) = save {
+        repository.saveCategories(value, names, setup)
+        done()
+    }
+    fun textSize(size: TextSize) = save { repository.setTextSize(size) }
+    fun reminder(enabled: Boolean, hour: Int, setup: Boolean, done: () -> Unit = {}) = save {
+        repository.saveReminder(enabled, hour, setup)
+        done()
+    }
+
+    init {
+        viewModelScope.launch {
+            preferences.filterNotNull().distinctUntilChangedBy { it.reminderEnabled to it.reminderHour }.collect { value ->
+                onPreferencesChanged(value)
+            }
+        }
+    }
+
+    private fun save(action: suspend () -> Unit) {
+        viewModelScope.launch {
+            _saveError.value = false
+            try {
+                action()
+            } catch (_: IOException) {
+                _saveError.value = true
+            }
+        }
+    }
+}

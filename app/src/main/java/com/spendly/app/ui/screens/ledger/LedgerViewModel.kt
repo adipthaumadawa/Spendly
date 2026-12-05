@@ -1,0 +1,207 @@
+package com.spendly.app.ui.screens.ledger
+
+import android.app.Application
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.spendly.app.data.ledger.LedgerDatabase
+import com.spendly.app.data.ledger.LedgerRepository
+import com.spendly.app.data.ledger.RoomLedgerRepository
+import com.spendly.app.data.preferences.Category
+import com.spendly.app.data.preferences.PreferencesState
+import com.spendly.app.data.preferences.allowanceInput
+import com.spendly.app.domain.ledger.*
+import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+
+internal data class LedgerContent(
+    val day: LocalDate = LocalDate.now(),
+    val records: List<LedgerRecord> = emptyList(),
+    val categories: List<LedgerCategory> = emptyList(),
+    val choices: List<LedgerCategory> = emptyList(),
+    val summary: LedgerSummary = LedgerSummary(),
+    val loaded: Boolean = false,
+    val readError: Boolean = false
+)
+
+internal enum class LedgerResult { ExpenseSaved, IncomeSaved, Updated, Deleted }
+internal data class LedgerOperation(
+    val busy: Boolean = false,
+    val error: EntryError? = null,
+    val result: LedgerResult? = null
+)
+
+internal class LedgerViewModel(
+    application: Application,
+    private val savedState: SavedStateHandle,
+    private val repository: LedgerRepository
+) : AndroidViewModel(application) {
+    constructor(application: Application, savedState: SavedStateHandle) :
+        this(application, savedState, RoomLedgerRepository(LedgerDatabase.get(application)))
+
+    private val preferences = MutableStateFlow(PreferencesState())
+    private val day = MutableStateFlow(LocalDate.now())
+    private val loadError = MutableStateFlow(false)
+    private val _operation = MutableStateFlow(LedgerOperation())
+    val operation = _operation.asStateFlow()
+    val search = savedState.getStateFlow("activity_search", "")
+    val filters = savedState.getStateFlow("activity_filters", ActivityFilters())
+    val reportTable = savedState.getStateFlow("report_show_table", false)
+    val reportFolderList = savedState.getStateFlow("report_folder_list", false)
+    val reportSelection = savedState.getStateFlow<ReportSelection?>("report_selection", null)
+
+    fun searchFor(value: String) { savedState["activity_search"] = value }
+    fun setFilters(value: ActivityFilters) { savedState["activity_filters"] = value }
+    fun showReportTable(value: Boolean) { savedState["report_show_table"] = value }
+    fun showReportFolderList(value: Boolean) { savedState["report_folder_list"] = value }
+
+    fun openReport(period: ReportPeriod, categoryId: String? = null, anchor: LocalDate = day.value) {
+        savedState["report_selection"] = ReportSelection(period, anchor.toEpochDay(), categoryId)
+    }
+
+    fun changeReportDay(anchor: LocalDate) {
+        val current = reportSelection.value ?: return
+        openReport(current.period, current.categoryId, minOf(anchor, day.value))
+    }
+
+    fun moveReport(offset: Long) {
+        val current = reportSelection.value ?: return
+        val start = current.period.start(LocalDate.ofEpochDay(current.day))
+        changeReportDay(current.period.shifted(start, offset))
+    }
+
+    val draft = savedState.getStateFlow<EntryDraft?>("entry_draft", null)
+
+    val content = combine(
+        combine(repository.records, repository.categories, preferences, day) { records, categories, prefs, current ->
+            val choices = requestedCategories(prefs)
+            LedgerContent(current, records, (categories + choices).distinctBy { it.id },
+                choices, ledgerSummary(records, prefs.allowance, current), loaded = true)
+        }.retryWhen { error, _ ->
+            if (error !is Exception || error is CancellationException) return@retryWhen false
+            loadError.value = true
+            delay(1500)
+            true
+        }.onEach { loadError.value = false }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, LedgerContent()),
+        loadError
+    ) { state, failed -> state.copy(readError = failed) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, LedgerContent())
+
+    val report = combine(content, reportSelection) { data, selection ->
+        selection?.takeIf { data.loaded }?.let { financialReport(data.records, it, data.day) }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    init {
+        viewModelScope.launch {
+            preferences.map(::requestedCategories).distinctUntilChanged().collectLatest { choices ->
+                try {
+                    repository.ensureCategories(choices)
+                } catch (error: Exception) {
+                    if (error is CancellationException) throw error
+                    // Saving an expense also inserts its category atomically with the transaction.
+                }
+            }
+        }
+    }
+
+    fun applyPreferences(value: PreferencesState) { preferences.value = value }
+    fun refreshDay() { day.value = LocalDate.now() }
+
+    fun start(kind: TransactionKind, source: EntrySource = EntrySource.Keypad, template: LedgerRecord? = null) {
+        if (operation.value.busy) return
+        refreshDay()
+        savedState["entry_draft"] = EntryDraft(
+            kind = kind,
+            source = source,
+            date = day.value.toEpochDay(),
+            amount = template?.let { allowanceInput(it.amountMinor) }.orEmpty(),
+            categoryId = template?.categoryId,
+            note = template?.note.orEmpty(),
+            payment = template?.payment
+        )
+        _operation.value = LedgerOperation()
+    }
+
+    fun edit(record: LedgerRecord) {
+        if (operation.value.busy) return
+        savedState["entry_draft"] = EntryDraft(
+            id = record.id, kind = record.kind, source = record.source, date = record.date,
+            amount = allowanceInput(record.amountMinor), categoryId = record.categoryId,
+            incomeSource = record.incomeSource, note = record.note, payment = record.payment,
+            originalUpdatedAt = record.updatedAt
+        )
+        _operation.value = LedgerOperation()
+    }
+
+    fun change(update: (EntryDraft) -> EntryDraft) {
+        if (operation.value.busy) return
+        val current = draft.value ?: return
+        savedState["entry_draft"] = update(current)
+        _operation.value = LedgerOperation()
+    }
+
+    fun clearDraft() {
+        if (operation.value.busy) return
+        savedState["entry_draft"] = null
+        _operation.value = LedgerOperation()
+    }
+
+    fun clearError() {
+        if (!_operation.value.busy) _operation.value = _operation.value.copy(error = null)
+    }
+
+    fun readyForReview(): Boolean {
+        val current = draft.value ?: return false
+        refreshDay()
+        val error = current.validate(day.value.toEpochDay(), content.value.categories.map { it.id }.toSet())
+        _operation.value = LedgerOperation(error = error)
+        return error == null
+    }
+
+    fun save() {
+        if (_operation.value.busy || _operation.value.result != null) return
+        val current = draft.value ?: return
+        if (!readyForReview()) return
+        _operation.value = LedgerOperation(busy = true)
+        val category = content.value.categories.firstOrNull { it.id == current.categoryId }
+        viewModelScope.launch {
+            try {
+                val error = repository.save(current, category, day.value)
+                val result = when {
+                    error != null -> null
+                    current.originalUpdatedAt != null -> LedgerResult.Updated
+                    current.kind == TransactionKind.Income -> LedgerResult.IncomeSaved
+                    else -> LedgerResult.ExpenseSaved
+                }
+                _operation.value = LedgerOperation(error = error, result = result)
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _operation.value = LedgerOperation(error = EntryError.Storage)
+            }
+        }
+    }
+
+    fun delete(record: LedgerRecord) {
+        if (_operation.value.busy || _operation.value.result != null) return
+        _operation.value = LedgerOperation(busy = true)
+        viewModelScope.launch {
+            try {
+                val deleted = repository.delete(record)
+                _operation.value = if (deleted) LedgerOperation(result = LedgerResult.Deleted)
+                else LedgerOperation(error = EntryError.Conflict)
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _operation.value = LedgerOperation(error = EntryError.Storage)
+            }
+        }
+    }
+}
+
+private fun requestedCategories(preferences: PreferencesState): List<LedgerCategory> =
+    Category.entries.sortedByDescending { it in preferences.categories }.map { LedgerCategory(it.ledgerId()) } +
+        preferences.customCategories.sorted().map(::customLedgerCategory)

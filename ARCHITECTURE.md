@@ -1,0 +1,39 @@
+# Proposed Android architecture
+
+Engineering plan, not a claim about implementation in Figma. Retain the existing Gradle/SDK setup and one app module initially. Add compatible libraries through the version catalog as needed and verify builds.
+
+Package organization under com.spendly.app:
+- `ui/theme`, `ui/components`, `ui/navigation`, `ui/screens/{onboarding,home,expense,activity,goals,profile}`
+- `data/local` (Room entities, DAOs, database), `data/repository`, `data/preferences` (DataStore)
+- `domain/model`, `domain/usecase` for pure calculation/validation
+- screen ViewModels close to feature code, with StateFlow and immutable UI state, lifecycle-aware collection.
+
+Compose Navigation: welcome/setup -> main shell with Home, Activity, Goals, Profile; global Add routes to method selection, keypad, review, detail; maintain back stack and restore tab state. Use explicit navigation args (IDs, not large objects).
+
+Proposed schema: Transaction(id, type EXPENSE/INCOME, amountMinor Long positive, categoryId nullable as needed, transactionDate local date, createdAt/updatedAt timestamps, note, paymentLabel optional); Category(id, localized label key or user label, icon key); Budget(id, categoryId nullable for overall, limitMinor, period start/end); Goal(id, name, targetMinor, deadline nullable, status); GoalContribution(id, goalId, amountMinor, date); preferences in DataStore (setup complete, locale, reminder enabled/time, text size). Add constraints/indexes and migration strategy; no destructive migration for real data. Use stable IDs and Room transactions for multi-step operations.
+
+Calculate totals from transaction data, not mutable hardcoded balances. Distinguish allowance/budget plan from actual income (avoid double counting), and distinguish savings earmarking vs spending. Use explicit date ranges, local timezone, and test month boundaries. If no allowance/income, show clear no-data state rather than inventing funds. Display LKR using locale-aware formatting. No bank integration or cloud sync in first version.
+
+Use repository interfaces, simple manual dependency injection initially, pure domain unit tests and Room tests. Add WorkManager/notification scheduling only after permission and timing behavior are designed. Do not send private transaction data externally by default.
+
+## Milestone 3 ledger implementation
+
+Room `LedgerDatabase` starts at version 1. The generated schema lives under `app/schemas/`. The production builder has no destructive fallback. Future schema changes must increment the version, archive the exported schema, and add a migration path with tests.
+
+`ledger_transactions` stores a UUID, transaction kind, positive signed-64-bit minor-unit amount, local transaction date as an epoch day, optional category and payment method, income source, input source, note, and separately tracked creation and update times. Room indexes transaction dates and category references. Preset category IDs use stable `preset:` keys. A custom category ID derives from its trimmed case-insensitive name. Existing category rows remain available to historical records if a preference is removed. Built-in selections from onboarding prioritize entry chips. All eight presets stay available.
+
+`RoomLedgerRepository` validates drafts and writes category and transaction together. Retrying a new transaction uses its original draft UUID and returns success without inserting a second row. Edits and deletes check the original update timestamp. Different drafts with identical values are separate legitimate transactions. The ViewModel saves draft fields and the UUID with `SavedStateHandle`, collects Room flows, and blocks concurrent submission. Quick add templates come from recent distinct saved expenses and open review with a new draft UUID.
+
+Actual balance is total recorded income less total recorded expenses through the current local date. Allowance is a DataStore spending plan with a separate remaining amount. Its spend window is the current calendar month, the current Monday-start week, or the configured number of rolling days including today. Explicitly recorded allowance income is a ledger transaction and does not change the plan. Each stored amount is `Long` minor units. Aggregation uses exact `BigInteger` arithmetic and formatting uses `BigDecimal`, so a sum of valid entries can safely exceed a single transaction’s range.
+
+Local suggestions look for matching past notes first, then match English, Sinhala and Tamil keywords. The user must apply the suggestion or select a category before confirming an expense. Ledger files are excluded from Android cloud backup, and tracking has no service or internet dependency.
+
+## Milestone 4 reports and Activity
+
+Activity reads the same live Room flow as Home. Search covers the displayed description, notes, localized category or income source, and transaction type. Category, type, and local-date filters combine. Ranges include both chosen dates. The current filter and report selection live in `LedgerViewModel` and survive configuration changes through `SavedStateHandle`.
+
+The reporting engine derives all figures from ledger rows and never changes the Room version 1 schema. Dates are local epoch-day values. Periods start on the selected day, Monday, the first of the month, or January 1. An ongoing period ends today for reporting, and its comparison uses the same number of elapsed days in the preceding calendar period, capped by that period's length. Completed periods compare with the complete preceding calendar period. A period with no qualifying previous records is distinct from a period with records and zero spending.
+
+Income, expenses and net amounts are exact integer minor-unit totals. Category shares use basis points with half-up rounding, so displayed shares can differ slightly from 100% in total. Average daily spending includes zero-spend days and rounds to the nearest minor unit. Percentage changes are omitted when previous spending is zero. Only chart geometry converts normalized ratios to floating point, after the monetary calculations are complete.
+
+The doughnut and table both expose named categories, exact LKR amounts and shares. The trend uses seven ending dates for a daily report, calendar days for a weekly report, seven-day groups from the first for a monthly report, and calendar months for a yearly report. Category drill-down applies the category filter to the comparison and trend, with no income included. The total and category screens can open the contributing records and return from transaction details to the same report. Budget and Savings routes describe their unavailability and do not compute balances.

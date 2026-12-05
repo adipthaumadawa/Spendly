@@ -1,0 +1,72 @@
+package com.spendly.app.data.ledger
+
+import android.content.Context
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+
+@Entity(tableName = "ledger_categories")
+internal data class CategoryEntity(@PrimaryKey val id: String, val customName: String?)
+
+@Entity(
+    tableName = "ledger_transactions",
+    foreignKeys = [ForeignKey(
+        entity = CategoryEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["categoryId"],
+        onDelete = ForeignKey.RESTRICT
+    )],
+    indices = [Index("categoryId"), Index(value = ["date", "createdAt", "id"])]
+)
+internal data class TransactionEntity(
+    @PrimaryKey val id: String,
+    val kind: String,
+    val amountMinor: Long,
+    val date: Long,
+    val categoryId: String?,
+    val incomeSource: String?,
+    val note: String,
+    val payment: String?,
+    val source: String,
+    val createdAt: Long,
+    val updatedAt: Long
+)
+
+@Dao
+internal interface LedgerDao {
+    @Query("SELECT * FROM ledger_transactions ORDER BY date DESC, createdAt DESC, id DESC")
+    fun observeTransactions(): Flow<List<TransactionEntity>>
+
+    @Query("SELECT * FROM ledger_categories ORDER BY id")
+    fun observeCategories(): Flow<List<CategoryEntity>>
+
+    @Query("SELECT * FROM ledger_transactions WHERE id = :id")
+    suspend fun find(id: String): TransactionEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertCategories(values: List<CategoryEntity>)
+
+    @Insert
+    suspend fun insert(record: TransactionEntity)
+
+    @Update
+    suspend fun update(record: TransactionEntity)
+
+    @Query("DELETE FROM ledger_transactions WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun delete(id: String, updatedAt: Long): Int
+}
+
+@Database(entities = [CategoryEntity::class, TransactionEntity::class], version = 1, exportSchema = true)
+internal abstract class LedgerDatabase : RoomDatabase() {
+    abstract fun ledger(): LedgerDao
+
+    companion object {
+        const val NAME = "spendly-ledger.db"
+        @Volatile private var instance: LedgerDatabase? = null
+
+        fun get(context: Context): LedgerDatabase =
+            instance ?: synchronized(this) {
+                instance ?: Room.databaseBuilder(context.applicationContext, LedgerDatabase::class.java, NAME)
+                    .build().also { instance = it }
+            }
+    }
+}
