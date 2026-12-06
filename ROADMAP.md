@@ -69,3 +69,11 @@ Recovered from checkpoint `302d853` and verified the existing Milestone 5 work. 
 - The Simple Home design uses the implemented manual amount, text and income flows. Voice, Scan, biometric and PIN controls, and the prototype goal and streak notification types remain future work. Budget thresholds continue to be edited on each budget.
 
 Milestone 6 verification passed debug assembly, 22 JVM tests and 20 connected Android tests on the Android 16 Pixel 5 AVD. Real timed delivery through reboot and battery restrictions, TalkBack walkthroughs, and visual comparisons across devices remain manual checks.
+
+## Milestone 7 Budget Garden, Streaks & Badges, and Penny
+
+- Goals includes the prototype’s Budget, Goals and Streak navigation. The Streaks screen shows current and longest runs, a Monday-start week and the badge grid. Home can show the optional streak, Garden and Penny surfaces. Simple Home keeps its focused entry layout.
+- Garden uses 12 selectable monthly tiles and actual tracked days within overall budget limits. Growth thresholds and award rules outside the prototype are recorded in [ARCHITECTURE.md](ARCHITECTURE.md). The original stage glyphs, a still of the supplied fire artwork, and the existing Penny illustration render offline. The default English Garden is hidden in Figma, so its layout was confirmed from the matching Sinhala and Tamil frames.
+- Penny offers optional, rule-based budget, savings and tracking summaries in English, Sinhala and Tamil. The artwork stays static in all appearance modes. The prototype’s free-form assistant, voice activation, and separate streak reminders remain outside this implementation.
+
+Milestone 7 verification passed debug assembly, 27 JVM tests and 22 connected Android tests on Android 16. The Room schema, Gradle configuration and permissions carried forward from Milestone 6.

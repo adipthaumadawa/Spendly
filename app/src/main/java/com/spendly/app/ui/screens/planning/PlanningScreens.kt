@@ -128,12 +128,23 @@ private fun PlanChoices(labels: List<String>, selected: Int, onSelect: (Int) -> 
     }
 }
 
+internal enum class PlanningTab { Budget, Goals, Streak }
+
 @Composable
-internal fun PlanningTabs(budget: Boolean, onBudget: () -> Unit, onSavings: () -> Unit) {
+internal fun PlanningTabs(
+    selected: PlanningTab, onBudget: () -> Unit, onSavings: () -> Unit, onStreak: () -> Unit
+) {
     PlanChoices(
-        listOf(stringResource(R.string.report_budget), stringResource(R.string.goals)),
-        if (budget) 0 else 1
-    ) { if (it == 0) onBudget() else onSavings() }
+        listOf(stringResource(R.string.report_budget), stringResource(R.string.goals),
+            stringResource(R.string.grow_streak)),
+        selected.ordinal
+    ) {
+        when (PlanningTab.entries[it]) {
+            PlanningTab.Budget -> onBudget()
+            PlanningTab.Goals -> onSavings()
+            PlanningTab.Streak -> onStreak()
+        }
+    }
 }
 
 @Composable
@@ -164,13 +175,14 @@ internal fun BudgetScreen(
     onPeriod: (BudgetPeriod) -> Unit,
     onBack: () -> Unit,
     onSavings: (() -> Unit)?,
+    onStreak: () -> Unit,
     onEdit: (String?, BudgetPeriod) -> Unit
 ) {
     val current = plans.budgets.filter { it.budget.period == period }
     val overall = current.firstOrNull { it.budget.categoryId == null }
     PlanningScreen {
         EntryHeading(stringResource(R.string.report_budget), onBack, serif = true)
-        if (onSavings != null) PlanningTabs(true, {}, onSavings)
+        if (onSavings != null) PlanningTabs(PlanningTab.Budget, {}, onSavings, onStreak)
         PeriodChoices(period, onPeriod)
         if (!PlanLoaded(plans)) return@PlanningScreen
         if (overall == null) EmptyState(stringResource(R.string.plan_no_overall))
@@ -220,6 +232,7 @@ internal fun SavingsScreen(
     ledger: LedgerContent,
     onBack: (() -> Unit)?,
     onBudget: (() -> Unit)?,
+    onStreak: () -> Unit,
     onNew: () -> Unit,
     onOpen: (String) -> Unit
 ) {
@@ -228,7 +241,7 @@ internal fun SavingsScreen(
         if (onBack != null) EntryHeading(stringResource(R.string.report_savings), onBack, serif = true)
         else Text(stringResource(R.string.plan_savings_goals), Modifier.padding(top = 12.dp, bottom = 6.dp),
             style = SetupHeadingStyle())
-        if (onBudget != null) PlanningTabs(false, onBudget, {})
+        if (onBudget != null) PlanningTabs(PlanningTab.Goals, onBudget, {}, onStreak)
         if (!PlanLoaded(plans)) return@PlanningScreen
         val target = plans.goals.fold(BigInteger.ZERO) { total, goal -> total + goal.goal.targetMinor.minor }
         PlanCard {

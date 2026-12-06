@@ -27,7 +27,11 @@ internal fun ProfileScreen(
     onReminder: () -> Unit,
     onNotifications: () -> Unit,
     onPrivacy: () -> Unit,
-    onAppearance: (Appearance, Boolean) -> Unit
+    onAppearance: (Appearance, Boolean) -> Unit,
+    onStreaks: () -> Unit,
+    onPenny: () -> Unit,
+    onShowProgress: (Boolean) -> Unit,
+    onShowPenny: (Boolean) -> Unit
 ) {
     SpendlyScreen(horizontalPadding = 20.dp) {
         Text(
@@ -71,6 +75,15 @@ internal fun ProfileScreen(
                 }
             }
             Text(stringResource(R.string.text_size_sample))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionHeading(stringResource(R.string.grow_streaks_badges))
+            SpendlyCard {
+                PreferenceSwitch(stringResource(R.string.grow_show_progress), state.progress.showOnHome, onShowProgress)
+                PreferenceSwitch(stringResource(R.string.grow_show_penny), state.progress.showPenny, onShowPenny)
+                ProfileAction(stringResource(R.string.grow_streaks_badges), onStreaks)
+                ProfileAction(stringResource(R.string.grow_penny), onPenny)
+            }
         }
         SpendlyCard {
             ProfileAction(stringResource(R.string.allowance), onAllowance)

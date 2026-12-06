@@ -10,6 +10,8 @@ import androidx.room.Room
 import com.spendly.app.data.ledger.LedgerDatabase
 import com.spendly.app.data.ledger.RoomLedgerRepository
 import com.spendly.app.ui.screens.ledger.LedgerViewModel
+import com.spendly.app.domain.ledger.*
+import java.time.LocalDate
 import androidx.test.core.app.ApplicationProvider
 import com.spendly.app.data.preferences.*
 import com.spendly.app.ui.screens.onboarding.PreferencesViewModel
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +36,8 @@ class OnboardingTest {
     private var repository = repository()
     private val oldModels = mutableListOf<ViewModelStore>()
     private val ledgerDatabase = Room.inMemoryDatabaseBuilder(app, LedgerDatabase::class.java).build()
-    private val ledger = LedgerViewModel(app, SavedStateHandle(), RoomLedgerRepository(ledgerDatabase))
+    private val ledgerRepository = RoomLedgerRepository(ledgerDatabase)
+    private val ledger = LedgerViewModel(app, SavedStateHandle(), ledgerRepository)
     private val ledgerStore = ViewModelStore().apply { put("ledger", ledger) }
 
     private fun repository() = SpendlyPreferences(PreferenceDataStoreFactory.create(scope = scope) { file })
@@ -158,6 +162,87 @@ class OnboardingTest {
         compose.setContent { SpendlyRoot(model, ledger, addRequest = 1) }
         awaitText("Keypad")
         compose.onNodeWithText("Keypad").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun noSpendCheckInAndGardenSurvivePreferenceStoreReopen() {
+        runBlocking {
+            repository.move(SetupStep.Language, SetupStep.Complete)
+            repository.showProgressOnHome(true)
+            repository.showPennyOnHome(true)
+            assertNull(ledgerRepository.planning.saveBudget(
+                Budget("garden", BudgetPeriod.Monthly, null, 10000L, 80), false
+            ))
+        }
+        val shown = androidx.compose.runtime.mutableStateOf(newModel())
+        compose.setContent { androidx.compose.runtime.key(shown.value) { SpendlyRoot(shown.value, ledger) } }
+        awaitText("No balance yet")
+        compose.onNodeWithContentDescription("Penny").performScrollTo().performClick()
+        click("How is my budget?")
+        awaitText("Your budgets are within their warning thresholds.")
+        compose.onNodeWithContentDescription("Back").performClick()
+        awaitText("Streaks & Badges")
+        click("Streaks & Badges")
+        click("Log a no-spend day")
+        awaitText("Remove today's check-in")
+        awaitText("Longest streak · 0 days")
+        click("Open my garden")
+        awaitText("1 of 1 tracked days within budget")
+        assertTrue(runBlocking { ledgerRepository.records.first() }.isEmpty())
+
+        oldModels.forEach(ViewModelStore::clear)
+        runBlocking { scope.coroutineContext[Job]?.cancelAndJoin() }
+        scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        repository = repository()
+        val saved = runBlocking { repository.state.first().progress }
+        assertTrue(saved.showOnHome)
+        assertTrue(saved.showPenny)
+        assertEquals(setOf(LocalDate.now().toEpochDay()), saved.noSpendDays)
+        val reopened = newModel()
+        compose.runOnIdle { shown.value = reopened }
+        awaitText("No balance yet")
+        click("Streaks & Badges")
+        click("Open my garden")
+        awaitText("1 of 1 tracked days within budget")
+        compose.onNodeWithContentDescription("Back").performClick()
+        awaitText("Remove today's check-in")
+        click("Remove today's check-in")
+        awaitText("Log a no-spend day")
+    }
+
+    @Test
+    fun streakBadgesReactToBackdatedExpenseEditsAndDeletion() {
+        val today = LocalDate.now()
+        val food = LedgerCategory(Category.Food.ledgerId())
+        val dates = (1L..3L).map { today.minusDays(it).toEpochDay() }
+        val entries = dates.map { date ->
+            EntryDraft(kind = TransactionKind.Expense, source = EntrySource.Keypad,
+                date = date, amount = "1", categoryId = food.id)
+        }
+        runBlocking {
+            repository.move(SetupStep.Language, SetupStep.Complete)
+            entries.forEach { assertNull(ledgerRepository.save(it, food, today)) }
+        }
+        val model = newModel()
+        compose.setContent { SpendlyRoot(model, ledger) }
+        awaitText("Rs. -3")
+        compose.onNodeWithText("Goals").performClick()
+        click("Streak")
+        awaitText("Longest streak · 3 days")
+        compose.onNodeWithText("Three days").performScrollTo().assertIsDisplayed()
+
+        runBlocking {
+            val draft = entries[1]
+            val original = ledgerRepository.records.first().single { it.id == draft.id }
+            assertNull(ledgerRepository.save(draft.copy(date = today.toEpochDay(),
+                originalUpdatedAt = original.updatedAt), food, today))
+        }
+        awaitText("Longest streak · 2 days")
+        runBlocking {
+            val record = ledgerRepository.records.first().single { it.id == entries[1].id }
+            assertTrue(ledgerRepository.delete(record))
+        }
+        awaitText("Longest streak · 1 day")
     }
 
     private fun awaitText(label: String, timeout: Long = 6_000) {

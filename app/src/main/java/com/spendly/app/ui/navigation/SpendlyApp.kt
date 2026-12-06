@@ -42,6 +42,7 @@ import com.spendly.app.ui.screens.entry.TransactionForm
 import com.spendly.app.ui.screens.ledger.*
 import com.spendly.app.ui.screens.reports.*
 import com.spendly.app.ui.screens.planning.*
+import com.spendly.app.ui.screens.progress.*
 import java.time.LocalDate
 import com.spendly.app.ui.screens.home.HomeScreen
 import com.spendly.app.ui.theme.IceTop
@@ -58,7 +59,7 @@ private enum class Tab(
 
 private enum class Destination {
     AddMethod, Form, Review, Detail, Notifications, NotificationSettings, Privacy, Allowance, Categories, Reminders,
-    ReportFolders, ReportCategories, Report, ReportTransactions, Budget, Savings, BudgetEditor, GoalDetail, GoalEditor
+    ReportFolders, ReportCategories, Report, ReportTransactions, Budget, Savings, BudgetEditor, GoalDetail, GoalEditor, Streaks, Garden, Penny
 }
 
 @Composable
@@ -81,11 +82,14 @@ internal fun SpendlyApp(
     var reportParent by rememberSaveable { mutableStateOf<ReportSelection?>(null) }
     var reportFromCategories by rememberSaveable { mutableStateOf(false) }
     var reportMetric by rememberSaveable { mutableStateOf(ReportMetric.Net) }
+    var streakOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
+    var gardenOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
     var planningOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
     var goalListOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
     var budgetId by rememberSaveable { mutableStateOf<String?>(null) }
     var budgetPeriod by rememberSaveable { mutableStateOf(BudgetPeriod.Monthly) }
     var goalId by rememberSaveable { mutableStateOf<String?>(null) }
+    val tracking by ledger.tracking.collectAsStateWithLifecycle()
     val plans by ledger.plans.collectAsStateWithLifecycle()
     val planBusy by ledger.planBusy.collectAsStateWithLifecycle()
     val planError by ledger.planError.collectAsStateWithLifecycle()
@@ -138,6 +142,8 @@ internal fun SpendlyApp(
                 Destination.Reminders -> destination = reminderOrigin
                 Destination.NotificationSettings -> destination = notificationOrigin
                 Destination.Budget, Destination.Savings -> destination = planningOrigin
+                Destination.Streaks -> destination = streakOrigin
+                Destination.Garden -> destination = gardenOrigin
                 Destination.BudgetEditor -> destination = Destination.Budget
                 Destination.GoalDetail -> destination = goalListOrigin
                 Destination.GoalEditor -> destination = if (goalId == null) goalListOrigin else Destination.GoalDetail
@@ -214,9 +220,24 @@ internal fun SpendlyApp(
         destination = Destination.Savings
     }
 
+    val openStreaks = {
+        streakOrigin = destination
+        destination = Destination.Streaks
+    }
+    val selectGoalsStreaks = {
+        tab = Tab.Goals
+        streakOrigin = null
+        destination = Destination.Streaks
+    }
+    val openGarden = {
+        gardenOrigin = destination
+        destination = Destination.Garden
+    }
+
     SpendlyScaffold(
         bottomBar = {
-            if (destination == null || (destination == Destination.Budget && planningOrigin == null)) {
+            if (destination == null || (destination == Destination.Budget && planningOrigin == null) ||
+                (destination == Destination.Streaks && tab == Tab.Goals && streakOrigin == null)) {
                 SpendlyNavigation(tab, { tab = it; destination = null }, { destination = Destination.AddMethod })
             }
         },
@@ -311,7 +332,8 @@ internal fun SpendlyApp(
             }
             Destination.Budget -> BudgetScreen(
                 plans, content.categories, budgetPeriod, { budgetPeriod = it }, back,
-                onSavings = if (planningOrigin == null && tab == Tab.Goals) ({ destination = null }) else null
+                onSavings = if (planningOrigin == null && tab == Tab.Goals) ({ destination = null }) else null,
+                onStreak = selectGoalsStreaks
             ) { id, period ->
                 budgetId = id
                 budgetPeriod = period
@@ -326,7 +348,7 @@ internal fun SpendlyApp(
                     { ledger.deleteBudget(it) { destination = Destination.Budget } }
                 ) else PlanningUnavailable(plans, back)
             }
-            Destination.Savings -> SavingsScreen(plans, content, back, null, { openGoal(null) }, openGoal)
+            Destination.Savings -> SavingsScreen(plans, content, back, null, selectGoalsStreaks, { openGoal(null) }, openGoal)
             Destination.GoalDetail -> {
                 val progress = plans.goals.firstOrNull { it.goal.id == goalId }
                 GoalDetailScreen(progress, plans, content.day, planBusy, planError, back,
@@ -346,6 +368,17 @@ internal fun SpendlyApp(
                     }
                 } else PlanningUnavailable(plans, back)
             }
+            Destination.Streaks -> StreaksScreen(tracking, content.day, content.loaded && plans.loaded,
+                content.readError || plans.readError, model != null, back,
+                { tab = Tab.Goals; destination = null; openBudget() },
+                { tab = Tab.Goals; destination = null }, openGarden,
+                { model?.noSpend(content.day, it) })
+            Destination.Garden -> GardenScreen(tracking, content.day, content.loaded && plans.loaded,
+                content.readError || plans.readError, back, openBudget)
+            Destination.Penny -> PennyScreen(tracking, plans, content.categories,
+                content.loaded && plans.loaded, content.readError || plans.readError,
+                back, showBudget, openSavings, openStreaks, preferences.progress.showPenny,
+                { model?.showPenny(it) })
             Destination.Notifications -> NotificationInbox(preferences, content.day, back,
                 { notificationOrigin = Destination.Notifications; destination = Destination.NotificationSettings },
                 { model?.markNoticesRead() }, { destination = Destination.AddMethod }, openBudget)
@@ -369,7 +402,11 @@ internal fun SpendlyApp(
                         hideAmounts = Appearance.HideAmounts in preferences.appearance,
                         onHideAmounts = { model?.appearance(Appearance.HideAmounts, it) },
                         onKeypad = { begin(TransactionKind.Expense, EntrySource.Keypad) },
-                        onWrite = { begin(TransactionKind.Expense, EntrySource.Text) }
+                        onWrite = { begin(TransactionKind.Expense, EntrySource.Text) },
+                        tracking = tracking.takeIf { preferences.progress.showOnHome },
+                        showPenny = preferences.progress.showPenny,
+                        onStreaks = openStreaks, onGarden = openGarden,
+                        onPenny = { destination = Destination.Penny }
                     )
                     Tab.Activity -> ActivityScreen(
                         content, search, filters, ledger::searchFor, ledger::setFilters,
@@ -380,9 +417,11 @@ internal fun SpendlyApp(
                         { destination = Destination.Allowance }, { destination = Destination.Categories },
                         { reminderOrigin = null; destination = Destination.Reminders },
                         { notificationOrigin = null; destination = Destination.NotificationSettings },
-                        { destination = Destination.Privacy }, { option, enabled -> model?.appearance(option, enabled) }
+                        { destination = Destination.Privacy }, { option, enabled -> model?.appearance(option, enabled) },
+                        openStreaks, { destination = Destination.Penny },
+                        { model?.showProgress(it) }, { model?.showPenny(it) }
                     )
-                    Tab.Goals -> SavingsScreen(plans, content, null, openBudget, { openGoal(null) }, openGoal)
+                    Tab.Goals -> SavingsScreen(plans, content, null, openBudget, selectGoalsStreaks, { openGoal(null) }, openGoal)
                 }
             }
         }

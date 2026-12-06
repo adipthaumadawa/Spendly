@@ -15,6 +15,12 @@ internal enum class Category { Food, Transport, Shopping, Bills, Education, Heal
 
 internal data class Allowance(val minor: Long, val period: Period, val days: Int? = null)
 
+internal data class ProgressPreferences(
+    val showOnHome: Boolean = false,
+    val showPenny: Boolean = false,
+    val noSpendDays: Set<Long> = emptySet()
+)
+
 internal data class PreferencesState(
     val step: SetupStep = SetupStep.Language,
     val language: Language = Language.English,
@@ -28,7 +34,8 @@ internal data class PreferencesState(
     val notificationsEnabled: Boolean = true,
     val budgetAlerts: Boolean = false,
     val appearance: Set<Appearance> = emptySet(),
-    val notices: List<SpendlyNotice> = emptyList()
+    val notices: List<SpendlyNotice> = emptyList(),
+    val progress: ProgressPreferences = ProgressPreferences()
 )
 
 private val Context.spendlyStore by preferencesDataStore("spendly_preferences")
@@ -53,7 +60,13 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
             budgetAlerts = data[budgets] ?: false,
             appearance = Appearance.entries.filter { it.name in data[appearance].orEmpty() }.toSet(),
             notices = data[inbox].orEmpty().mapNotNull(::decodeNotice)
-                .sortedWith(compareByDescending<SpendlyNotice> { it.timestamp }.thenBy { it.key }).take(40)
+                .sortedWith(compareByDescending<SpendlyNotice> { it.timestamp }.thenBy { it.key }).take(40),
+            progress = ProgressPreferences(
+                showOnHome = data[homeProgress] ?: false,
+                showPenny = data[penny] ?: false,
+                noSpendDays = data[checkIns].orEmpty().mapNotNull { it.toLongOrNull() }
+                    .filter { it in earliestCheckIn..latestCheckIn }.toSet()
+            )
         )
     }
 
@@ -118,6 +131,17 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
         }
     }
 
+    suspend fun showProgressOnHome(enabled: Boolean) { store.edit { it[homeProgress] = enabled } }
+    suspend fun showPennyOnHome(enabled: Boolean) { store.edit { it[penny] = enabled } }
+
+    suspend fun setNoSpend(day: Long, value: Boolean) {
+        require(day in earliestCheckIn..latestCheckIn)
+        store.edit { data ->
+            val current = data[checkIns].orEmpty()
+            data[checkIns] = if (value) current + day.toString() else current - day.toString()
+        }
+    }
+
     suspend fun setNotifications(enabled: Boolean) { store.edit { it[notifications] = enabled } }
     suspend fun setBudgetAlerts(enabled: Boolean) { store.edit { it[budgets] = enabled } }
 
@@ -144,6 +168,11 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
     }
 
     private companion object {
+        val earliestCheckIn = java.time.LocalDate.MIN.toEpochDay()
+        val latestCheckIn = java.time.LocalDate.MAX.toEpochDay()
+        val homeProgress = booleanPreferencesKey("show_progress_on_home")
+        val penny = booleanPreferencesKey("show_penny_on_home")
+        val checkIns = stringSetPreferencesKey("no_spend_check_ins")
         val step = stringPreferencesKey("setup_step")
         val language = stringPreferencesKey("language")
         val minor = longPreferencesKey("allowance_minor")

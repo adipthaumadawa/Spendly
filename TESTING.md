@@ -37,3 +37,11 @@ The JVM cases cover local calendar scheduling, minute precision, moving time zon
 Manual checks still include actual alarm delivery across device reboot, time-zone changes and battery restrictions, OS notification shade interaction, and TalkBack and appearance comparison across devices and languages.
 
 The final offline run passed debug assembly, all 22 JVM tests and all 20 connected Android tests on the read-only Pixel 5 Android 16 AVD. The connected large-text case combines a simulated 170% system scale with the Large app preference and checks English, Tamil and Sinhala appearance controls.
+
+## Milestone 7 Garden and tracking coverage
+
+JVM cases cover unique expense dates, leap-day and year transitions, local-zone cutoffs, missed days, edited and deleted entries, non-expense records, weekly and monthly budget limits, Garden thresholds and unique badge qualification. Connected Compose cases exercise the Streaks route, live recomputation after Room edits and deletes, a no-spend check-in, and recalculated Garden progress after reopening the preference store. Previous milestone suites run as regressions.
+
+Manual comparisons of the rendered artwork and TalkBack traversal across devices remain open.
+
+The final offline run passed debug assembly, all 27 JVM tests and all 22 connected Android tests on the read-only Pixel 5 Android 16 AVD. The connected coverage also verifies Penny’s budget response against saved budget data. All six exported Garden and streak bitmaps were checked for dimensions and non-empty artwork.

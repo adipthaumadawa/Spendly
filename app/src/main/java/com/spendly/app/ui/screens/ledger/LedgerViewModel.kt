@@ -119,6 +119,11 @@ internal class LedgerViewModel(
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, PlanningContent())
 
+    val tracking = combine(content, plans, preferences) { ledger, planning, prefs ->
+        trackingProgress(ledger.records, planning, prefs.progress.noSpendDays, ledger.day)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000),
+        trackingProgress(emptyList(), PlanningContent(), emptySet(), day.value))
+
     private val _planBusy = MutableStateFlow(false)
     val planBusy = _planBusy.asStateFlow()
     private val _planError = MutableStateFlow<PlanError?>(null)
