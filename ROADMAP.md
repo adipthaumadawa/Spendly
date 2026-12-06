@@ -53,3 +53,11 @@ Verification used `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:conn
 - All calculations use Room data and update with ledger changes. English, Sinhala, and Tamil use the existing preference, locale date formatting and LKR labels. No chart library, database migration, runtime network service, or build configuration change was required.
 
 Verification used `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest --console=plain --offline`. The debug build passed, all 15 JVM tests passed, and all 11 connected tests passed on Android 16. An initial Activity test timed out before scrolling the keyboard-constrained list. The successful rerun explicitly scrolled to the search result. Manual pixel comparison across devices and TalkBack review were outside this verification pass.
+
+## Milestone 5 budgets and savings
+
+- Goals, Home and Reports open live budget and savings views. Weekly and monthly overall and category budgets support create, edit and delete, configurable warning percentages, and exact remaining and exceeded amounts. Expense entry posts first and then shows applicable warnings.
+- Savings goals support names, targets, optional custom dates and date presets, contributions, withdrawals, active and completed views, and movement history. Recorded balance, spending allowance and available unallocated funds have separate labels. Savings movements are local allocations.
+- Room exports schema version 2 and migrates version 1 additively. The screens use final Figma frames for Budget, Goals and goal details, with the requested overall progress ring, native date selection, and controls for limits, warnings and withdrawals. Only weekly and monthly budget periods are offered. Goal illustrations and prototype opening-balance controls are omitted. English, Sinhala and Tamil use existing locale preferences and LKR formatting.
+
+Recovered from checkpoint `302d853` and verified the existing Milestone 5 work. The final debug build, 19 JVM tests and 16 connected Android tests passed on the Pixel 5 AVD. Manual TalkBack and visual comparisons across device sizes remain outside this test run.

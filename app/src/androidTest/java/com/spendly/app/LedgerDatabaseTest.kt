@@ -76,7 +76,7 @@ class LedgerDatabaseTest {
     }
 }
 
-private inline fun <T> LedgerDatabase.useLedger(block: (LedgerDatabase) -> T): T =
+internal inline fun <T> LedgerDatabase.useLedger(block: (LedgerDatabase) -> T): T =
     try {
         block(this)
     } finally {

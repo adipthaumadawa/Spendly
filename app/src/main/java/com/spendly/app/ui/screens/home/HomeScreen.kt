@@ -20,7 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.spendly.app.R
 import com.spendly.app.ui.components.*
 import com.spendly.app.data.preferences.Period
-import com.spendly.app.domain.ledger.LedgerRecord
+import com.spendly.app.domain.ledger.*
+import com.spendly.app.ui.screens.planning.*
 import com.spendly.app.ui.screens.ledger.*
 import java.math.BigInteger
 
@@ -33,8 +34,12 @@ internal fun HomeScreen(
     onNotifications: () -> Unit,
     content: LedgerContent,
     onQuickAdd: (LedgerRecord) -> Unit,
-    onDetail: (LedgerRecord) -> Unit
+    onDetail: (LedgerRecord) -> Unit,
+    plans: PlanningContent,
+    onBudget: (BudgetPeriod) -> Unit,
+    onSavings: () -> Unit
 ) {
+    var hidden by rememberSaveable { mutableStateOf(false) }
     SpendlyScreen {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
@@ -56,7 +61,7 @@ internal fun HomeScreen(
                 }
             }
         }
-        BalanceCard(content)
+        BalanceCard(content, plans, hidden) { hidden = !hidden }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -74,6 +79,9 @@ internal fun HomeScreen(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionHeading(stringResource(R.string.quick_add))
             if (content.loaded) QuickAddCards(content.summary.quickAdds, content.categories, onQuickAdd)
+        }
+        if (!hidden && plans.loaded && !plans.readError) {
+            HomePlanningCards(content, plans, onBudget, onSavings)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
@@ -99,8 +107,7 @@ internal fun HomeScreen(
 }
 
 @Composable
-private fun BalanceCard(content: LedgerContent) {
-    var hidden by rememberSaveable { mutableStateOf(false) }
+private fun BalanceCard(content: LedgerContent, plans: PlanningContent, hidden: Boolean, toggleHidden: () -> Unit) {
     val summary = content.summary
     SpendlyCard(
         Modifier.dropShadow(
@@ -111,8 +118,8 @@ private fun BalanceCard(content: LedgerContent) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.actual_balance), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
-            if (summary.balance != null || summary.allowance != null) {
-                IconButton(onClick = { hidden = !hidden }) {
+            if (summary.balance != null || summary.allowance != null || plans.budgets.isNotEmpty() || plans.goals.isNotEmpty()) {
+                IconButton(onClick = toggleHidden) {
                     Icon(painterResource(R.drawable.ic_ledger_eye),
                         stringResource(if (hidden) R.string.show_amounts else R.string.hide_amounts))
                 }
@@ -138,6 +145,12 @@ private fun BalanceCard(content: LedgerContent) {
                 Image(painterResource(R.drawable.allowance_flower_neutral), null, Modifier.size(72.dp))
             }
             if (!hidden) {
+                if (plans.loaded && !plans.readError) {
+                    summary.balance?.let {
+                        Text(stringResource(R.string.plan_unallocated, money(it - plans.allocated)),
+                            style = MaterialTheme.typography.labelMedium)
+                    }
+                }
                 val allowance = summary.allowance
                 if (allowance == null) Text(stringResource(R.string.allowance_not_set), style = MaterialTheme.typography.bodySmall)
                 else {
@@ -167,6 +180,45 @@ private fun BalanceCard(content: LedgerContent) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomePlanningCards(
+    content: LedgerContent, plans: PlanningContent, onBudget: (BudgetPeriod) -> Unit, onSavings: () -> Unit
+) {
+    val goal = plans.goals.firstOrNull { !it.complete } ?: plans.goals.firstOrNull()
+    if (goal != null) {
+        Surface(onSavings, Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.White) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.plan_goal_percent, goal.goal.name, goal.percent.toString()),
+                    style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.plan_home_savings, money(plans.allocated),
+                    plans.goals.count { !it.complete }, plans.goals.count { it.complete }),
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+    if (plans.budgets.isEmpty()) return
+    val overall = plans.budgets.filter { it.budget.categoryId == null }
+    val alerts = plans.budgets.filter { it.status != BudgetStatus.OnTrack }.sortedByDescending { it.status }
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color(0xFFDDF4FA)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            overall.filter { it.status == BudgetStatus.OnTrack }.forEach { progress ->
+                Text(stringResource(R.string.plan_home_budget, stringResource(progress.budget.period.label),
+                    budgetAmount(progress)), style = MaterialTheme.typography.bodySmall)
+            }
+            alerts.take(3).forEach { progress ->
+                Surface(onClick = { onBudget(progress.budget.period) }, shape = RoundedCornerShape(12.dp),
+                    color = Color.White) {
+                    Text(budgetWarning(progress, content.categories), Modifier.padding(10.dp),
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            TextButton({
+                onBudget(overall.firstOrNull()?.budget?.period ?: plans.budgets.first().budget.period)
+            }) { Text(stringResource(R.string.report_budget)) }
         }
     }
 }

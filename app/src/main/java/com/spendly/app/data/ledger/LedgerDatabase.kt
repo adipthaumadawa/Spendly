@@ -36,6 +36,12 @@ internal interface LedgerDao {
     @Query("SELECT * FROM ledger_transactions ORDER BY date DESC, createdAt DESC, id DESC")
     fun observeTransactions(): Flow<List<TransactionEntity>>
 
+    @Query("SELECT * FROM ledger_transactions ORDER BY date DESC, createdAt DESC, id DESC")
+    suspend fun snapshot(): List<TransactionEntity>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM ledger_categories WHERE id = :id)")
+    suspend fun categoryExists(id: String): Boolean
+
     @Query("SELECT * FROM ledger_categories ORDER BY id")
     fun observeCategories(): Flow<List<CategoryEntity>>
 
@@ -55,9 +61,15 @@ internal interface LedgerDao {
     suspend fun delete(id: String, updatedAt: Long): Int
 }
 
-@Database(entities = [CategoryEntity::class, TransactionEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [CategoryEntity::class, TransactionEntity::class, BudgetEntity::class, GoalEntity::class, TransferEntity::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)]
+)
 internal abstract class LedgerDatabase : RoomDatabase() {
     abstract fun ledger(): LedgerDao
+    abstract fun planning(): PlanningDao
 
     companion object {
         const val NAME = "spendly-ledger.db"

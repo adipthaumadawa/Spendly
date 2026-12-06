@@ -12,6 +12,7 @@ import com.spendly.app.data.preferences.PreferencesState
 import com.spendly.app.data.preferences.allowanceInput
 import com.spendly.app.domain.ledger.*
 import java.time.LocalDate
+import com.spendly.app.data.ledger.PlanningRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -32,7 +33,8 @@ internal enum class LedgerResult { ExpenseSaved, IncomeSaved, Updated, Deleted }
 internal data class LedgerOperation(
     val busy: Boolean = false,
     val error: EntryError? = null,
-    val result: LedgerResult? = null
+    val result: LedgerResult? = null,
+    val warnings: List<BudgetProgress> = emptyList()
 )
 
 internal class LedgerViewModel(
@@ -91,6 +93,64 @@ internal class LedgerViewModel(
         loadError
     ) { state, failed -> state.copy(readError = failed) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, LedgerContent())
+
+    private val planning = (repository as? RoomLedgerRepository)?.planning
+    private val planningError = MutableStateFlow(false)
+    private val planRows = combine(
+        planning?.budgets ?: flowOf(emptyList()),
+        planning?.goals ?: flowOf(emptyList())
+    ) { budgets, goals -> budgets to goals }
+        .retryWhen { error, _ ->
+            if (error !is Exception || error is CancellationException) return@retryWhen false
+            planningError.value = true
+            delay(1500)
+            true
+        }.onEach { planningError.value = false }
+
+    val plans = combine(content, planRows, planningError) { ledger, (budgets, goals), failed ->
+        PlanningContent(
+            budgets.map { budgetProgress(it, ledger.records, ledger.day) },
+            goals,
+            ledger.loaded,
+            failed || ledger.readError
+        )
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, PlanningContent())
+
+    private val _planBusy = MutableStateFlow(false)
+    val planBusy = _planBusy.asStateFlow()
+    private val _planError = MutableStateFlow<PlanError?>(null)
+    val planError = _planError.asStateFlow()
+
+    fun clearPlanError() { if (!_planBusy.value) _planError.value = null }
+
+    fun saveBudget(budget: Budget, editing: Boolean, done: () -> Unit) =
+        changePlan(done) { saveBudget(budget, editing) }
+    fun deleteBudget(id: String, done: () -> Unit) = changePlan(done) { deleteBudget(id) }
+    fun saveGoal(goal: SavingsGoal, editing: Boolean, done: () -> Unit) =
+        changePlan(done) { saveGoal(goal, editing, day.value) }
+    fun deleteGoal(id: String, done: () -> Unit) = changePlan(done) { deleteGoal(id) }
+    fun moveSavings(id: String, goalId: String, amount: Long, withdraw: Boolean, done: () -> Unit) =
+        changePlan(done) { moveSavings(id, goalId, amount, withdraw, day.value) }
+
+    private fun changePlan(done: () -> Unit, write: suspend PlanningRepository.() -> PlanError?) {
+        if (_planBusy.value) return
+        _planBusy.value = true
+        _planError.value = null
+        refreshDay()
+        viewModelScope.launch {
+            try {
+                val error = planning?.let { write(it) }
+                if (planning == null) _planError.value = PlanError.Storage
+                else if (error == null) done()
+                else _planError.value = error
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                _planError.value = PlanError.Storage
+            } finally {
+                _planBusy.value = false
+            }
+        }
+    }
 
     val report = combine(content, reportSelection) { data, selection ->
         selection?.takeIf { data.loaded }?.let { financialReport(data.records, it, data.day) }
@@ -178,7 +238,15 @@ internal class LedgerViewModel(
                     current.kind == TransactionKind.Income -> LedgerResult.IncomeSaved
                     else -> LedgerResult.ExpenseSaved
                 }
-                _operation.value = LedgerOperation(error = error, result = result)
+                val warnings = if (result != null && current.kind == TransactionKind.Expense) {
+                    try {
+                        planning?.warnings(current.id, day.value).orEmpty()
+                    } catch (warningError: Exception) {
+                        if (warningError is CancellationException) throw warningError
+                        emptyList()
+                    }
+                } else emptyList()
+                _operation.value = LedgerOperation(error = error, result = result, warnings = warnings)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 _operation.value = LedgerOperation(error = EntryError.Storage)

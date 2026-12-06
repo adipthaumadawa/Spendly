@@ -44,6 +44,7 @@ internal enum class ReportFolder(
 @Composable
 internal fun ReportFoldersScreen(
     content: LedgerContent,
+    plans: PlanningContent,
     list: Boolean,
     onListChange: (Boolean) -> Unit,
     onBack: () -> Unit,
@@ -87,10 +88,16 @@ internal fun ReportFoldersScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         row.forEach { folder ->
                             val count = folder.period?.let { history[it]?.size }
-                                ?: categoryCount.takeIf { folder == ReportFolder.Category }
+                                ?: when (folder) {
+                                    ReportFolder.Category -> categoryCount
+                                    ReportFolder.Budget -> plans.budgets.size
+                                    ReportFolder.Savings -> plans.goals.size
+                                    else -> null
+                                }
                             val subtitle = when {
                                 count == null -> stringResource(R.string.report_not_available)
-                                !content.loaded -> stringResource(R.string.report_loading)
+                                !content.loaded || ((folder == ReportFolder.Budget || folder == ReportFolder.Savings) && !plans.loaded) ->
+                                    stringResource(R.string.report_loading)
                                 count == 0 -> stringResource(R.string.report_no_data)
                                 else -> stringResource(R.string.report_count, count)
                             }
@@ -184,13 +191,5 @@ internal fun CategoryReportsScreen(content: LedgerContent, onBack: () -> Unit, o
         known.forEach { category ->
             ReportLink(categoryLabel(category.id, content.categories), { onCategory(category.id) })
         }
-    }
-}
-
-@Composable
-internal fun DeferredReportScreen(folder: ReportFolder, onBack: () -> Unit) {
-    SpendlyScreen(horizontalPadding = 20.dp) {
-        EntryHeading(stringResource(folder.label), onBack, serif = true)
-        EmptyState(stringResource(if (folder == ReportFolder.Budget) R.string.budget_report_pending else R.string.savings_report_pending))
     }
 }

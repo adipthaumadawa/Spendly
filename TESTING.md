@@ -17,3 +17,15 @@ The ledger JVM tests cover both transaction types, category override, exact mino
 ## Milestone 4 reporting coverage
 
 JVM reporting tests verify daily, Monday-start weekly, monthly, leap-year and yearly boundaries, elapsed-day comparisons, missing previous data versus zero previous spending, category aggregation, exact large totals, denominator and average behavior, daily trend buckets, and combined Activity filters. The connected test cases exercise an empty report, live Room inserts, edits and deletes, the chart/table and category routes, access to contributing records and return from Detail, and Activity search with type and date filters. Existing ledger and onboarding regression tests remain in the suite.
+
+## Milestone 5 planning coverage
+
+JVM cases cover current weekly and monthly windows, category scope, excluded income and future expenses, exact thresholds and excess amounts, totals beyond the single-record range, and allocation accounting. Room instrumented cases open a populated version 1 fixture through the production migration, verify retained ledger fields and new table writes after reopening, and exercise concurrent contributions, duplicate retry, overdraft prevention, withdrawals and goal deletion.
+
+Connected Compose cases cover creating a weekly budget through Goals, confirming an expense over that limit, seeing the Home alert, opening and deleting the budget from Reports, and taking a goal from active to completed and back through savings movements. Prior shell, onboarding, ledger and reporting regressions remain in the connected suite.
+
+Run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest --console=plain --offline` with an Android device or emulator available. For manual verification, compare the English, Sinhala and Tamil screens with the final prototype and check the editors, warnings and progress labels at large font sizes and with TalkBack.
+
+After the interrupted Milestone 5 session, the working tree was checked against checkpoint `302d853`. The version 1 schema matches the checkpoint. Version 2 retains the existing ledger table, category table, indexes and foreign key, and adds the three planning tables. Connected verification uses a read-only Pixel 5 AVD selected with `ANDROID_SERIAL=emulator-5554`.
+
+The final recovery run passed debug assembly, all 19 JVM tests, and all 16 connected tests on Android 16. The first recovery run passed the migration and accounting tests and exposed two test actions that tried to scroll the fixed Goals tab. The successful rerun taps that tab directly.

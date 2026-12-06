@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -37,24 +39,24 @@ import com.spendly.app.ui.screens.entry.EntryHeading
 import com.spendly.app.ui.screens.entry.TransactionForm
 import com.spendly.app.ui.screens.ledger.*
 import com.spendly.app.ui.screens.reports.*
+import com.spendly.app.ui.screens.planning.*
 import java.time.LocalDate
 import com.spendly.app.ui.screens.home.HomeScreen
 import com.spendly.app.ui.theme.IceTop
 
 private enum class Tab(
     @param:StringRes val label: Int,
-    @param:DrawableRes val icon: Int,
-    @param:StringRes val empty: Int
+    @param:DrawableRes val icon: Int
 ) {
-    Home(R.string.home, R.drawable.ic_home, R.string.recent_empty),
-    Activity(R.string.activity, R.drawable.ic_activity, R.string.recent_empty),
-    Goals(R.string.goals, R.drawable.ic_goals, R.string.goals_empty),
-    Profile(R.string.profile, R.drawable.ic_profile, R.string.recent_empty)
+    Home(R.string.home, R.drawable.ic_home),
+    Activity(R.string.activity, R.drawable.ic_activity),
+    Goals(R.string.goals, R.drawable.ic_goals),
+    Profile(R.string.profile, R.drawable.ic_profile)
 }
 
 private enum class Destination {
     AddMethod, Form, Review, Detail, Notifications, Allowance, Categories, Reminders,
-    ReportFolders, ReportCategories, Report, ReportTransactions, ReportDeferred
+    ReportFolders, ReportCategories, Report, ReportTransactions, Budget, Savings, BudgetEditor, GoalDetail, GoalEditor
 }
 
 @Composable
@@ -75,7 +77,14 @@ internal fun SpendlyApp(
     var reportParent by rememberSaveable { mutableStateOf<ReportSelection?>(null) }
     var reportFromCategories by rememberSaveable { mutableStateOf(false) }
     var reportMetric by rememberSaveable { mutableStateOf(ReportMetric.Net) }
-    var deferredFolder by rememberSaveable { mutableStateOf(ReportFolder.Budget) }
+    var planningOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
+    var goalListOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
+    var budgetId by rememberSaveable { mutableStateOf<String?>(null) }
+    var budgetPeriod by rememberSaveable { mutableStateOf(BudgetPeriod.Monthly) }
+    var goalId by rememberSaveable { mutableStateOf<String?>(null) }
+    val plans by ledger.plans.collectAsStateWithLifecycle()
+    val planBusy by ledger.planBusy.collectAsStateWithLifecycle()
+    val planError by ledger.planError.collectAsStateWithLifecycle()
     val tabState = rememberSaveableStateHolder()
     val content by ledger.content.collectAsStateWithLifecycle()
     val draft by ledger.draft.collectAsStateWithLifecycle()
@@ -92,7 +101,7 @@ internal fun SpendlyApp(
         }
     }
     LaunchedEffect(addRequest) {
-        if (addRequest != 0 && !operation.busy && operation.result == null && draft == null) {
+        if (addRequest != 0 && !ledger.planBusy.value && !operation.busy && operation.result == null && draft == null) {
             destination = Destination.AddMethod
             onAddHandled()
         } else if (addRequest != 0) onAddHandled()
@@ -103,8 +112,9 @@ internal fun SpendlyApp(
         destination = entryOrigin
     }
     val back = {
-        if (!operation.busy && operation.result == null) {
+        if (!operation.busy && operation.result == null && !planBusy) {
             ledger.clearError()
+            ledger.clearPlanError()
             when (destination) {
                 Destination.Form -> if (reviewingAmount) {
                     reviewingAmount = false
@@ -120,7 +130,11 @@ internal fun SpendlyApp(
                     } else destination = if (reportFromCategories) Destination.ReportCategories else Destination.ReportFolders
                 }
                 Destination.ReportTransactions -> destination = Destination.Report
-                Destination.ReportCategories, Destination.ReportDeferred -> destination = Destination.ReportFolders
+                Destination.ReportCategories -> destination = Destination.ReportFolders
+                Destination.Budget, Destination.Savings -> destination = planningOrigin
+                Destination.BudgetEditor -> destination = Destination.Budget
+                Destination.GoalDetail -> destination = goalListOrigin
+                Destination.GoalEditor -> destination = if (goalId == null) goalListOrigin else Destination.GoalDetail
                 null -> tab = Tab.Home
                 else -> destination = null
             }
@@ -150,7 +164,7 @@ internal fun SpendlyApp(
     BackHandler(enabled = destination != null || tab != Tab.Home, onBack = back)
     val gradientTop = when (destination) {
         Destination.Detail, Destination.Report, Destination.ReportFolders, Destination.ReportCategories,
-        Destination.ReportDeferred, Destination.ReportTransactions -> Color(0xFFF5FDFD)
+        Destination.ReportTransactions -> Color(0xFFF5FDFD)
         null -> if (tab == Tab.Activity || tab == Tab.Profile) Color(0xFFF5FDFD) else IceTop
         else -> IceTop
     }
@@ -177,10 +191,27 @@ internal fun SpendlyApp(
         else -> Unit
     }
 
+    val openGoal: (String?) -> Unit = { id ->
+        ledger.clearPlanError()
+        goalListOrigin = destination
+        goalId = id
+        destination = if (id == null) Destination.GoalEditor else Destination.GoalDetail
+    }
+    val showBudget: (BudgetPeriod) -> Unit = { period ->
+        planningOrigin = destination
+        budgetPeriod = period
+        destination = Destination.Budget
+    }
+    val openBudget = { showBudget(BudgetPeriod.Monthly) }
+    val openSavings = {
+        planningOrigin = destination
+        destination = Destination.Savings
+    }
+
     SpendlyScaffold(
         bottomBar = {
-            if (destination == null) {
-                SpendlyNavigation(tab, { tab = it }, { destination = Destination.AddMethod })
+            if (destination == null || (destination == Destination.Budget && planningOrigin == null)) {
+                SpendlyNavigation(tab, { tab = it; destination = null }, { destination = Destination.AddMethod })
             }
         },
         gradientTop = gradientTop
@@ -225,14 +256,18 @@ internal fun SpendlyApp(
             )
             Destination.ReportFolders -> {
                 val list by ledger.reportFolderList.collectAsStateWithLifecycle()
-                ReportFoldersScreen(content, list, ledger::showReportFolderList, back, { period, date ->
+                ReportFoldersScreen(content, plans, list, ledger::showReportFolderList, back, { period, date ->
                     reportParent = null
                     reportFromCategories = false
                     ledger.openReport(period, anchor = date)
                     destination = Destination.Report
                 }) { folder ->
-                    deferredFolder = folder
-                    destination = if (folder == ReportFolder.Category) Destination.ReportCategories else Destination.ReportDeferred
+                    when (folder) {
+                        ReportFolder.Budget -> openBudget()
+                        ReportFolder.Savings -> openSavings()
+                        ReportFolder.Category -> destination = Destination.ReportCategories
+                        else -> Unit
+                    }
                 }
             }
             Destination.ReportCategories -> CategoryReportsScreen(content, back) { category ->
@@ -268,7 +303,43 @@ internal fun SpendlyApp(
                 val selection by ledger.reportSelection.collectAsStateWithLifecycle()
                 ReportTransactionsScreen(content, calculated?.takeIf { it.selection == selection }, reportMetric, back, openDetail)
             }
-            Destination.ReportDeferred -> DeferredReportScreen(deferredFolder, back)
+            Destination.Budget -> BudgetScreen(
+                plans, content.categories, budgetPeriod, { budgetPeriod = it }, back,
+                onSavings = if (planningOrigin == null && tab == Tab.Goals) ({ destination = null }) else null
+            ) { id, period ->
+                budgetId = id
+                budgetPeriod = period
+                ledger.clearPlanError()
+                destination = Destination.BudgetEditor
+            }
+            Destination.BudgetEditor -> {
+                val budget = plans.budgets.firstOrNull { it.budget.id == budgetId }?.budget
+                if (budgetId == null || budget != null) BudgetEditor(
+                    budget, budgetPeriod, content.categories, planBusy, planError, back,
+                    { ledger.saveBudget(it, budget != null) { destination = Destination.Budget } },
+                    { ledger.deleteBudget(it) { destination = Destination.Budget } }
+                ) else PlanningUnavailable(plans, back)
+            }
+            Destination.Savings -> SavingsScreen(plans, content, back, null, { openGoal(null) }, openGoal)
+            Destination.GoalDetail -> {
+                val progress = plans.goals.firstOrNull { it.goal.id == goalId }
+                GoalDetailScreen(progress, plans, content.day, planBusy, planError, back,
+                    { ledger.clearPlanError(); destination = Destination.GoalEditor },
+                    { goalId?.let { ledger.deleteGoal(it) { destination = goalListOrigin } } },
+                    { id, amount, withdraw, done ->
+                        goalId?.let { ledger.moveSavings(id, it, amount, withdraw, done) }
+                    }
+                )
+            }
+            Destination.GoalEditor -> {
+                val goal = plans.goals.firstOrNull { it.goal.id == goalId }?.goal
+                if (goalId == null || goal != null) GoalEditor(goal, content.day, planBusy, planError, back) {
+                    ledger.saveGoal(it, goal != null) {
+                        goalId = it.id
+                        destination = Destination.GoalDetail
+                    }
+                } else PlanningUnavailable(plans, back)
+            }
             Destination.Notifications -> SpendlyScreen {
                 EntryHeading(stringResource(R.string.notifications), back)
                 EmptyState(stringResource(R.string.notifications_empty))
@@ -281,7 +352,8 @@ internal fun SpendlyApp(
                         onAddIncome = { begin(TransactionKind.Income, EntrySource.Keypad) },
                         onRecent = { tab = Tab.Activity },
                         onNotifications = { destination = Destination.Notifications },
-                        content = content, onQuickAdd = quickAdd, onDetail = openDetail
+                        content = content, onQuickAdd = quickAdd, onDetail = openDetail,
+                        plans = plans, onBudget = showBudget, onSavings = openSavings
                     )
                     Tab.Activity -> ActivityScreen(
                         content, search, filters, ledger::searchFor, ledger::setFilters,
@@ -292,17 +364,13 @@ internal fun SpendlyApp(
                         { destination = Destination.Allowance }, { destination = Destination.Categories },
                         { destination = Destination.Reminders }, { destination = Destination.Notifications }
                     )
-                    Tab.Goals -> SpendlyScreen(horizontalPadding = 20.dp) {
-                        Text(stringResource(tab.label), Modifier.padding(top = 12.dp),
-                            style = MaterialTheme.typography.headlineSmall)
-                        EmptyState(stringResource(tab.empty))
-                    }
+                    Tab.Goals -> SavingsScreen(plans, content, null, openBudget, { openGoal(null) }, openGoal)
                 }
             }
         }
     }
     operation.result?.let { result ->
-        LedgerConfirmation(result) {
+        val done = {
             destination = when (result) {
                 LedgerResult.Updated -> Destination.Detail
                 LedgerResult.Deleted -> detailOrigin
@@ -312,6 +380,28 @@ internal fun SpendlyApp(
             ledger.clearDraft()
             reviewingAmount = false
         }
+        if (operation.warnings.isEmpty()) LedgerConfirmation(result, done)
+        else AlertDialog(
+            onDismissRequest = done,
+            title = { Text(stringResource(if (result == LedgerResult.Updated) R.string.transaction_updated else R.string.expense_saved)) },
+            text = {
+                Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    operation.warnings.forEach { Text(budgetWarning(it, content.categories)) }
+                }
+            },
+            confirmButton = { TextButton(done) { Text(stringResource(R.string.confirm_action)) } }
+        )
+    }
+}
+
+@Composable
+private fun PlanningUnavailable(plans: PlanningContent, back: () -> Unit) {
+    SpendlyScreen {
+        EntryHeading(stringResource(R.string.goals), back, serif = true)
+        if (plans.loaded || plans.readError) EmptyState(stringResource(
+            if (plans.readError) R.string.ledger_read_error else R.string.plan_conflict
+        )) else CircularProgressIndicator()
     }
 }
 

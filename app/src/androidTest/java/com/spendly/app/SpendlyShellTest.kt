@@ -55,7 +55,8 @@ class SpendlyShellTest {
         compose.onNodeWithText("Activity").performClick()
         awaitText("No transactions yet.")
         compose.onNodeWithText("Goals").performClick()
-        compose.onNodeWithText("No savings goals yet.").assertIsDisplayed()
+        awaitText("No savings goals yet.")
+        compose.onNodeWithText("No savings goals yet.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Profile").performClick()
         compose.onNodeWithText("Profile and settings").assertIsDisplayed()
         compose.onNodeWithContentDescription("Add").performClick()
@@ -190,6 +191,76 @@ class SpendlyShellTest {
         awaitText("No matching transactions.")
         click("Clear filters")
         awaitText("Campus snack")
+    }
+
+    @Test
+    fun weeklyBudgetWarnsAfterExpenseIsRecordedAndOpensFromReports() {
+        awaitText("No balance yet")
+        compose.onNodeWithText("Goals").performClick()
+        click("Budget")
+        selectRadio("Weekly")
+        click("Create budget")
+        click("1")
+        click("0")
+        click("0")
+        click("Save budget")
+        awaitText("Rs. 100 left")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Home").performClick()
+        click("Add Expense")
+        click("Keypad")
+        click("Food")
+        click("1")
+        click("2")
+        click("5")
+        click("Continue")
+        click("Save Expense")
+        awaitText("Overall budget · Weekly · Over the limit. Over by Rs. 25")
+        assertEquals(12500L, runBlocking { repository.records.first().single().amountMinor })
+        compose.onNodeWithText("Confirm").performClick()
+        awaitText("Overall budget · Weekly · Over the limit. Over by Rs. 25")
+        compose.onNodeWithText("Activity").performClick()
+        click("Reports")
+        click("Budget")
+        selectRadio("Weekly")
+        awaitText("Over by Rs. 25")
+        click("Over by Rs. 25")
+        click("Delete budget")
+        compose.onAllNodesWithText("Delete budget").onLast().performClick()
+        awaitText("No overall budget for this period.")
+        assertEquals(1, runBlocking { repository.records.first().size })
+    }
+
+    @Test
+    fun goalFundingAndWithdrawalSwitchCompletionWithoutLedgerEntries() {
+        val today = LocalDate.now()
+        val income = EntryDraft(kind = TransactionKind.Income, source = EntrySource.Keypad,
+            date = today.toEpochDay(), amount = "100", incomeSource = IncomeSource.Salary)
+        assertNull(runBlocking { repository.save(income, null, today) })
+        awaitText("Rs. 100")
+        compose.onNodeWithText("Goals").performClick()
+        click("Create new goal")
+        compose.onNodeWithText("Goal name").performScrollTo().performTextInput("Campus fund")
+        compose.onNodeWithText("Target amount (LKR)").performScrollTo().performTextInput("50")
+        click("Save goal")
+        awaitText("Campus fund")
+        enterSavingsAmount("50")
+        click("Confirm contribution")
+        awaitText("Goal completed")
+        selectRadio("Withdraw")
+        enterSavingsAmount("5")
+        click("Confirm withdrawal")
+        awaitText("Rs. 45 of Rs. 50")
+        assertEquals(1, runBlocking { repository.records.first().size })
+        compose.onNodeWithContentDescription("Back").performClick()
+        awaitText("Unallocated funds · Rs. 55")
+        awaitText("Campus fund")
+        selectRadio("Completed goals")
+        awaitText("No completed goals yet.")
+    }
+
+    private fun enterSavingsAmount(amount: String) {
+        compose.onNodeWithText("Amount (LKR)").performScrollTo().performTextInput(amount)
     }
 
     private fun selectRadio(text: String) {

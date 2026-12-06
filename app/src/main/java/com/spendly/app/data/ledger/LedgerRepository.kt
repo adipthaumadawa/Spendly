@@ -19,6 +19,7 @@ internal class RoomLedgerRepository(
     private val database: LedgerDatabase,
     private val timestamp: () -> Long = System::currentTimeMillis
 ) : LedgerRepository {
+    val planning = PlanningRepository(database)
     private val dao = database.ledger()
     override val records = dao.observeTransactions().map { list -> list.map(TransactionEntity::toRecord) }
     override val categories = dao.observeCategories().map { rows -> rows.map { LedgerCategory(it.id, it.customName) } }
@@ -62,7 +63,7 @@ internal class RoomLedgerRepository(
     override suspend fun delete(record: LedgerRecord): Boolean = dao.delete(record.id, record.updatedAt) != 0
 }
 
-private fun TransactionEntity.toRecord() = LedgerRecord(
+internal fun TransactionEntity.toRecord() = LedgerRecord(
     id, TransactionKind.valueOf(kind), amountMinor, date, categoryId,
     incomeSource?.let(IncomeSource::valueOf), note, payment?.let(PaymentMethod::valueOf),
     EntrySource.valueOf(source), createdAt, updatedAt

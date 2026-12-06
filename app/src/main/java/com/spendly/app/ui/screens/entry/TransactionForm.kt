@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.spendly.app.R
 import com.spendly.app.data.preferences.allowanceAmount
@@ -140,20 +141,7 @@ internal fun TransactionForm(
         if (income && !editing) Text(stringResource(R.string.income_explanation), style = MaterialTheme.typography.bodySmall)
         if (keypad) TransactionKeypad(
             enabled,
-            { key ->
-                onChange {
-                    val current = it.amount
-                    val next = when {
-                        key == "." && '.' in current -> current
-                        key == "." && current.isEmpty() -> "0."
-                        current.length >= 21 -> current
-                        '.' in current && current.substringAfter('.').length >= 2 -> current
-                        current == "0" && key != "." -> key
-                        else -> current + key
-                    }
-                    it.copy(amount = next)
-                }
-            }
+            { key -> onChange { it.copy(amount = appendAmountKey(it.amount, key)) } }
         ) { onChange { it.copy(amount = it.amount.dropLast(1)) } }
         if (review) SpendlyCard {
             LedgerValueRow(stringResource(R.string.input_source), stringResource(draft.source.label))
@@ -181,13 +169,27 @@ private fun ledgerFieldColors() = OutlinedTextFieldDefaults.colors(
     unfocusedBorderColor = Color(0xFFBFD6DE), focusedBorderColor = MaterialTheme.colorScheme.onSurface
 )
 
+internal fun appendAmountKey(current: String, key: String): String = when {
+    key == "." && '.' in current -> current
+    key == "." && current.isEmpty() -> "0."
+    current.length >= 21 -> current
+    '.' in current && current.substringAfter('.').length >= 2 -> current
+    current == "0" && key != "." -> key
+    else -> current + key
+}
+
 @Composable
-private fun TransactionKeypad(enabled: Boolean, onKey: (String) -> Unit, onDelete: () -> Unit) {
+internal fun TransactionKeypad(
+    enabled: Boolean,
+    onKey: (String) -> Unit,
+    keyHeight: Dp = 62.dp,
+    onDelete: () -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         (1..9).chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { number ->
-                    KeySurface({ onKey(number.toString()) }, enabled, Modifier.weight(1f)) {
+                    KeySurface({ onKey(number.toString()) }, enabled, Modifier.weight(1f), keyHeight) {
                         Text(number.toString(), style = MaterialTheme.typography.headlineSmall)
                     }
                 }
@@ -195,13 +197,13 @@ private fun TransactionKeypad(enabled: Boolean, onKey: (String) -> Unit, onDelet
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val decimal = stringResource(R.string.decimal_point)
-            KeySurface({ onKey(".") }, enabled, Modifier.weight(1f).semantics { contentDescription = decimal }) {
+            KeySurface({ onKey(".") }, enabled, Modifier.weight(1f).semantics { contentDescription = decimal }, keyHeight) {
                 Text(".", style = MaterialTheme.typography.headlineSmall)
             }
-            KeySurface({ onKey("0") }, enabled, Modifier.weight(1f)) {
+            KeySurface({ onKey("0") }, enabled, Modifier.weight(1f), keyHeight) {
                 Text("0", style = MaterialTheme.typography.headlineSmall)
             }
-            KeySurface(onDelete, enabled, Modifier.weight(1f)) {
+            KeySurface(onDelete, enabled, Modifier.weight(1f), keyHeight) {
                 Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.delete_digit))
             }
         }
@@ -209,8 +211,8 @@ private fun TransactionKeypad(enabled: Boolean, onKey: (String) -> Unit, onDelet
 }
 
 @Composable
-private fun KeySurface(onClick: () -> Unit, enabled: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
-    Surface(onClick, modifier.heightIn(min = 62.dp), enabled = enabled,
+private fun KeySurface(onClick: () -> Unit, enabled: Boolean, modifier: Modifier, height: Dp, content: @Composable () -> Unit) {
+    Surface(onClick, modifier.heightIn(min = height), enabled = enabled,
         shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
         Box(contentAlignment = Alignment.Center) { content() }
     }
