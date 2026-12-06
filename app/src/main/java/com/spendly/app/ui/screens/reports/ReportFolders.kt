@@ -63,23 +63,23 @@ internal fun ReportFoldersScreen(
     }
     SpendlyScreen(horizontalPadding = 20.dp) {
         EntryHeading(stringResource(R.string.report_folders), onBack, serif = true)
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = Color.White,
-            border = BorderStroke(1.dp, Color(0xFFD3DEE1))) {
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
             Row(Modifier.heightIn(min = 52.dp).padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.report_list_view), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
                 Switch(list, onListChange, colors = SwitchDefaults.colors(
                     checkedTrackColor = Color(0xFF5DE0E6),
-                    checkedThumbColor = Color.White,
-                    uncheckedTrackColor = Color(0xFFC0E6F8),
-                    uncheckedThumbColor = Color.White,
+                    checkedThumbColor = MaterialTheme.colorScheme.surface,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.surface,
                     uncheckedBorderColor = Color.Transparent
                 ))
             }
         }
         Text(stringResource(R.string.report_folder_help), style = MaterialTheme.typography.bodyMedium)
         if (content.readError) EmptyState(stringResource(R.string.ledger_read_error))
-        else if (!content.loaded) CircularProgressIndicator()
+        else if (!content.loaded) SpendlyLoading()
         val enlarged = LocalDensity.current.fontScale > 1.4f
         BoxWithConstraints {
             val showList = list || maxWidth < 280.dp || enlarged
@@ -114,7 +114,7 @@ internal fun ReportFoldersScreen(
     open?.let { period ->
         val current = period.start(content.day)
         val choices = (listOf(current) + history[period].orEmpty()).distinct()
-        ModalBottomSheet(onDismissRequest = { open = null }, containerColor = Color.White) {
+        ModalBottomSheet(onDismissRequest = { open = null }, containerColor = MaterialTheme.colorScheme.surface) {
             LazyColumn(
                 Modifier.fillMaxWidth().heightIn(max = 460.dp),
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
@@ -149,7 +149,7 @@ private fun ReportFolderTile(
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(68f / 96f)
                     .background(Color(folder.front), RoundedCornerShape(7.dp))
                     .padding(horizontal = 8.dp, vertical = 4.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(subtitle, style = MaterialTheme.typography.bodySmall)
+                    Text(subtitle, color = com.spendly.app.ui.theme.SpendlyColors.onSurface, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -163,7 +163,7 @@ private fun ReportFolderRow(folder: ReportFolder, subtitle: String, onClick: () 
 
 @Composable
 internal fun ReportLink(title: String, onClick: () -> Unit, subtitle: String? = null, swatch: Color? = null) {
-    Surface(onClick, Modifier.fillMaxWidth().heightIn(min = 68.dp), shape = RoundedCornerShape(16.dp), color = Color.White) {
+    Surface(onClick, Modifier.fillMaxWidth().heightIn(min = 68.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (swatch != null) {
@@ -187,7 +187,7 @@ internal fun CategoryReportsScreen(content: LedgerContent, onBack: () -> Unit, o
     SpendlyScreen(horizontalPadding = 20.dp) {
         EntryHeading(stringResource(R.string.category_reports), onBack, serif = true)
         if (content.readError) EmptyState(stringResource(R.string.ledger_read_error))
-        else if (!content.loaded) CircularProgressIndicator()
+        else if (!content.loaded) SpendlyLoading()
         known.forEach { category ->
             ReportLink(categoryLabel(category.id, content.categories), { onCategory(category.id) })
         }

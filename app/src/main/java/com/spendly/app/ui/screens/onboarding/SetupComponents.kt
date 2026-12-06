@@ -122,8 +122,8 @@ internal fun PreferenceSwitch(label: String, enabled: Boolean, onChange: (Boolea
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedTrackColor = MaterialTheme.colorScheme.secondary,
-                checkedThumbColor = MaterialTheme.colorScheme.onSurface,
-                uncheckedTrackColor = Color(0xFFDDF4FA)
+                checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
         )
     }

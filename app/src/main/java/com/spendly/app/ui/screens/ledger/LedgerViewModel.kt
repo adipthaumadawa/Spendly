@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.spendly.app.data.ledger.LedgerDatabase
 import com.spendly.app.data.ledger.LedgerRepository
 import com.spendly.app.data.ledger.RoomLedgerRepository
+import com.spendly.app.data.preferences.notifyBudgetWarnings
 import com.spendly.app.data.preferences.Category
 import com.spendly.app.data.preferences.PreferencesState
 import com.spendly.app.data.preferences.allowanceInput
@@ -40,10 +41,12 @@ internal data class LedgerOperation(
 internal class LedgerViewModel(
     application: Application,
     private val savedState: SavedStateHandle,
-    private val repository: LedgerRepository
+    private val repository: LedgerRepository,
+    private val budgetNotifications: suspend (List<BudgetProgress>, LocalDate) -> Unit = { _, _ -> }
 ) : AndroidViewModel(application) {
     constructor(application: Application, savedState: SavedStateHandle) :
-        this(application, savedState, RoomLedgerRepository(LedgerDatabase.get(application)))
+        this(application, savedState, RoomLedgerRepository(LedgerDatabase.get(application)),
+            { warnings, today -> notifyBudgetWarnings(application, warnings, today) })
 
     private val preferences = MutableStateFlow(PreferencesState())
     private val day = MutableStateFlow(LocalDate.now())
@@ -247,6 +250,16 @@ internal class LedgerViewModel(
                     }
                 } else emptyList()
                 _operation.value = LedgerOperation(error = error, result = result, warnings = warnings)
+                if (warnings.isNotEmpty()) {
+                    val today = day.value
+                    viewModelScope.launch {
+                        try {
+                            budgetNotifications(warnings, today)
+                        } catch (_: java.io.IOException) {
+                            // A notification-storage failure cannot change the ledger result.
+                        }
+                    }
+                }
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 _operation.value = LedgerOperation(error = EntryError.Storage)

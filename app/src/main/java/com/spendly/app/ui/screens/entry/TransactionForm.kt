@@ -118,7 +118,7 @@ internal fun TransactionForm(
             Surface(
                 { onChange { it.copy(categoryId = suggested) } },
                 Modifier.fillMaxWidth(), enabled = enabled,
-                shape = RoundedCornerShape(16.dp), color = Color(0xFFDDF4FA)
+                shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer
             ) {
                 Text(stringResource(R.string.use_suggested_category, categoryLabel(suggested, choices)),
                     Modifier.padding(14.dp))
@@ -165,8 +165,8 @@ internal fun TransactionForm(
 
 @Composable
 private fun ledgerFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
-    unfocusedBorderColor = Color(0xFFBFD6DE), focusedBorderColor = MaterialTheme.colorScheme.onSurface
+    focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant, focusedBorderColor = MaterialTheme.colorScheme.onSurface
 )
 
 internal fun appendAmountKey(current: String, key: String): String = when {

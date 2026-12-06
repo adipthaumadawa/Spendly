@@ -29,3 +29,11 @@ Run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndr
 After the interrupted Milestone 5 session, the working tree was checked against checkpoint `302d853`. The version 1 schema matches the checkpoint. Version 2 retains the existing ledger table, category table, indexes and foreign key, and adds the three planning tables. Connected verification uses a read-only Pixel 5 AVD selected with `ANDROID_SERIAL=emulator-5554`.
 
 The final recovery run passed debug assembly, all 19 JVM tests, and all 16 connected tests on Android 16. The first recovery run passed the migration and accounting tests and exposed two test actions that tried to scroll the fixed Goals tab. The successful rerun taps that tab directly.
+
+## Milestone 6 reminder and accessibility coverage
+
+The JVM cases cover local calendar scheduling, minute precision, moving time zones, daylight-saving gaps and overlaps, and denial by the app, Android or the notification channel. Connected cases cover notification channel creation, Android permission gating, localized posted notification content, reuse and cancellation of the daily alarm identity, DataStore persistence and notice deduplication. Compose exercises the reminder entry request and navigation at enlarged system and app text sizes with appearance and privacy switches enabled. The previous ledger, migration, budgeting, savings and onboarding tests remain in the suite.
+
+Manual checks still include actual alarm delivery across device reboot, time-zone changes and battery restrictions, OS notification shade interaction, and TalkBack and appearance comparison across devices and languages.
+
+The final offline run passed debug assembly, all 22 JVM tests and all 20 connected Android tests on the read-only Pixel 5 Android 16 AVD. The connected large-text case combines a simulated 170% system scale with the Large app preference and checks English, Tamil and Sinhala appearance controls.

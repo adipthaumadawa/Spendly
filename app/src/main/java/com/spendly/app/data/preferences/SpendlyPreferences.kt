@@ -10,6 +10,7 @@ internal enum class Language(val tag: String) { English("en"), Sinhala("si"), Ta
 internal enum class Period { Monthly, Weekly, Custom }
 internal enum class SetupStep { Language, Welcome, Allowance, Categories, Reminder, Companion, Complete }
 internal enum class TextSize(val factor: Float) { Small(0.9f), Medium(1f), Large(1.15f) }
+internal enum class Appearance { Dark, HighContrast, ReduceMotion, Simple, HideAmounts }
 internal enum class Category { Food, Transport, Shopping, Bills, Education, Health, Fun, Other }
 
 internal data class Allowance(val minor: Long, val period: Period, val days: Int? = null)
@@ -22,7 +23,12 @@ internal data class PreferencesState(
     val customCategories: Set<String> = emptySet(),
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = 20,
-    val textSize: TextSize = TextSize.Medium
+    val textSize: TextSize = TextSize.Medium,
+    val reminderMinute: Int = 0,
+    val notificationsEnabled: Boolean = true,
+    val budgetAlerts: Boolean = false,
+    val appearance: Set<Appearance> = emptySet(),
+    val notices: List<SpendlyNotice> = emptyList()
 )
 
 private val Context.spendlyStore by preferencesDataStore("spendly_preferences")
@@ -40,8 +46,14 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
             }?.toSet() ?: PreferencesState().categories,
             customCategories = data[custom].orEmpty(),
             reminderEnabled = data[reminder] ?: false,
-            reminderHour = data[hour]?.takeIf { it in 19..21 } ?: 20,
-            textSize = data[size].enumOr(TextSize.Medium)
+            reminderHour = data[hour]?.takeIf { it in 0..23 } ?: 20,
+            textSize = data[size].enumOr(TextSize.Medium),
+            reminderMinute = data[minute]?.takeIf { it in 0..59 } ?: 0,
+            notificationsEnabled = data[notifications] ?: true,
+            budgetAlerts = data[budgets] ?: false,
+            appearance = Appearance.entries.filter { it.name in data[appearance].orEmpty() }.toSet(),
+            notices = data[inbox].orEmpty().mapNotNull(::decodeNotice)
+                .sortedWith(compareByDescending<SpendlyNotice> { it.timestamp }.thenBy { it.key }).take(40)
         )
     }
 
@@ -84,10 +96,12 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
         else store.edit { it.update() }
     }
 
-    suspend fun saveReminder(enabled: Boolean, value: Int, duringSetup: Boolean) {
+    suspend fun saveReminder(enabled: Boolean, value: Int, duringSetup: Boolean, minutes: Int = 0) {
+        require(value in 0..23 && minutes in 0..59)
         val update: MutablePreferences.() -> Unit = {
             this[reminder] = enabled
             this[hour] = value
+            this[minute] = minutes
         }
         if (duringSetup) move(SetupStep.Reminder, SetupStep.Companion, update)
         else store.edit { it.update() }
@@ -95,6 +109,38 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
 
     suspend fun setTextSize(value: TextSize) {
         store.edit { it[size] = value.name }
+    }
+
+    suspend fun setAppearance(option: Appearance, enabled: Boolean) {
+        store.edit { data ->
+            val current = data[appearance].orEmpty()
+            data[appearance] = if (enabled) current + option.name else current - option.name
+        }
+    }
+
+    suspend fun setNotifications(enabled: Boolean) { store.edit { it[notifications] = enabled } }
+    suspend fun setBudgetAlerts(enabled: Boolean) { store.edit { it[budgets] = enabled } }
+
+    suspend fun recordNotice(notice: SpendlyNotice): Boolean {
+        var accepted = false
+        store.edit { data ->
+            if (data[notifications] == false) return@edit
+            if (notice.kind == NoticeKind.Daily && data[reminder] != true) return@edit
+            if (notice.kind != NoticeKind.Daily && data[budgets] != true) return@edit
+            val events = data[inbox].orEmpty().mapNotNull(::decodeNotice)
+                .filter { it.day >= notice.day - 40 }
+            if (events.any { it.key == notice.key && it.kind.priority >= notice.kind.priority }) return@edit
+            data[inbox] = (events + notice).map(SpendlyNotice::encode).toSet()
+            accepted = true
+        }
+        return accepted
+    }
+
+    suspend fun markNoticesRead() {
+        store.edit { data ->
+            data[inbox] = data[inbox].orEmpty().mapNotNull(::decodeNotice)
+                .map { it.copy(read = true).encode() }.toSet()
+        }
     }
 
     private companion object {
@@ -107,6 +153,11 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
         val custom = stringSetPreferencesKey("custom_categories")
         val reminder = booleanPreferencesKey("reminder")
         val hour = intPreferencesKey("reminder_hour")
+        val minute = intPreferencesKey("reminder_minute")
+        val notifications = booleanPreferencesKey("notifications_enabled")
+        val budgets = booleanPreferencesKey("budget_alerts")
+        val appearance = stringSetPreferencesKey("appearance")
+        val inbox = stringSetPreferencesKey("notification_inbox")
         val size = stringPreferencesKey("text_size")
     }
 }

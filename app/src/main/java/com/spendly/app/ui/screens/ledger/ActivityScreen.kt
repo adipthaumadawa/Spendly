@@ -29,6 +29,7 @@ import com.spendly.app.R
 import com.spendly.app.domain.ledger.*
 import com.spendly.app.ui.components.EmptyState
 import com.spendly.app.ui.components.SectionHeading
+import com.spendly.app.ui.components.SpendlyLoading
 import com.spendly.app.ui.screens.onboarding.ChoiceChip
 import com.spendly.app.ui.theme.ActivityHeading
 import java.time.LocalDate
@@ -72,8 +73,8 @@ internal fun ActivityScreen(
                     Text(stringResource(R.string.activity), Modifier.weight(1f).semantics { heading() },
                         style = if (LocalConfiguration.current.locales[0].language == "en") ActivityHeading
                         else MaterialTheme.typography.headlineSmall)
-                    Surface({ focus.clearFocus(); onReports() }, shape = RoundedCornerShape(100), color = Color.White,
-                        border = BorderStroke(1.dp, Color(0xFFD3DEE1))) {
+                    Surface({ focus.clearFocus(); onReports() }, shape = RoundedCornerShape(100), color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                         Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(painterResource(R.drawable.ic_report_folder), null, Modifier.size(20.dp))
@@ -92,8 +93,8 @@ internal fun ActivityScreen(
                     }) else null,
                     singleLine = true, shape = RoundedCornerShape(22.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = Color.White, focusedContainerColor = Color.White,
-                        unfocusedBorderColor = Color(0xFFD3DEE1)
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     )
                 )
                 LazyRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -123,7 +124,7 @@ internal fun ActivityScreen(
             Box(Modifier.padding(top = 16.dp)) {
                 when {
                     content.readError -> EmptyState(stringResource(R.string.ledger_read_error))
-                    !content.loaded -> CircularProgressIndicator()
+                    !content.loaded -> SpendlyLoading()
                     else -> EmptyState(stringResource(if (content.records.isEmpty()) R.string.recent_empty else R.string.no_activity_matches))
                 }
             }
@@ -166,7 +167,7 @@ private fun ActivityFilterSheet(
     var pending by rememberSaveable { mutableStateOf(current) }
     var editingFrom by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val now = today.toEpochDay()
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color.White) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeading(stringResource(R.string.activity_filters))

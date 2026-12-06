@@ -14,6 +14,7 @@ import com.spendly.app.data.preferences.*
 import com.spendly.app.ui.components.*
 import com.spendly.app.ui.screens.onboarding.ChoiceChip
 import com.spendly.app.ui.screens.onboarding.label
+import com.spendly.app.ui.screens.onboarding.PreferenceSwitch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -24,7 +25,9 @@ internal fun ProfileScreen(
     onAllowance: () -> Unit,
     onCategories: () -> Unit,
     onReminder: () -> Unit,
-    onNotifications: () -> Unit
+    onNotifications: () -> Unit,
+    onPrivacy: () -> Unit,
+    onAppearance: (Appearance, Boolean) -> Unit
 ) {
     SpendlyScreen(horizontalPadding = 20.dp) {
         Text(
@@ -38,6 +41,19 @@ internal fun ProfileScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Language.entries.forEach { lang ->
                     ChoiceChip(stringResource(lang.label), state.language == lang, { onLanguage(lang) })
+                }
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionHeading(stringResource(R.string.notice_comfort))
+            SpendlyCard {
+                listOf(
+                    Appearance.Dark to R.string.notice_dark,
+                    Appearance.Simple to R.string.notice_simple,
+                    Appearance.ReduceMotion to R.string.notice_reduce_motion,
+                    Appearance.HighContrast to R.string.notice_high_contrast
+                ).forEach { (option, label) ->
+                    PreferenceSwitch(stringResource(label), option in state.appearance) { onAppearance(option, it) }
                 }
             }
         }
@@ -60,13 +76,14 @@ internal fun ProfileScreen(
             ProfileAction(stringResource(R.string.allowance), onAllowance)
             ProfileAction(stringResource(R.string.category_preferences), onCategories)
             ProfileAction(stringResource(R.string.reminders), onReminder)
-            ProfileAction(stringResource(R.string.notifications), onNotifications)
+            ProfileAction(stringResource(R.string.notice_settings), onNotifications)
+            ProfileAction(stringResource(R.string.notice_privacy), onPrivacy)
         }
     }
 }
 
 @Composable
-private fun ProfileAction(label: String, onClick: () -> Unit) {
+internal fun ProfileAction(label: String, onClick: () -> Unit) {
     Surface(onClick, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
         Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {

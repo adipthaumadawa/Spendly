@@ -106,6 +106,60 @@ class OnboardingTest {
         assertEquals(TextSize.Large, saved.textSize)
     }
 
+    @Test
+    fun settingsAndSimpleHomeRemainUsableWithLargeSystemText() {
+        runBlocking {
+            repository.move(SetupStep.Language, SetupStep.Complete)
+            repository.setTextSize(TextSize.Large)
+        }
+        val model = newModel()
+        compose.setContent {
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 1.7f)
+            ) { SpendlyRoot(model, ledger) }
+        }
+        awaitText("No balance yet")
+        compose.onNodeWithText("Profile").performClick()
+        click("Dark mode")
+        click("High contrast")
+        click("Reduce motion")
+        click("Simple mode")
+        click("Privacy and security")
+        click("Hide amounts on Home")
+        compose.onNodeWithContentDescription("Back").performClick()
+        click("Notification settings")
+        compose.onNodeWithText("Enable notifications").performScrollTo().assertIsDisplayed()
+        click("Daily expense reminder")
+        compose.onNodeWithText("Customize time", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Home").performClick()
+        awaitText("Spent today")
+        click("Type amount")
+        awaitText("Food")
+        val saved = runBlocking { repository.state.first() }
+        assertEquals(Appearance.entries.toSet(), saved.appearance)
+        assertEquals(TextSize.Large, saved.textSize)
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Profile").performClick()
+        click("தமிழ்")
+        awaitText("இருண்ட பயன்முறை")
+        compose.onNodeWithText("இருண்ட பயன்முறை").performScrollTo().assertIsDisplayed()
+        click("සිංහල")
+        awaitText("අඳුරු මාදිලිය")
+        compose.onNodeWithText("අඳුරු මාදිලිය").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun reminderEntryRequestOpensExpenseMethods() {
+        runBlocking { repository.move(SetupStep.Language, SetupStep.Complete) }
+        val model = newModel()
+        compose.setContent { SpendlyRoot(model, ledger, addRequest = 1) }
+        awaitText("Keypad")
+        compose.onNodeWithText("Keypad").performScrollTo().assertIsDisplayed()
+    }
+
     private fun awaitText(label: String, timeout: Long = 6_000) {
         compose.waitUntil(timeout) { compose.onAllNodesWithText(label).fetchSemanticsNodes().size == 1 }
     }

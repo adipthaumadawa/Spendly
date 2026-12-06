@@ -1,0 +1,37 @@
+<resources>
+    <string name="notice_budget_alerts">Budget alerts</string>
+    <string name="notice_daily_title">Anything to log today?</string>
+    <string name="notice_near_title">A budget is near its limit</string>
+    <string name="notice_over_title">A budget has exceeded its limit</string>
+    <string name="notice_budget_detail">Open Spendly to review your budget.</string>
+    <string name="notice_customize_time">Customize time · %1$s</string>
+    <string name="notice_inexact">Android may deliver reminders after your preferred time.</string>
+    <string name="notice_settings_required">Enable notifications in Spendly and Android to receive reminders.</string>
+    <string name="notice_android_settings">Android notification settings</string>
+    <string name="notice_settings">Notification settings</string>
+    <string name="notice_mark_read">Mark all read</string>
+    <string name="notice_unread">New</string>
+    <string name="notice_master">Enable notifications</string>
+    <string name="notice_master_detail">Control reminders and budget alerts from Spendly.</string>
+    <string name="notice_android_blocked">Android notifications are blocked for Spendly.</string>
+    <string name="notice_channels_blocked">Android has blocked the reminder and budget channels.</string>
+    <string name="notice_daily_blocked">Android has blocked the daily reminder channel.</string>
+    <string name="notice_budget_blocked">Android has blocked the budget alert channel.</string>
+    <string name="notice_android_allowed">Android allows Spendly notifications.</string>
+    <string name="notice_privacy">Privacy and security</string>
+    <string name="notice_hide_home">Hide amounts on Home</string>
+    <string name="notice_permissions">Permissions</string>
+    <string name="notice_local_privacy">Spendly stores your transactions and preferences on this device.</string>
+    <string name="notice_comfort">Look and comfort</string>
+    <string name="notice_dark">Dark mode</string>
+    <string name="notice_simple">Simple mode</string>
+    <string name="notice_reduce_motion">Reduce motion</string>
+    <string name="notice_high_contrast">High contrast</string>
+    <string name="notice_loading">Loading…</string>
+    <string name="notice_type_amount">Type amount</string>
+    <string name="notice_write_expense">Write an expense</string>
+    <string name="notice_see_activity">See my activity</string>
+    <string name="notice_spent_today">Spent today</string>
+    <string name="notice_chart_summary">Spending by category. Total %1$s. Category details follow.</string>
+    <string name="notice_review_reminder">Reminder preview</string>
+</resources>

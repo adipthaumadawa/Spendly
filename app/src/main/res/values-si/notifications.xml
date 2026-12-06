@@ -1,0 +1,37 @@
+<resources>
+    <string name="notice_budget_alerts">අයවැය ඇඟවීම්</string>
+    <string name="notice_daily_title">අද සටහන් කිරීමට වියදමක් තිබේද?</string>
+    <string name="notice_near_title">අයවැයක් එහි සීමාවට ආසන්නයි</string>
+    <string name="notice_over_title">අයවැයක් එහි සීමාව ඉක්මවා ඇත</string>
+    <string name="notice_budget_detail">අයවැය බැලීමට Spendly විවෘත කරන්න.</string>
+    <string name="notice_customize_time">වේලාව සකසන්න · %1$s</string>
+    <string name="notice_inexact">Android මඟින් ඔබ තෝරාගත් වේලාවෙන් පසුව සිහිකැඳවීම ලබා දිය හැකිය.</string>
+    <string name="notice_settings_required">සිහිකැඳවීම් ලැබීමට Spendly සහ Android දැනුම්දීම් සබල කරන්න.</string>
+    <string name="notice_android_settings">Android දැනුම්දීම් සැකසුම්</string>
+    <string name="notice_settings">දැනුම්දීම් සැකසුම්</string>
+    <string name="notice_mark_read">සියල්ල කියවූ ලෙස සලකුණු කරන්න</string>
+    <string name="notice_unread">නව</string>
+    <string name="notice_master">දැනුම්දීම් සබල කරන්න</string>
+    <string name="notice_master_detail">Spendly සිහිකැඳවීම් සහ අයවැය ඇඟවීම් පාලනය කරන්න.</string>
+    <string name="notice_android_blocked">Spendly සඳහා Android දැනුම්දීම් අවහිර කර ඇත.</string>
+    <string name="notice_channels_blocked">Android මඟින් සිහිකැඳවීම් සහ අයවැය නාලිකා අවහිර කර ඇත.</string>
+    <string name="notice_daily_blocked">Android මඟින් දෛනික සිහිකැඳවීම් නාලිකාව අවහිර කර ඇත.</string>
+    <string name="notice_budget_blocked">Android මඟින් අයවැය ඇඟවීම් නාලිකාව අවහිර කර ඇත.</string>
+    <string name="notice_android_allowed">Android මඟින් Spendly දැනුම්දීම්වලට අවසර දී ඇත.</string>
+    <string name="notice_privacy">පෞද්ගලිකත්වය සහ ආරක්ෂාව</string>
+    <string name="notice_hide_home">මුල් තිරයේ මුදල් සඟවන්න</string>
+    <string name="notice_permissions">අවසර</string>
+    <string name="notice_local_privacy">Spendly ඔබේ ගනුදෙනු සහ සැකසුම් මෙම උපාංගයේ ගබඩා කරයි.</string>
+    <string name="notice_comfort">පෙනුම සහ පහසුව</string>
+    <string name="notice_dark">අඳුරු මාදිලිය</string>
+    <string name="notice_simple">සරල මාදිලිය</string>
+    <string name="notice_reduce_motion">සජීවීකරණ අඩු කරන්න</string>
+    <string name="notice_high_contrast">ඉහළ වර්ණ වෙනස</string>
+    <string name="notice_loading">පූරණය වෙමින්…</string>
+    <string name="notice_type_amount">මුදල ඇතුළත් කරන්න</string>
+    <string name="notice_write_expense">වියදම ලියන්න</string>
+    <string name="notice_see_activity">මගේ ක්‍රියාකාරකම් බලන්න</string>
+    <string name="notice_spent_today">අද වියදම</string>
+    <string name="notice_chart_summary">කාණ්ඩ අනුව වියදම්. එකතුව %1$s. කාණ්ඩ විස්තර පහත දැක්වේ.</string>
+    <string name="notice_review_reminder">සිහිකැඳවීමේ පෙරදසුන</string>
+</resources>

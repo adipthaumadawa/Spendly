@@ -37,9 +37,15 @@ internal fun HomeScreen(
     onDetail: (LedgerRecord) -> Unit,
     plans: PlanningContent,
     onBudget: (BudgetPeriod) -> Unit,
-    onSavings: () -> Unit
+    onSavings: () -> Unit,
+    simple: Boolean,
+    hideAmounts: Boolean,
+    onHideAmounts: (Boolean) -> Unit,
+    onKeypad: () -> Unit,
+    onWrite: () -> Unit
 ) {
-    var hidden by rememberSaveable { mutableStateOf(false) }
+    var localHidden by rememberSaveable(hideAmounts) { mutableStateOf(hideAmounts) }
+    val hidden = localHidden
     SpendlyScreen {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
@@ -61,7 +67,20 @@ internal fun HomeScreen(
                 }
             }
         }
-        BalanceCard(content, plans, hidden) { hidden = !hidden }
+        BalanceCard(content, plans, hidden, simple) {
+            localHidden = !hidden
+            onHideAmounts(!hidden)
+        }
+        if (simple) {
+            SpendlyPrimaryButton(stringResource(R.string.notice_type_amount), onKeypad, Modifier.fillMaxWidth())
+            SpendlyPrimaryButton(stringResource(R.string.notice_write_expense), onWrite, Modifier.fillMaxWidth())
+            OutlinedButton(onAddIncome, Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                shape = MaterialTheme.shapes.medium) {
+                Text(stringResource(R.string.add_income), color = MaterialTheme.colorScheme.onSurface)
+            }
+            TextButton(onRecent) { Text(stringResource(R.string.notice_see_activity), color = MaterialTheme.colorScheme.onSurface) }
+            return@SpendlyScreen
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -76,7 +95,7 @@ internal fun HomeScreen(
                 Modifier.widthIn(min = 128.dp).weight(1f)
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!hidden) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionHeading(stringResource(R.string.quick_add))
             if (content.loaded) QuickAddCards(content.summary.quickAdds, content.categories, onQuickAdd)
         }
@@ -99,7 +118,7 @@ internal fun HomeScreen(
                 }
             }
             if (content.loaded && content.summary.recent.isEmpty()) EmptyState(stringResource(R.string.recent_empty))
-            content.summary.recent.forEach { record ->
+            if (!hidden) content.summary.recent.forEach { record ->
                 TransactionRow(record, content.categories, { onDetail(record) }, dateLabel(record.date, content.day))
             }
         }
@@ -107,8 +126,13 @@ internal fun HomeScreen(
 }
 
 @Composable
-private fun BalanceCard(content: LedgerContent, plans: PlanningContent, hidden: Boolean, toggleHidden: () -> Unit) {
+private fun BalanceCard(content: LedgerContent, plans: PlanningContent, hidden: Boolean, simple: Boolean, toggleHidden: () -> Unit) {
     val summary = content.summary
+    val todaySpent = remember(content.records, content.day) {
+        content.records.asSequence().filter {
+            it.kind == TransactionKind.Expense && it.date == content.day.toEpochDay()
+        }.fold(BigInteger.ZERO) { total, record -> total + record.amountMinor.minor }
+    }
     SpendlyCard(
         Modifier.dropShadow(
             RoundedCornerShape(20.dp),
@@ -117,7 +141,7 @@ private fun BalanceCard(content: LedgerContent, plans: PlanningContent, hidden: 
         )
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.actual_balance), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(if (simple) R.string.notice_spent_today else R.string.actual_balance), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
             if (summary.balance != null || summary.allowance != null || plans.budgets.isNotEmpty() || plans.goals.isNotEmpty()) {
                 IconButton(onClick = toggleHidden) {
                     Icon(painterResource(R.drawable.ic_ledger_eye),
@@ -128,7 +152,7 @@ private fun BalanceCard(content: LedgerContent, plans: PlanningContent, hidden: 
         if (content.readError) {
             Text(stringResource(R.string.ledger_read_error), color = MaterialTheme.colorScheme.error)
         } else if (!content.loaded) {
-            CircularProgressIndicator()
+            SpendlyLoading()
         } else {
             Row(
                 modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -137,15 +161,16 @@ private fun BalanceCard(content: LedgerContent, plans: PlanningContent, hidden: 
                 Text(
                     when {
                         hidden -> stringResource(R.string.hidden_amount)
+                        simple -> money(todaySpent)
                         summary.balance != null -> money(summary.balance)
                         else -> stringResource(R.string.balance_empty)
                     },
                     Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge
                 )
-                Image(painterResource(R.drawable.allowance_flower_neutral), null, Modifier.size(72.dp))
+                if (!simple) Image(painterResource(R.drawable.allowance_flower_neutral), null, Modifier.size(72.dp))
             }
             if (!hidden) {
-                if (plans.loaded && !plans.readError) {
+                if (!simple && plans.loaded && !plans.readError) {
                     summary.balance?.let {
                         Text(stringResource(R.string.plan_unallocated, money(it - plans.allocated)),
                             style = MaterialTheme.typography.labelMedium)
@@ -165,7 +190,7 @@ private fun BalanceCard(content: LedgerContent, plans: PlanningContent, hidden: 
                     LinearProgressIndicator(
                         progress = { displayPercent / 100f },
                         modifier = Modifier.fillMaxWidth().height(8.dp),
-                        color = Color(0xFF5DE0E6), trackColor = Color(0xFFC0E6F8),
+                        color = Color(0xFF5DE0E6), trackColor = MaterialTheme.colorScheme.surfaceVariant,
                         gapSize = 0.dp, drawStopIndicator = {}
                     )
                     Text(
@@ -173,7 +198,7 @@ private fun BalanceCard(content: LedgerContent, plans: PlanningContent, hidden: 
                             money(allowance.limitMinor), allowance.usedPercent.toString()),
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Surface(shape = RoundedCornerShape(30.dp), color = Color(0xFFC0E6F8)) {
+                    Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                         Text(stringResource(if (allowance.remainingMinor.signum() < 0) R.string.allowance_exceeded
                             else R.string.allowance_on_track), Modifier.padding(8.dp),
                             style = MaterialTheme.typography.bodySmall)
@@ -190,7 +215,7 @@ private fun HomePlanningCards(
 ) {
     val goal = plans.goals.firstOrNull { !it.complete } ?: plans.goals.firstOrNull()
     if (goal != null) {
-        Surface(onSavings, Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.White) {
+        Surface(onSavings, Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.plan_goal_percent, goal.goal.name, goal.percent.toString()),
                     style = MaterialTheme.typography.titleMedium)
@@ -203,7 +228,7 @@ private fun HomePlanningCards(
     if (plans.budgets.isEmpty()) return
     val overall = plans.budgets.filter { it.budget.categoryId == null }
     val alerts = plans.budgets.filter { it.status != BudgetStatus.OnTrack }.sortedByDescending { it.status }
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color(0xFFDDF4FA)) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             overall.filter { it.status == BudgetStatus.OnTrack }.forEach { progress ->
                 Text(stringResource(R.string.plan_home_budget, stringResource(progress.budget.period.label),
@@ -211,7 +236,7 @@ private fun HomePlanningCards(
             }
             alerts.take(3).forEach { progress ->
                 Surface(onClick = { onBudget(progress.budget.period) }, shape = RoundedCornerShape(12.dp),
-                    color = Color.White) {
+                    color = MaterialTheme.colorScheme.surface) {
                     Text(budgetWarning(progress, content.categories), Modifier.padding(10.dp),
                         style = MaterialTheme.typography.bodySmall)
                 }

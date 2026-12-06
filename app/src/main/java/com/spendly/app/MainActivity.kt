@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.spendly.app.data.preferences.Appearance
 import com.spendly.app.data.preferences.Language
 import com.spendly.app.data.preferences.OPEN_ADD
 import com.spendly.app.data.preferences.SetupStep
@@ -53,6 +54,14 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, 0xFFE8F5FA.toInt())
         )
         setContent {
+            val state by preferences.preferences.collectAsStateWithLifecycle()
+            val dark = Appearance.Dark in state?.appearance.orEmpty()
+            LaunchedEffect(dark) {
+                val transparent = android.graphics.Color.TRANSPARENT
+                val style = if (dark) SystemBarStyle.dark(transparent)
+                else SystemBarStyle.light(transparent, transparent)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
             SpendlyRoot(preferences, ledger, addRequest) {
                 addRequest = 0
                 intent.action = Intent.ACTION_MAIN
@@ -98,13 +107,13 @@ internal fun SpendlyRoot(
         LocalResources provides localized.resources,
         LocalDensity provides Density(density.density, density.fontScale * fontScale)
     ) {
-        SpendlyTheme(language) {
+        SpendlyTheme(language, preferences?.appearance.orEmpty()) {
             Box(Modifier.fillMaxSize()) {
                 when {
                     preferences == null -> SplashScreen()
                     preferences.step == SetupStep.Complete ->
                         SpendlyApp(ledger, preferences, model, addRequest, onAddHandled)
-                    !splashElapsed && preferences.step == SetupStep.Language -> SplashScreen()
+                    !splashElapsed && Appearance.ReduceMotion !in preferences.appearance && preferences.step == SetupStep.Language -> SplashScreen()
                     else -> SetupFlow(preferences, model)
                 }
                 if (saveError) {

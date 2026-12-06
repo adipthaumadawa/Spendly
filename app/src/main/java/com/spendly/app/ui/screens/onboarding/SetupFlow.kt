@@ -71,8 +71,8 @@ internal fun SetupFlow(state: PreferencesState, model: PreferencesViewModel) {
         SetupStep.Categories -> CategoryScreen(state, true, goBack) { selected, custom ->
             model.categories(selected, custom, true)
         }
-        SetupStep.Reminder -> ReminderScreen(state, true, goBack) { enabled, hour ->
-            model.reminder(enabled, hour, true)
+        SetupStep.Reminder -> ReminderScreen(state, true, goBack) { enabled, hour, minute ->
+            model.reminder(enabled, hour, true, minute)
         }
         SetupStep.Companion -> CompanionScreen(goBack) { model.move(SetupStep.Companion, SetupStep.Complete) }
         SetupStep.Complete -> Unit

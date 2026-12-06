@@ -1,6 +1,7 @@
 package com.spendly.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +17,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.spendly.app.ui.theme.IceBottom
+import com.spendly.app.ui.theme.LocalDarkAppearance
+import com.spendly.app.ui.theme.LocalHighContrast
+import com.spendly.app.ui.theme.LocalReduceMotion
+import androidx.compose.ui.res.stringResource
+import com.spendly.app.R
 import com.spendly.app.ui.theme.IceTop
 
 @Composable
@@ -24,8 +30,14 @@ internal fun SpendlyScaffold(
     gradientTop: Color = IceTop,
     content: @Composable () -> Unit
 ) {
+    val colors = MaterialTheme.colorScheme
+    val gradient = when {
+        LocalHighContrast.current -> listOf(colors.background, colors.background)
+        LocalDarkAppearance.current -> listOf(colors.background, colors.surfaceVariant)
+        else -> listOf(gradientTop, IceBottom)
+    }
     Scaffold(
-        modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(gradientTop, IceBottom))),
+        modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(gradient)),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = bottomBar
@@ -57,7 +69,8 @@ internal fun SpendlyCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surface,
+        border = if (LocalHighContrast.current) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
@@ -94,4 +107,11 @@ internal fun SectionHeading(title: String) {
 @Composable
 internal fun EmptyState(message: String) {
     SpendlyCard { Text(message) }
+}
+
+
+@Composable
+internal fun SpendlyLoading() {
+    if (LocalReduceMotion.current) Text(stringResource(R.string.notice_loading))
+    else CircularProgressIndicator()
 }

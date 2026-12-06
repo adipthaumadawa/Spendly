@@ -61,3 +61,11 @@ Verification used `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:conn
 - Room exports schema version 2 and migrates version 1 additively. The screens use final Figma frames for Budget, Goals and goal details, with the requested overall progress ring, native date selection, and controls for limits, warnings and withdrawals. Only weekly and monthly budget periods are offered. Goal illustrations and prototype opening-balance controls are omitted. English, Sinhala and Tamil use existing locale preferences and LKR formatting.
 
 Recovered from checkpoint `302d853` and verified the existing Milestone 5 work. The final debug build, 19 JVM tests and 16 connected Android tests passed on the Pixel 5 AVD. Manual TalkBack and visual comparisons across device sizes remain outside this test run.
+
+## Milestone 6 notifications and accessibility
+
+- Daily reminders use the saved opt-in and customizable local hour and minute. Android can delay delivery. Localized daily and budget notification channels honor system permissions and Spendly preferences. The Home bell opens the local inbox, with Mark all read and links to expense entry and budgets.
+- Profile follows the FINAL PROTOTYPE look and comfort layout with working Dark, Simple, Reduce motion, and High contrast switches. Privacy supports hiding amounts on Home and viewing Android notification permissions. Text size, appearance, privacy and notifications persist in DataStore in English, Sinhala and Tamil.
+- The Simple Home design uses the implemented manual amount, text and income flows. Voice, Scan, biometric and PIN controls, and the prototype goal and streak notification types remain future work. Budget thresholds continue to be edited on each budget.
+
+Milestone 6 verification passed debug assembly, 22 JVM tests and 20 connected Android tests on the Android 16 Pixel 5 AVD. Real timed delivery through reboot and battery restrictions, TalkBack walkthroughs, and visual comparisons across devices remain manual checks.

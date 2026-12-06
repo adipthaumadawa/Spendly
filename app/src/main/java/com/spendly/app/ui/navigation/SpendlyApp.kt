@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -32,7 +33,8 @@ import com.spendly.app.ui.screens.onboarding.AllowanceScreen
 import com.spendly.app.ui.screens.onboarding.CategoryScreen
 import com.spendly.app.ui.screens.onboarding.PreferencesViewModel
 import com.spendly.app.ui.screens.onboarding.ReminderScreen
-import com.spendly.app.ui.screens.profile.ProfileScreen
+import com.spendly.app.ui.screens.profile.*
+import com.spendly.app.data.preferences.Appearance
 import com.spendly.app.ui.components.*
 import com.spendly.app.ui.screens.entry.AddMethodScreen
 import com.spendly.app.ui.screens.entry.EntryHeading
@@ -55,7 +57,7 @@ private enum class Tab(
 }
 
 private enum class Destination {
-    AddMethod, Form, Review, Detail, Notifications, Allowance, Categories, Reminders,
+    AddMethod, Form, Review, Detail, Notifications, NotificationSettings, Privacy, Allowance, Categories, Reminders,
     ReportFolders, ReportCategories, Report, ReportTransactions, Budget, Savings, BudgetEditor, GoalDetail, GoalEditor
 }
 
@@ -69,6 +71,8 @@ internal fun SpendlyApp(
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     var destination by rememberSaveable { mutableStateOf<Destination?>(null) }
+    var reminderOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
+    var notificationOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
     var entryOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
     var reviewingAmount by rememberSaveable { mutableStateOf(false) }
     var reviewViaForm by rememberSaveable { mutableStateOf(false) }
@@ -93,7 +97,7 @@ internal fun SpendlyApp(
     val filters by ledger.filters.collectAsStateWithLifecycle()
 
     LaunchedEffect(preferences) { ledger.applyPreferences(preferences) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { ledger.refreshDay() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { ledger.refreshDay(); model?.reconcileNotifications() }
     LaunchedEffect(ledger) {
         while (true) {
             delay(60_000)
@@ -131,6 +135,8 @@ internal fun SpendlyApp(
                 }
                 Destination.ReportTransactions -> destination = Destination.Report
                 Destination.ReportCategories -> destination = Destination.ReportFolders
+                Destination.Reminders -> destination = reminderOrigin
+                Destination.NotificationSettings -> destination = notificationOrigin
                 Destination.Budget, Destination.Savings -> destination = planningOrigin
                 Destination.BudgetEditor -> destination = Destination.Budget
                 Destination.GoalDetail -> destination = goalListOrigin
@@ -183,8 +189,8 @@ internal fun SpendlyApp(
             return
         }
         Destination.Reminders -> if (model != null) {
-            ReminderScreen(preferences, false, back) { enabled, hour ->
-                model.reminder(enabled, hour, false) { if (destination == Destination.Reminders) destination = null }
+            ReminderScreen(preferences, false, back) { enabled, hour, minute ->
+                model.reminder(enabled, hour, false, minute) { if (destination == Destination.Reminders) destination = reminderOrigin }
             }
             return
         }
@@ -340,10 +346,15 @@ internal fun SpendlyApp(
                     }
                 } else PlanningUnavailable(plans, back)
             }
-            Destination.Notifications -> SpendlyScreen {
-                EntryHeading(stringResource(R.string.notifications), back)
-                EmptyState(stringResource(R.string.notifications_empty))
-            }
+            Destination.Notifications -> NotificationInbox(preferences, content.day, back,
+                { notificationOrigin = Destination.Notifications; destination = Destination.NotificationSettings },
+                { model?.markNoticesRead() }, { destination = Destination.AddMethod }, openBudget)
+            Destination.NotificationSettings -> NotificationSettings(preferences, back,
+                { model?.notifications(it) }, { model?.budgetAlerts(it) },
+                { model?.reminder(it, preferences.reminderHour, false, preferences.reminderMinute) },
+                { reminderOrigin = Destination.NotificationSettings; destination = Destination.Reminders },
+                { model?.reconcileNotifications() })
+            Destination.Privacy -> PrivacyScreen(preferences, back) { model?.appearance(Appearance.HideAmounts, it) }
             Destination.Allowance, Destination.Categories, Destination.Reminders -> Unit
             null -> tabState.SaveableStateProvider(tab.name) {
                 when (tab) {
@@ -353,7 +364,12 @@ internal fun SpendlyApp(
                         onRecent = { tab = Tab.Activity },
                         onNotifications = { destination = Destination.Notifications },
                         content = content, onQuickAdd = quickAdd, onDetail = openDetail,
-                        plans = plans, onBudget = showBudget, onSavings = openSavings
+                        plans = plans, onBudget = showBudget, onSavings = openSavings,
+                        simple = Appearance.Simple in preferences.appearance,
+                        hideAmounts = Appearance.HideAmounts in preferences.appearance,
+                        onHideAmounts = { model?.appearance(Appearance.HideAmounts, it) },
+                        onKeypad = { begin(TransactionKind.Expense, EntrySource.Keypad) },
+                        onWrite = { begin(TransactionKind.Expense, EntrySource.Text) }
                     )
                     Tab.Activity -> ActivityScreen(
                         content, search, filters, ledger::searchFor, ledger::setFilters,
@@ -362,7 +378,9 @@ internal fun SpendlyApp(
                     Tab.Profile -> ProfileScreen(
                         preferences, { model?.language(it, false) }, { model?.textSize(it) },
                         { destination = Destination.Allowance }, { destination = Destination.Categories },
-                        { destination = Destination.Reminders }, { destination = Destination.Notifications }
+                        { reminderOrigin = null; destination = Destination.Reminders },
+                        { notificationOrigin = null; destination = Destination.NotificationSettings },
+                        { destination = Destination.Privacy }, { option, enabled -> model?.appearance(option, enabled) }
                     )
                     Tab.Goals -> SavingsScreen(plans, content, null, openBudget, { openGoal(null) }, openGoal)
                 }
@@ -401,7 +419,7 @@ private fun PlanningUnavailable(plans: PlanningContent, back: () -> Unit) {
         EntryHeading(stringResource(R.string.goals), back, serif = true)
         if (plans.loaded || plans.readError) EmptyState(stringResource(
             if (plans.readError) R.string.ledger_read_error else R.string.plan_conflict
-        )) else CircularProgressIndicator()
+        )) else SpendlyLoading()
     }
 }
 
@@ -411,29 +429,36 @@ private fun SpendlyNavigation(selected: Tab, onSelect: (Tab) -> Unit, onAdd: () 
         val navigationInsets = WindowInsets.safeDrawing
             .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
             .union(WindowInsets(bottom = 36.dp))
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth()
                 .windowInsetsPadding(navigationInsets)
                 .padding(start = 12.dp, top = 12.dp, end = 12.dp)
-                .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .selectableGroup()
         ) {
-            TabItem(Tab.Home, selected, onSelect, Modifier.weight(1f))
-            TabItem(Tab.Activity, selected, onSelect, Modifier.weight(1f))
-            Surface(
-                onClick = onAdd,
-                modifier = Modifier.size(48.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add), Modifier.size(24.dp))
+            val wrap = LocalDensity.current.fontScale >= 1.65f
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                TabItem(Tab.Home, selected, onSelect, Modifier.weight(1f))
+                TabItem(Tab.Activity, selected, onSelect, Modifier.weight(1f))
+                Surface(
+                    onClick = onAdd,
+                    modifier = Modifier.size(48.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add), Modifier.size(24.dp))
+                    }
+                }
+                if (!wrap) {
+                    TabItem(Tab.Goals, selected, onSelect, Modifier.weight(1f))
+                    TabItem(Tab.Profile, selected, onSelect, Modifier.weight(1f))
                 }
             }
-            TabItem(Tab.Goals, selected, onSelect, Modifier.weight(1f))
-            TabItem(Tab.Profile, selected, onSelect, Modifier.weight(1f))
+            if (wrap) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TabItem(Tab.Goals, selected, onSelect, Modifier.weight(1f))
+                TabItem(Tab.Profile, selected, onSelect, Modifier.weight(1f))
+            }
         }
     }
 }

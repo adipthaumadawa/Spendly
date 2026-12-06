@@ -114,7 +114,7 @@ internal fun FinancialReportScreen(
             return@SpendlyScreen
         }
         if (report == null) {
-            CircularProgressIndicator()
+            SpendlyLoading()
             return@SpendlyScreen
         }
         val period = report.selection.period
@@ -132,7 +132,7 @@ internal fun FinancialReportScreen(
             verticalAlignment = Alignment.CenterVertically) {
             PeriodArrow(false, canGoBack) { onShift(-1) }
             Surface(onClick = { chooseDate = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(100),
-                color = Color.White, border = BorderStroke(1.dp, Color(0xFFD3DEE1))) {
+                color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                 Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 10.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
                     Text(periodLabel(period, report.window), textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelMedium)
@@ -142,8 +142,8 @@ internal fun FinancialReportScreen(
         }
 
         ReportSummary(report, onTransactions)
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = Color.White,
-            border = BorderStroke(1.dp, Color(0xFFD3DEE1))) {
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
             Row(Modifier.selectableGroup().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 ChoiceChip(stringResource(R.string.report_chart), !table, { onTable(false) }, Modifier.weight(1f))
                 ChoiceChip(stringResource(R.string.report_table), table, { onTable(true) }, Modifier.weight(1f))
@@ -162,7 +162,7 @@ internal fun FinancialReportScreen(
 @Composable
 private fun PeriodArrow(forward: Boolean, enabled: Boolean, onClick: () -> Unit) {
     IconButton(onClick, enabled = enabled,
-        colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White)) {
+        colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Icon(painterResource(R.drawable.ic_back),
             stringResource(if (forward) R.string.next_report_period else R.string.previous_report_period),
             Modifier.graphicsLayer { if (forward) scaleX = -1f })
@@ -173,7 +173,7 @@ private fun PeriodArrow(forward: Boolean, enabled: Boolean, onClick: () -> Unit)
 private fun ReportSummary(report: FinancialReport, onTransactions: (ReportMetric) -> Unit) {
     SpendlyCard {
         Surface({ onTransactions(ReportMetric.Expenses) }, Modifier.fillMaxWidth(),
-            color = Color.White, shape = RoundedCornerShape(8.dp)) {
+            color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(8.dp)) {
             Column {
                 Text(stringResource(R.string.total_spent), style = MaterialTheme.typography.labelMedium)
                 Text(money(report.expenses), style = MaterialTheme.typography.headlineMedium)
@@ -190,7 +190,7 @@ private fun ReportSummary(report: FinancialReport, onTransactions: (ReportMetric
                 else -> stringResource(R.string.report_spending_less, money(difference.abs()))
             }
             val percentage = report.changeBasisPoints?.let { shareText(it) }
-            Surface(color = Color(0xFFFFE8B2), shape = RoundedCornerShape(12.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(12.dp)) {
                 Text(
                     if (percentage == null || difference.signum() == 0) headline
                     else stringResource(R.string.report_change_with_percent, headline, percentage),
@@ -212,7 +212,7 @@ private fun ReportSummary(report: FinancialReport, onTransactions: (ReportMetric
 @Composable
 private fun SummaryLink(label: String, value: String, onClick: () -> Unit) {
     Surface(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        color = Color.White, shape = RoundedCornerShape(8.dp)) {
+        color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(8.dp)) {
         Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -241,7 +241,7 @@ private fun BreakdownCard(
         report.categories.forEachIndexed { i, category ->
             Surface(
                 { if (report.selection.categoryId == null) onCategory(category.id) else onTransactions(ReportMetric.Expenses) },
-                Modifier.fillMaxWidth().heightIn(min = 48.dp), color = Color.White, shape = RoundedCornerShape(6.dp)
+                Modifier.fillMaxWidth().heightIn(min = 48.dp), color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(6.dp)
             ) {
                 Row(Modifier.padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -264,7 +264,7 @@ private fun BreakdownCard(
 
 @Composable
 private fun Donut(report: FinancialReport) {
-    val description = stringResource(R.string.category_chart_description)
+    val description = stringResource(R.string.notice_chart_summary, money(report.expenses))
     Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(180.dp).semantics { contentDescription = description }) {
             val stroke = size.minDimension * 0.23f
@@ -306,7 +306,7 @@ private fun SpendingTrend(report: FinancialReport, table: Boolean) {
                 LedgerValueRow(label, money(point.minor))
                 if (!table) {
                     Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
-                        .background(Color(0xFFC0E6F8))) {
+                        .background(MaterialTheme.colorScheme.surfaceVariant)) {
                         Box(Modifier.fillMaxHeight().fillMaxWidth(visualRatio(point.minor, peak)).background(Color(0xFF2A91A3)))
                     }
                 }
@@ -335,7 +335,7 @@ internal fun ReportTransactionsScreen(
             EntryHeading(stringResource(metric.title), onBack, serif = true)
         }
         if (content.readError) item { EmptyState(stringResource(R.string.ledger_read_error)) }
-        else if (report == null) item { CircularProgressIndicator() }
+        else if (report == null) item { SpendlyLoading() }
         else {
             item {
                 Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

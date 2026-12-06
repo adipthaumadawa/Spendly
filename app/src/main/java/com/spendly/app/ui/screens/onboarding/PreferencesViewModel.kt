@@ -18,10 +18,15 @@ import kotlinx.coroutines.launch
 internal class PreferencesViewModel(
     application: Application,
     private val repository: SpendlyPreferences,
-    onPreferencesChanged: (PreferencesState) -> Unit
+    private val synchronizeNotifications: ((PreferencesState, Boolean) -> Unit)? = null,
+    private val onPreferencesChanged: (PreferencesState) -> Unit
 ) : AndroidViewModel(application) {
     constructor(application: Application) : this(
-        application, SpendlyPreferences(application), { scheduleReminder(application, it) }
+        application, SpendlyPreferences(application), { state, preserve ->
+            ensureNotificationChannels(application, state.language)
+            scheduleReminder(application, state, preserve)
+            if (!state.notificationsEnabled || !state.budgetAlerts) clearBudgetNotice(application)
+        }, {}
     )
     private val _saveError = MutableStateFlow(false)
     val saveError = _saveError.asStateFlow()
@@ -43,14 +48,24 @@ internal class PreferencesViewModel(
         done()
     }
     fun textSize(size: TextSize) = save { repository.setTextSize(size) }
-    fun reminder(enabled: Boolean, hour: Int, setup: Boolean, done: () -> Unit = {}) = save {
-        repository.saveReminder(enabled, hour, setup)
+    fun reminder(enabled: Boolean, hour: Int, setup: Boolean, minute: Int = 0, done: () -> Unit = {}) = save {
+        repository.saveReminder(enabled, hour, setup, minute)
         done()
     }
 
+    fun appearance(option: Appearance, enabled: Boolean) = save { repository.setAppearance(option, enabled) }
+    fun notifications(enabled: Boolean) = save { repository.setNotifications(enabled) }
+    fun budgetAlerts(enabled: Boolean) = save { repository.setBudgetAlerts(enabled) }
+    fun markNoticesRead() = save { repository.markNoticesRead() }
+    fun reconcileNotifications() { preferences.value?.let { synchronizeNotifications?.invoke(it, true) } }
+
     init {
         viewModelScope.launch {
-            preferences.filterNotNull().distinctUntilChangedBy { it.reminderEnabled to it.reminderHour }.collect { value ->
+            var previousTime: Pair<Int, Int>? = null
+            preferences.filterNotNull().distinctUntilChangedBy { listOf(it.reminderEnabled, it.reminderHour, it.reminderMinute, it.notificationsEnabled, it.budgetAlerts, it.language) }.collect { value ->
+                val time = value.reminderHour to value.reminderMinute
+                synchronizeNotifications?.invoke(value, previousTime == null || previousTime == time)
+                previousTime = time
                 onPreferencesChanged(value)
             }
         }

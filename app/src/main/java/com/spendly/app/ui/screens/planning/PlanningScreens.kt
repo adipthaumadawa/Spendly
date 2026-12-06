@@ -25,6 +25,7 @@ import com.spendly.app.data.preferences.allowanceInput
 import com.spendly.app.domain.ledger.*
 import com.spendly.app.ui.components.EmptyState
 import com.spendly.app.ui.components.SectionHeading
+import com.spendly.app.ui.components.SpendlyLoading
 import com.spendly.app.ui.screens.entry.EntryHeading
 import com.spendly.app.ui.screens.entry.TransactionKeypad
 import com.spendly.app.ui.screens.entry.appendAmountKey
@@ -35,8 +36,6 @@ import java.time.LocalDate
 import java.util.UUID
 
 private val Cyan = Color(0xFF5DE0E6)
-private val Track = Color(0xFFC0E6F8)
-private val Gold = Color(0xFFFFC700)
 
 internal val BudgetPeriod.label: Int
     get() = if (this == BudgetPeriod.Weekly) R.string.report_weekly else R.string.report_monthly
@@ -90,8 +89,8 @@ private fun PlanCard(onClick: (() -> Unit)? = null, raised: Boolean = false, con
         if (raised) Modifier.shadow(5.dp, shape, ambientColor = Color(0x3318353D), spotColor = Color(0x3318353D))
         else Modifier
     )
-    if (onClick == null) Surface(modifier, shape = shape, color = Color.White, content = body)
-    else Surface(onClick, modifier, shape = shape, color = Color.White, content = body)
+    if (onClick == null) Surface(modifier, shape = shape, color = MaterialTheme.colorScheme.surface, content = body)
+    else Surface(onClick, modifier, shape = shape, color = MaterialTheme.colorScheme.surface, content = body)
 }
 
 @Composable
@@ -100,9 +99,9 @@ private fun PlanPill(
     primary: Boolean = false, enabled: Boolean = true, choice: Boolean = false
 ) {
     val color = when {
-        primary -> Gold
+        primary -> MaterialTheme.colorScheme.primary
         selected -> Cyan
-        else -> Color.White
+        else -> MaterialTheme.colorScheme.surface
     }
     val body: @Composable () -> Unit = {
         Box(Modifier.heightIn(min = if (primary) 52.dp else 48.dp).padding(horizontal = 10.dp, vertical = 8.dp),
@@ -112,9 +111,11 @@ private fun PlanPill(
     }
     if (choice) {
         Surface(modifier.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
+            contentColor = if (selected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
             shape = RoundedCornerShape(24.dp), color = color, content = body)
     } else {
-        Surface(onClick, modifier, enabled = enabled, shape = RoundedCornerShape(24.dp), color = color, content = body)
+        Surface(onClick, modifier, enabled = enabled,
+            contentColor = if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, shape = RoundedCornerShape(24.dp), color = color, content = body)
     }
 }
 
@@ -145,10 +146,10 @@ private fun PeriodChoices(period: BudgetPeriod, onChange: (BudgetPeriod) -> Unit
 private fun BigInteger.fraction() = coerceIn(BigInteger.ZERO, 100L.minor).toInt() / 100f
 
 @Composable
-private fun ProgressBar(percent: BigInteger, color: Color = Cyan, track: Color = Track) {
+private fun ProgressBar(percent: BigInteger, color: Color = Cyan) {
     LinearProgressIndicator(
         progress = { percent.fraction() }, modifier = Modifier.fillMaxWidth().height(8.dp),
-        color = color, trackColor = track, gapSize = 0.dp, drawStopIndicator = {}
+        color = color, trackColor = MaterialTheme.colorScheme.surfaceVariant, gapSize = 0.dp, drawStopIndicator = {}
     )
 }
 
@@ -183,7 +184,7 @@ internal fun BudgetScreen(
                 Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(progress = { overall.percent.fraction() },
                         modifier = Modifier.fillMaxSize(), color = overall.status.tint,
-                        trackColor = Track, strokeWidth = 7.dp)
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant, strokeWidth = 7.dp)
                     Text(Percentage(overall.percent), style = MaterialTheme.typography.labelSmall)
                 }
             }
@@ -266,7 +267,7 @@ private fun GoalAmounts(progress: GoalProgress, today: LocalDate) {
 @Composable
 private fun PlanLoaded(plans: PlanningContent): Boolean {
     if (plans.readError) EmptyState(stringResource(R.string.ledger_read_error))
-    else if (!plans.loaded) CircularProgressIndicator()
+    else if (!plans.loaded) SpendlyLoading()
     return plans.loaded && !plans.readError
 }
 
@@ -292,7 +293,7 @@ private fun AmountField(value: String, onChange: (String) -> Unit, label: String
         label = { Text(label) }, enabled = enabled, singleLine = true,
         shape = RoundedCornerShape(16.dp),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-        colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White))
+        colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface))
 }
 
 @Composable
@@ -371,7 +372,7 @@ internal fun GoalEditor(
         OutlinedTextField(name, { if (it.length <= 80) name = it; validation = null }, modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.plan_name)) }, enabled = !busy, singleLine = true,
             shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White))
+            colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface))
         AmountField(amount, { amount = it; validation = null }, stringResource(R.string.plan_target_amount), !busy)
         SectionHeading(stringResource(R.string.plan_target_date))
         val presets = listOf(3L, 6L, 12L)

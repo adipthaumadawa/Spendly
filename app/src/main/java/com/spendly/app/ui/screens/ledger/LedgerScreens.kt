@@ -22,6 +22,7 @@ import com.spendly.app.R
 import com.spendly.app.data.preferences.Category
 import com.spendly.app.domain.ledger.*
 import com.spendly.app.ui.components.*
+import com.spendly.app.ui.theme.LocalReduceMotion
 import com.spendly.app.ui.screens.entry.EntryHeading
 import kotlinx.coroutines.delay
 
@@ -106,7 +107,7 @@ internal fun DetailScreen(
             { if (enabled) onBack() }, serif = true
         )
         if (record == null) {
-            if (!content.loaded && !content.readError) CircularProgressIndicator()
+            if (!content.loaded && !content.readError) SpendlyLoading()
             else EmptyState(stringResource(if (content.readError) R.string.ledger_read_error else R.string.transaction_missing))
         } else {
             SpendlyCard {
@@ -129,7 +130,7 @@ internal fun DetailScreen(
             SpendlyPrimaryButton(stringResource(R.string.edit_transaction), { onEdit(record) },
                 Modifier.fillMaxWidth(), enabled = enabled, minHeight = 52.dp)
             Surface({ confirmDelete = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                enabled = enabled, shape = RoundedCornerShape(16.dp), color = Color.White) {
+                enabled = enabled, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
                 Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(20.dp))
@@ -144,7 +145,7 @@ internal fun DetailScreen(
             SectionHeading(stringResource(R.string.delete_transaction))
             Text(stringResource(R.string.delete_transaction_hint))
             Surface({ confirmDelete = false }, Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                shape = RoundedCornerShape(16.dp), color = Color(0xFFC0E6F8)) {
+                shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.cancel_setup), style = MaterialTheme.typography.labelMedium)
                 }
@@ -167,6 +168,19 @@ internal fun LedgerValueRow(label: String, value: String) {
 
 @Composable
 internal fun LedgerConfirmation(result: LedgerResult, onDone: () -> Unit) {
+    val message = stringResource(when (result) {
+        LedgerResult.ExpenseSaved -> R.string.expense_saved
+        LedgerResult.IncomeSaved -> R.string.income_saved
+        LedgerResult.Updated -> R.string.transaction_updated
+        LedgerResult.Deleted -> R.string.transaction_deleted
+    })
+    if (LocalReduceMotion.current) {
+        AlertDialog(onDismissRequest = onDone, title = { Text(message) },
+            confirmButton = {
+                TextButton(onDone) { Text(stringResource(R.string.confirm_action), color = MaterialTheme.colorScheme.onSurface) }
+            })
+        return
+    }
     val done by rememberUpdatedState(onDone)
     LaunchedEffect(result) {
         delay(1600)
@@ -178,12 +192,7 @@ internal fun LedgerConfirmation(result: LedgerResult, onDone: () -> Unit) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     Image(painterResource(R.drawable.ic_ledger_success), null, Modifier.size(104.dp))
                     Text(
-                        stringResource(when (result) {
-                            LedgerResult.ExpenseSaved -> R.string.expense_saved
-                            LedgerResult.IncomeSaved -> R.string.income_saved
-                            LedgerResult.Updated -> R.string.transaction_updated
-                            LedgerResult.Deleted -> R.string.transaction_deleted
-                        }),
+                        message,
                         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         color = Color.White, style = MaterialTheme.typography.titleMedium
                     )
