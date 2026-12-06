@@ -1,0 +1,26 @@
+<resources>
+    <string name="expense_sentence_intro">உங்கள் செலவை உங்கள் சொற்களில் எழுதுங்கள்.</string>
+    <string name="expense_sentence_label">செலவு விவரம்</string>
+    <string name="expense_example_hint">எடுத்துக்காட்டு: இன்று மதிய உணவுக்கு 450 செலவு செய்தேன்</string>
+    <string name="expense_example_local">இன்று மதிய உணவுக்கு 450 செலவு செய்தேன்</string>
+    <string name="expense_example_singlish">Lunch ekata 500 giya</string>
+    <string name="expense_example_tanglish">Lunch ku 500 rupees spend panninen</string>
+    <string name="expense_manual_entry">விவரங்களைக் கைமுறையாக உள்ளிடுங்கள்</string>
+    <string name="expense_text_missing_amount">தொகையை இலக்கங்களில் உள்ளிடுங்கள். எடுத்துக்காட்டாக 250.</string>
+    <string name="expense_text_multiple">ஒன்றுக்கு மேற்பட்ட எண்கள் உள்ளன. இந்தச் செலவுக்கான தொகை எது? ஒரு தொகையை உள்ளிடுங்கள் அல்லது கைமுறையாகப் பதிவு செய்யுங்கள்.</string>
+    <string name="expense_text_invalid">இரண்டு தசம இடங்கள் வரை ஒரு நேர்மறை ரூபாய் தொகையை உள்ளிடுங்கள்.</string>
+    <string name="expense_text_missing_description">எதற்காகச் செலவிட்டீர்கள்? ஒரு சிறு விவரத்தைச் சேருங்கள் அல்லது கைமுறையாகப் பதிவு செய்யுங்கள்.</string>
+    <string name="expense_text_currency">செலவை இலங்கை ரூபாயில் (LKR) உள்ளிடுங்கள்.</string>
+    <string name="expense_text_clarify">சரியான தொகையும் செலவும் எது? ஒரு செலவை LKR இல் உள்ளிடுங்கள் அல்லது தேதியையும் விவரங்களையும் கைமுறையாகத் தேர்ந்தெடுங்கள்.</string>
+    <string name="expense_text_choose_category">இந்தச் செலவுக்கான வகையைத் தேர்ந்தெடுங்கள்.</string>
+    <string name="expense_use_remembered">நினைவில் உள்ள வகை: %1$s · பரிந்துரையைப் பயன்படுத்து</string>
+    <string name="expense_remember_this">இந்த விவரத்துக்கு இந்த வகையை நினைவில் கொள்</string>
+    <string name="expense_memory_heading">Spendly நினைவில் வைத்திருப்பவை</string>
+    <string name="expense_learning_opt_in">வகைகளைக் கற்க அனுமதியுங்கள்</string>
+    <string name="expense_learning_help">மதிப்பாய்வில் நீங்கள் ஒப்புக்கொள்ளும் வகை விருப்பங்களைச் சேமியுங்கள். இந்தச் சாதனத்தில் பொருந்தும் விவரங்களுக்கு Spendly அவற்றைப் பயன்படுத்தும். கற்றலை அணைத்தால் சேமித்த விருப்பங்களின் பயன்பாடு நிறுத்தப்படும்.</string>
+    <string name="expense_memory_empty">கற்ற வகை விருப்பங்கள் இன்னும் இல்லை.</string>
+    <string name="expense_memory_category_missing">இந்த வகை கிடைக்கவில்லை.</string>
+    <string name="expense_forget_rule">“%1$s” என்பதற்கான விருப்பத்தை மற</string>
+    <string name="expense_forget_all">கற்ற வகைகளை நீக்கு</string>
+    <string name="expense_forget_detail">கற்ற வகை விருப்பங்கள் அனைத்தையும் நீக்கவா? உங்கள் பரிவர்த்தனைகள் தக்கவைக்கப்படும்.</string>
+</resources>

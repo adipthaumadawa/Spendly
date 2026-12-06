@@ -245,6 +245,77 @@ class OnboardingTest {
         awaitText("Longest streak · 1 day")
     }
 
+    @Test
+    fun categoryLearningRequiresApprovalAndCanBeForgottenWithoutDeletingTheExpense() {
+        runBlocking { repository.move(SetupStep.Language, SetupStep.Complete) }
+        val model = newModel()
+        compose.setContent { SpendlyRoot(model, ledger) }
+        awaitText("No balance yet")
+        assertFalse(runBlocking { repository.state.first().categoryLearning })
+        compose.onNodeWithText("Profile").performClick()
+        click("Privacy and security")
+        click("Allow category learning")
+        compose.waitUntil(6_000) { runBlocking { repository.state.first().categoryLearning } }
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Home").performClick()
+
+        enterBusFare("80")
+        click("Education")
+        click("Remember this category for this description")
+        click("Cancel and discard")
+        assertTrue(runBlocking { repository.state.first().learnedCategories.isEmpty() })
+        assertTrue(runBlocking { ledgerRepository.records.first().isEmpty() })
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        enterBusFare("80")
+        click("Education")
+        click("Remember this category for this description")
+        click("Save Expense")
+        awaitText("Rs. -80")
+        assertEquals(mapOf("bus fare" to "preset:education"), runBlocking { repository.state.first().learnedCategories })
+
+        enterBusFare("65")
+        compose.onNodeWithText("Remembered category: Education · Use suggestion")
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Education").performScrollTo().assertIsNotSelected()
+        click("Cancel and discard")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Profile").performClick()
+        click("Privacy and security")
+        click("Forget preference for “bus fare”")
+        awaitText("No learned category preferences yet.")
+        assertEquals("preset:education", runBlocking { ledgerRepository.records.first().single().categoryId })
+    }
+
+    @Test
+    fun categoryPreferencesPersistAndStorageEnforcesConsent() = runBlocking {
+        val food = Category.Food.ledgerId()
+        val education = Category.Education.ledgerId()
+        repository.rememberCategory("Bus fare", food)
+        assertTrue(repository.state.first().learnedCategories.isEmpty())
+        repository.setCategoryLearning(true)
+        repository.rememberCategory("Bus fare", food)
+        repository.rememberCategory(" bus  FARE ", education)
+        scope.coroutineContext[Job]?.cancelAndJoin()
+        scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        repository = repository()
+        assertTrue(repository.state.first().categoryLearning)
+        assertEquals(mapOf("bus fare" to education), repository.state.first().learnedCategories)
+        repository.setCategoryLearning(false)
+        repository.rememberCategory("Bus fare", food)
+        assertEquals(mapOf("bus fare" to education), repository.state.first().learnedCategories)
+        repository.forgetAllCategories()
+        assertTrue(repository.state.first().learnedCategories.isEmpty())
+    }
+
+    private fun enterBusFare(amount: String) {
+        click("Add Expense")
+        click("Text")
+        compose.onNodeWithText("Expense description").performScrollTo().performTextInput("Bus fare $amount")
+        click("Continue")
+        awaitText("Review expense")
+    }
+
     private fun awaitText(label: String, timeout: Long = 6_000) {
         compose.waitUntil(timeout) { compose.onAllNodesWithText(label).fetchSemanticsNodes().size == 1 }
     }

@@ -1,0 +1,26 @@
+<resources>
+    <string name="expense_sentence_intro">Describe your expense in your own words.</string>
+    <string name="expense_sentence_label">Expense description</string>
+    <string name="expense_example_hint">Try: Spent 450 on lunch today</string>
+    <string name="expense_example_local">Spent 450 on lunch today</string>
+    <string name="expense_example_singlish">Lunch ekata 500 giya</string>
+    <string name="expense_example_tanglish">Lunch ku 500 rupees spend panninen</string>
+    <string name="expense_manual_entry">Enter details manually</string>
+    <string name="expense_text_missing_amount">Enter the amount in digits, for example 250.</string>
+    <string name="expense_text_multiple">I found more than one number. Which amount should this expense use? Enter one amount or use manual entry.</string>
+    <string name="expense_text_invalid">Enter one positive rupee amount with up to two decimal places.</string>
+    <string name="expense_text_missing_description">What did you spend it on? Add a short description or use manual entry.</string>
+    <string name="expense_text_currency">Enter the expense in Sri Lankan rupees (LKR).</string>
+    <string name="expense_text_clarify">Which exact amount and expense should I use? Enter a single expense in LKR, or use manual entry to choose the date and details.</string>
+    <string name="expense_text_choose_category">Choose a category for this expense.</string>
+    <string name="expense_use_remembered">Remembered category: %1$s · Use suggestion</string>
+    <string name="expense_remember_this">Remember this category for this description</string>
+    <string name="expense_memory_heading">What Spendly remembers</string>
+    <string name="expense_learning_opt_in">Allow category learning</string>
+    <string name="expense_learning_help">Save category preferences you approve during review. Spendly uses them for matching descriptions on this device. Turning learning off pauses use of saved preferences.</string>
+    <string name="expense_memory_empty">No learned category preferences yet.</string>
+    <string name="expense_memory_category_missing">This category is unavailable.</string>
+    <string name="expense_forget_rule">Forget preference for “%1$s”</string>
+    <string name="expense_forget_all">Clear learned categories</string>
+    <string name="expense_forget_detail">Clear all learned category preferences? Your transactions will be kept.</string>
+</resources>

@@ -7,7 +7,6 @@ import java.math.BigInteger
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
-import java.util.Locale
 
 internal data class AllowanceStatus(
     val period: Period,
@@ -50,39 +49,34 @@ internal fun ledgerSummary(records: List<LedgerRecord>, plan: Allowance?, today:
             spending * BigInteger.valueOf(100) / limit)
     }
     val quickAdds = current.asSequence().filter { it.kind == TransactionKind.Expense }
-        .distinctBy { Triple(it.categoryId, it.amountMinor, normalizedNote(it.note)) }.take(2).toList()
+        .distinctBy { Triple(it.categoryId, it.amountMinor, categoryDescriptionKey(it.note)) }.take(2).toList()
     return LedgerSummary(balance.takeIf { current.isNotEmpty() }, allowance, current.take(5), quickAdds)
 }
 
-private fun normalizedNote(note: String): String = note.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
-
 internal fun suggestCategory(
     note: String,
-    history: List<LedgerRecord>,
     available: Set<String>,
-    excluding: String
+    learned: Map<String, String> = emptyMap()
 ): String? {
-    val normalized = normalizedNote(note)
-    if (normalized.isBlank()) return null
-    history.firstOrNull {
-        it.id != excluding && it.kind == TransactionKind.Expense && it.categoryId in available &&
-            normalizedNote(it.note) == normalized
-    }?.categoryId?.let { return it }
-    return categoryRules.firstOrNull { (category, phrases) ->
-        category.ledgerId() in available && phrases.any { phrase ->
-            if (phrase.all { it in 'a'..'z' || it == ' ' }) {
-                Regex("(?<![a-z])" + Regex.escape(phrase) + "(?![a-z])").containsMatchIn(normalized)
-            } else normalized.contains(phrase)
-        }
-    }?.first?.ledgerId()
+    val description = categoryDescriptionKey(note)
+    if (description.isBlank()) return null
+    learned[description]?.takeIf { it in available }?.let { return it }
+    return categoryRules.filter { (id, rule) ->
+        id in available && rule.containsMatchIn(description)
+    }.singleOrNull()?.first
 }
 
 private val categoryRules = listOf(
-    Category.Food to listOf("lunch", "tea", "coffee", "meal", "groceries", "කෑම", "තේ", "உணவு", "தேநீர்"),
-    Category.Transport to listOf("bus", "train", "fuel", "taxi", "බස්", "දුම්රිය", "பேருந்து", "ரயில்"),
-    Category.Shopping to listOf("clothes", "shoes", "shopping", "ඇඳුම්", "உடை"),
-    Category.Bills to listOf("electricity", "internet", "water bill", "විදුලි", "மின்சாரம்"),
-    Category.Education to listOf("tuition", "book", "school", "පොත්", "புத்தகம்"),
-    Category.Health to listOf("pharmacy", "medicine", "doctor", "බෙහෙත්", "மருந்து"),
-    Category.Fun to listOf("cinema", "movie", "concert", "චිත්‍රපට", "திரைப்படம்")
-)
+    Category.Food to listOf("lunch", "dinner", "breakfast", "tea", "coffee", "meal", "groceries", "rice",
+        "කෑම", "කෑමට", "ආහාර", "ආහාරයට", "තේ", "බත්", "உணவு", "உணவுக்கு", "தேநீர்", "சாப்பாடு", "சாப்பாட்டுக்கு"),
+    Category.Transport to listOf("bus", "train", "fuel", "taxi", "tuk tuk", "tuktuk", "petrol",
+        "බස්", "දුම්රිය", "ඉන්ධන", "பஸ்", "பேருந்து", "ரயில்", "பெட்ரோல்"),
+    Category.Shopping to listOf("clothes", "shoes", "shopping", "ඇඳුම්", "සපත්තු", "உடை", "ஆடை"),
+    Category.Bills to listOf("electricity", "internet", "water bill", "phone bill", "විදුලි", "විදුලිය", "මීටර",
+        "மின்சாரம்", "மின் கட்டணம்", "இணையம்"),
+    Category.Education to listOf("tuition", "book", "books", "school", "පොත්", "පන්තිය", "புத்தகம்", "பள்ளி"),
+    Category.Health to listOf("pharmacy", "medicine", "doctor", "බෙහෙත්", "වෛද්‍ය", "மருந்து", "மருத்துவர்"),
+    Category.Fun to listOf("cinema", "movie", "concert", "චිත්‍රපට", "චිත්‍රපටය", "திரைப்படம்", "சினிமா")
+).map { (category, phrases) ->
+    category.ledgerId() to bounded(phrases.joinToString("|", "(?:", ")") { Regex.escape(it) })
+}

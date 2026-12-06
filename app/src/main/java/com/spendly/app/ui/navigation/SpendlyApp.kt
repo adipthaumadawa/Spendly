@@ -38,6 +38,7 @@ import com.spendly.app.data.preferences.Appearance
 import com.spendly.app.ui.components.*
 import com.spendly.app.ui.screens.entry.AddMethodScreen
 import com.spendly.app.ui.screens.entry.EntryHeading
+import com.spendly.app.ui.screens.entry.ExpenseTextScreen
 import com.spendly.app.ui.screens.entry.TransactionForm
 import com.spendly.app.ui.screens.ledger.*
 import com.spendly.app.ui.screens.reports.*
@@ -58,7 +59,7 @@ private enum class Tab(
 }
 
 private enum class Destination {
-    AddMethod, Form, Review, Detail, Notifications, NotificationSettings, Privacy, Allowance, Categories, Reminders,
+    AddMethod, TextExpense, Form, Review, Detail, Notifications, NotificationSettings, Privacy, Allowance, Categories, Reminders,
     ReportFolders, ReportCategories, Report, ReportTransactions, Budget, Savings, BudgetEditor, GoalDetail, GoalEditor, Streaks, Garden, Penny
 }
 
@@ -76,7 +77,8 @@ internal fun SpendlyApp(
     var notificationOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
     var entryOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
     var reviewingAmount by rememberSaveable { mutableStateOf(false) }
-    var reviewViaForm by rememberSaveable { mutableStateOf(false) }
+    var reviewOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
+    var formOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var detailOrigin by rememberSaveable { mutableStateOf<Destination?>(null) }
     var reportParent by rememberSaveable { mutableStateOf<ReportSelection?>(null) }
@@ -96,6 +98,9 @@ internal fun SpendlyApp(
     val tabState = rememberSaveableStateHolder()
     val content by ledger.content.collectAsStateWithLifecycle()
     val draft by ledger.draft.collectAsStateWithLifecycle()
+    val sentence by ledger.expenseText.collectAsStateWithLifecycle()
+    val textIssue by ledger.textIssue.collectAsStateWithLifecycle()
+    val rememberCategory by ledger.rememberCategory.collectAsStateWithLifecycle()
     val operation by ledger.operation.collectAsStateWithLifecycle()
     val search by ledger.search.collectAsStateWithLifecycle()
     val filters by ledger.filters.collectAsStateWithLifecycle()
@@ -127,8 +132,9 @@ internal fun SpendlyApp(
                 Destination.Form -> if (reviewingAmount) {
                     reviewingAmount = false
                     destination = Destination.Review
-                } else discard()
-                Destination.Review -> if (reviewViaForm) destination = Destination.Form else discard()
+                } else if (formOrigin != null) destination = formOrigin else discard()
+                Destination.TextExpense -> discard()
+                Destination.Review -> if (reviewOrigin != null) destination = reviewOrigin else discard()
                 Destination.Detail -> destination = detailOrigin
                 Destination.Report -> {
                     val parent = reportParent
@@ -160,17 +166,19 @@ internal fun SpendlyApp(
     }
     val quickAdd: (LedgerRecord) -> Unit = { record ->
         entryOrigin = destination
-        reviewViaForm = false
+        reviewOrigin = null
+        formOrigin = null
         reviewingAmount = false
         ledger.start(TransactionKind.Expense, EntrySource.QuickAdd, record)
         destination = Destination.Review
     }
     val begin: (TransactionKind, EntrySource) -> Unit = { kind, source ->
         entryOrigin = destination
-        reviewViaForm = false
+        reviewOrigin = null
+        formOrigin = null
         reviewingAmount = false
         ledger.start(kind, source)
-        destination = Destination.Form
+        destination = if (source == EntrySource.Text && kind == TransactionKind.Expense) Destination.TextExpense else Destination.Form
     }
 
     BackHandler(enabled = destination != null || tab != Tab.Home, onBack = back)
@@ -249,6 +257,19 @@ internal fun SpendlyApp(
                 { begin(TransactionKind.Expense, EntrySource.Keypad) },
                 { begin(TransactionKind.Expense, EntrySource.Text) }, quickAdd
             )
+            Destination.TextExpense -> ExpenseTextScreen(sentence, textIssue, ledger::changeExpenseText, back,
+                {
+                    if (ledger.reviewExpenseText()) {
+                        reviewOrigin = Destination.TextExpense
+                        destination = Destination.Review
+                    }
+                },
+                {
+                    ledger.change { it.copy(amount = "", note = "", categoryId = null) }
+                    formOrigin = Destination.TextExpense
+                    destination = Destination.Form
+                }
+            )
             Destination.Form, Destination.Review -> {
                 val current = draft
                 if (current == null) {
@@ -260,12 +281,15 @@ internal fun SpendlyApp(
                     val review = destination == Destination.Review
                     TransactionForm(
                         current, content, operation, review, ledger::change, back,
-                        { reviewingAmount = true; destination = Destination.Form }, discard
+                        { reviewingAmount = true; destination = Destination.Form }, discard,
+                        preferences.learnedCategories.takeIf { preferences.categoryLearning }.orEmpty(),
+                        preferences.categoryLearning && model != null, rememberCategory, ledger::setRememberCategory
                     ) {
-                        if (review || current.kind == TransactionKind.Income) ledger.save()
-                        else if (ledger.readyForReview()) {
+                        if (review || current.kind == TransactionKind.Income) {
+                            ledger.save { description, category -> model?.rememberCategory(description, category) }
+                        } else if (ledger.readyForReview(requireCategory = !reviewingAmount)) {
+                            if (!reviewingAmount) reviewOrigin = Destination.Form
                             reviewingAmount = false
-                            reviewViaForm = true
                             destination = Destination.Review
                         }
                     }
@@ -275,7 +299,8 @@ internal fun SpendlyApp(
                 content.records.firstOrNull { it.id == detailId }, content, operation, back,
                 { record ->
                     entryOrigin = Destination.Detail
-                    reviewViaForm = false
+                    reviewOrigin = null
+                    formOrigin = null
                     reviewingAmount = false
                     ledger.edit(record)
                     destination = Destination.Form
@@ -387,7 +412,9 @@ internal fun SpendlyApp(
                 { model?.reminder(it, preferences.reminderHour, false, preferences.reminderMinute) },
                 { reminderOrigin = Destination.NotificationSettings; destination = Destination.Reminders },
                 { model?.reconcileNotifications() })
-            Destination.Privacy -> PrivacyScreen(preferences, back) { model?.appearance(Appearance.HideAmounts, it) }
+            Destination.Privacy -> PrivacyScreen(preferences, content.categories, back,
+                { model?.appearance(Appearance.HideAmounts, it) }, { model?.categoryLearning(it) },
+                { model?.forgetCategory(it) }, { model?.forgetAllCategories() })
             Destination.Allowance, Destination.Categories, Destination.Reminders -> Unit
             null -> tabState.SaveableStateProvider(tab.name) {
                 when (tab) {

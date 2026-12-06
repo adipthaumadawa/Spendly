@@ -45,3 +45,9 @@ JVM cases cover unique expense dates, leap-day and year transitions, local-zone 
 Manual comparisons of the rendered artwork and TalkBack traversal across devices remain open.
 
 The final offline run passed debug assembly, all 27 JVM tests and all 22 connected Android tests on the read-only Pixel 5 Android 16 AVD. The connected coverage also verifies Penny’s budget response against saved budget data. All six exported Garden and streak bitmaps were checked for dimensions and non-empty artwork.
+
+## Milestone 8.1 text expense entry coverage
+
+JVM coverage includes all three scripts, Tamil digits, the final prototype’s mixed-language examples, exact decimal and grouped amounts, missing and ambiguous input, unsupported currencies and overflow. Category cases cover rule conflicts, token boundaries and override by an approved available preference. Connected tests exercise clarification, the manual fallback, amount and category correction, explicit confirmation, the consent switch, discarded reviews, persistence and deletion of learned preferences. Prior milestone suites run alongside these cases.
+
+The final offline report passed debug assembly, all 31 JVM tests and all 25 connected Android tests on the read-only Pixel 5 Android 16 AVD. The connected tests confirmed that ambiguity and discarded reviews leave the ledger untouched, and that deleting a learned rule preserves the corresponding expense.

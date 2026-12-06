@@ -8,6 +8,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +24,8 @@ import com.spendly.app.R
 import com.spendly.app.data.preferences.*
 import com.spendly.app.ui.components.*
 import com.spendly.app.ui.screens.entry.EntryHeading
+import com.spendly.app.domain.ledger.LedgerCategory
+import com.spendly.app.ui.screens.ledger.categoryLabel
 import com.spendly.app.ui.screens.ledger.dateLabel
 import com.spendly.app.ui.screens.onboarding.PreferenceSwitch
 import java.time.LocalDate
@@ -131,7 +134,12 @@ internal fun NotificationSettings(
 }
 
 @Composable
-internal fun PrivacyScreen(state: PreferencesState, back: () -> Unit, hideAmounts: (Boolean) -> Unit) {
+internal fun PrivacyScreen(
+    state: PreferencesState, categories: List<LedgerCategory>, back: () -> Unit,
+    hideAmounts: (Boolean) -> Unit, learning: (Boolean) -> Unit,
+    forget: (String) -> Unit, forgetAll: () -> Unit
+) {
+    var confirmingClear by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     var allowed by remember { mutableStateOf(androidNotificationsAllowed(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = androidNotificationsAllowed(context) }
@@ -146,5 +154,42 @@ internal fun PrivacyScreen(state: PreferencesState, back: () -> Unit, hideAmount
             ProfileAction(stringResource(R.string.notice_android_settings)) { openNotificationSettings(context) }
         }
         Text(stringResource(R.string.notice_local_privacy), Modifier.padding(horizontal = 4.dp))
+        SectionHeading(stringResource(R.string.expense_memory_heading))
+        SpendlyCard {
+            PreferenceSwitch(stringResource(R.string.expense_learning_opt_in), state.categoryLearning, learning)
+            Text(stringResource(R.string.expense_learning_help), style = MaterialTheme.typography.bodySmall)
+        }
+        if (state.learnedCategories.isEmpty()) EmptyState(stringResource(R.string.expense_memory_empty))
+        else {
+            state.learnedCategories.toSortedMap().forEach { (description, category) ->
+                SpendlyCard {
+                    SectionHeading(description)
+                    Text(if (categories.any { it.id == category }) categoryLabel(category, categories)
+                        else stringResource(R.string.expense_memory_category_missing))
+                    TextButton({ forget(description) }) {
+                        Text(stringResource(R.string.expense_forget_rule, description),
+                            color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+            TextButton({ confirmingClear = true }) {
+                Text(stringResource(R.string.expense_forget_all), color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
     }
+    if (confirmingClear) AlertDialog(
+        onDismissRequest = { confirmingClear = false },
+        title = { Text(stringResource(R.string.expense_forget_all)) },
+        text = { Text(stringResource(R.string.expense_forget_detail)) },
+        confirmButton = {
+            TextButton({ confirmingClear = false; forgetAll() }) {
+                Text(stringResource(R.string.confirm_action), color = MaterialTheme.colorScheme.onSurface)
+            }
+        },
+        dismissButton = {
+            TextButton({ confirmingClear = false }) {
+                Text(stringResource(R.string.cancel_setup), color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    )
 }

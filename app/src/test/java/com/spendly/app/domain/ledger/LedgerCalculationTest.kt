@@ -59,7 +59,7 @@ class LedgerCalculationTest {
             assertEquals(EntryError.Amount, draft.copy(amount = it).validate(today.toEpochDay(), setOf(food)))
         }
         assertEquals(EntryError.Category, draft.validate(today.toEpochDay(), setOf(food, transport)))
-        assertEquals(transport, suggestCategory(draft.note, emptyList(), setOf(food, transport), draft.id))
+        assertEquals(transport, suggestCategory(draft.note, setOf(food, transport)))
         assertNull(draft.categoryId)
         assertNull(draft.copy(categoryId = food).validate(today.toEpochDay(), setOf(food)))
         val income = draft.copy(kind = TransactionKind.Income)
@@ -69,11 +69,12 @@ class LedgerCalculationTest {
     }
 
     @Test
-    fun quickAddUsesDistinctRealExpensesAndHistoryCanSuggestCustomCategories() {
+    fun quickAddUsesDistinctRealExpensesAndApprovedPreferencesCanSuggestCustomCategories() {
         val custom = customLedgerCategory("Campus")
         val record = transaction("old", TransactionKind.Expense, 1200, today, custom.id, "Tea")
         assertEquals(custom.id, customLedgerCategory(" campus ").id)
-        assertEquals(custom.id, suggestCategory(" tea ", listOf(record), setOf(custom.id, food), "new"))
+        assertEquals(food, suggestCategory(" tea ", setOf(custom.id, food)))
+        assertEquals(custom.id, suggestCategory(" tea ", setOf(custom.id, food), mapOf("tea" to custom.id)))
         val entries = listOf(record.copy(id = "new"), record, transaction("income", TransactionKind.Income, 3000, today))
         assertEquals(listOf("new"), ledgerSummary(entries, null, today).quickAdds.map { it.id })
     }

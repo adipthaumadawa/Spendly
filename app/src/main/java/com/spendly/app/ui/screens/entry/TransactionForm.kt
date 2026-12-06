@@ -25,6 +25,7 @@ import com.spendly.app.domain.ledger.*
 import com.spendly.app.ui.components.*
 import com.spendly.app.ui.screens.ledger.*
 import com.spendly.app.ui.screens.onboarding.ChoiceChip
+import com.spendly.app.ui.screens.onboarding.PreferenceSwitch
 import java.time.LocalDate
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -38,6 +39,10 @@ internal fun TransactionForm(
     onBack: () -> Unit,
     onEditAmount: () -> Unit,
     onDiscard: () -> Unit,
+    learned: Map<String, String>,
+    learningEnabled: Boolean,
+    rememberCategory: Boolean,
+    onRememberCategory: (Boolean) -> Unit,
     onContinue: () -> Unit
 ) {
     val income = draft.kind == TransactionKind.Income
@@ -45,8 +50,8 @@ internal fun TransactionForm(
     val keypad = !review && (income || draft.source != EntrySource.Text)
     val enabled = !operation.busy && operation.result == null
     val choices = content.choices + content.categories.filter { it.id == draft.categoryId && it !in content.choices }
-    val suggested = remember(draft.note, draft.id, choices, content.records, income) {
-        if (income) null else suggestCategory(draft.note, content.records, choices.map { it.id }.toSet(), draft.id)
+    val suggested = remember(draft.note, choices, learned, income) {
+        if (income) null else suggestCategory(draft.note, choices.mapTo(mutableSetOf()) { it.id }, learned)
     }
 
     SpendlyScreen {
@@ -114,13 +119,18 @@ internal fun TransactionForm(
             shape = RoundedCornerShape(20.dp),
             colors = ledgerFieldColors()
         )
+        if (review && draft.source == EntrySource.Text && suggested == null && draft.categoryId == null) {
+            Text(stringResource(R.string.expense_text_choose_category), style = MaterialTheme.typography.bodyMedium)
+        }
         if (suggested != null && suggested != draft.categoryId) {
             Surface(
                 { onChange { it.copy(categoryId = suggested) } },
                 Modifier.fillMaxWidth(), enabled = enabled,
                 shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer
             ) {
-                Text(stringResource(R.string.use_suggested_category, categoryLabel(suggested, choices)),
+                val label = if (learned[categoryDescriptionKey(draft.note)] == suggested)
+                    R.string.expense_use_remembered else R.string.use_suggested_category
+                Text(stringResource(label, categoryLabel(suggested, choices)),
                     Modifier.padding(14.dp))
             }
         }
@@ -146,6 +156,9 @@ internal fun TransactionForm(
         if (review) SpendlyCard {
             LedgerValueRow(stringResource(R.string.input_source), stringResource(draft.source.label))
             LedgerValueRow(stringResource(R.string.storage_label), stringResource(R.string.stored_on_device))
+            if (learningEnabled && !income && enabled && draft.categoryId != null && draft.note.isNotBlank()) {
+                PreferenceSwitch(stringResource(R.string.expense_remember_this), rememberCategory, onRememberCategory)
+            }
         }
         SpendlyPrimaryButton(
             stringResource(when {
@@ -164,7 +177,7 @@ internal fun TransactionForm(
 }
 
 @Composable
-private fun ledgerFieldColors() = OutlinedTextFieldDefaults.colors(
+internal fun ledgerFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface,
     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant, focusedBorderColor = MaterialTheme.colorScheme.onSurface
 )

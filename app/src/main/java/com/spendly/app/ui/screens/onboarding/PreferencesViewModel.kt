@@ -59,6 +59,16 @@ internal class PreferencesViewModel(
     fun noSpend(day: java.time.LocalDate, checked: Boolean) = save {
         if (day == java.time.LocalDate.now()) repository.setNoSpend(day.toEpochDay(), checked)
     }
+    fun categoryLearning(enabled: Boolean) = save { repository.setCategoryLearning(enabled) }
+    fun forgetCategory(description: String) = save { repository.forgetCategory(description) }
+    fun forgetAllCategories() = save { repository.forgetAllCategories() }
+    suspend fun rememberCategory(description: String, categoryId: String) {
+        try {
+            repository.rememberCategory(description, categoryId)
+        } catch (_: IOException) {
+            _saveError.value = true
+        }
+    }
     fun notifications(enabled: Boolean) = save { repository.setNotifications(enabled) }
     fun budgetAlerts(enabled: Boolean) = save { repository.setBudgetAlerts(enabled) }
     fun markNoticesRead() = save { repository.markNoticesRead() }

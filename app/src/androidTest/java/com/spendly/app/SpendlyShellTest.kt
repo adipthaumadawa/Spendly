@@ -102,6 +102,7 @@ class SpendlyShellTest {
         awaitText("No balance yet")
         click("Add Expense")
         click("Text")
+        click("Enter details manually")
         compose.onNodeWithText("Amount · LKR").performScrollTo().performTextInput("18.50")
         compose.onNodeWithText("Note (optional)").performScrollTo().performTextInput("Bus fare")
         click("Suggested category: Transport · Use suggestion")
@@ -125,6 +126,37 @@ class SpendlyShellTest {
         compose.onAllNodesWithText("Delete").onLast().performClick()
         awaitText("No transactions yet.")
         assertTrue(runBlocking { repository.records.first() }.isEmpty())
+    }
+
+    @Test
+    fun naturalTextRequiresClarificationAndOnlySavesTheConfirmedReview() {
+        awaitText("No balance yet")
+        click("Add Expense")
+        click("Text")
+        val sentence = compose.onNodeWithText("Expense description")
+        sentence.performScrollTo().performTextInput("Bus fare 80 and 90")
+        click("Continue")
+        compose.onNodeWithText("I found more than one number", substring = true).performScrollTo().assertIsDisplayed()
+        assertTrue(runBlocking { repository.records.first() }.isEmpty())
+
+        sentence.performScrollTo().performTextReplacement("பஸ் கட்டணம் 80")
+        click("Continue")
+        awaitText("Review expense")
+        compose.onNodeWithText("Transport").performScrollTo().assertIsNotSelected()
+        assertTrue(runBlocking { repository.records.first() }.isEmpty())
+        click("Edit amount")
+        compose.onNodeWithText("Amount · LKR").performScrollTo().performTextReplacement("81.25")
+        click("Continue")
+        awaitText("Review expense")
+        click("Suggested category: Transport · Use suggestion")
+        click("Other")
+        assertTrue(runBlocking { repository.records.first() }.isEmpty())
+        click("Save Expense")
+        awaitText("Rs. -81.25")
+        val saved = runBlocking { repository.records.first().single() }
+        assertEquals(8125L, saved.amountMinor)
+        assertEquals("பஸ் கட்டணம்", saved.note)
+        assertEquals("preset:other", saved.categoryId)
     }
 
     @Test

@@ -81,6 +81,38 @@ internal class LedgerViewModel(
 
     val draft = savedState.getStateFlow<EntryDraft?>("entry_draft", null)
 
+    val expenseText = savedState.getStateFlow("expense_sentence", "")
+    val rememberCategory = savedState.getStateFlow("remember_expense_category", false)
+    private val _textIssue = MutableStateFlow<ExpenseTextIssue?>(null)
+    val textIssue = _textIssue.asStateFlow()
+
+    fun changeExpenseText(value: String) {
+        if (value.length <= MAX_EXPENSE_TEXT) {
+            savedState["expense_sentence"] = value
+            _textIssue.value = null
+        }
+    }
+
+    fun setRememberCategory(remember: Boolean) {
+        if (!operation.value.busy) savedState["remember_expense_category"] = remember
+    }
+
+    fun reviewExpenseText(): Boolean {
+        val current = draft.value ?: return false
+        if (operation.value.busy || current.source != EntrySource.Text || current.kind != TransactionKind.Expense) return false
+        return when (val result = parseExpenseText(expenseText.value)) {
+            is ExpenseTextResult.Clarify -> {
+                _textIssue.value = result.issue
+                false
+            }
+            is ExpenseTextResult.Parsed -> {
+                change { it.copy(amount = allowanceInput(result.amountMinor), note = result.description, categoryId = null) }
+                _textIssue.value = null
+                true
+            }
+        }
+    }
+
     val content = combine(
         combine(repository.records, repository.categories, preferences, day) { records, categories, prefs, current ->
             val choices = requestedCategories(prefs)
@@ -183,6 +215,8 @@ internal class LedgerViewModel(
     fun start(kind: TransactionKind, source: EntrySource = EntrySource.Keypad, template: LedgerRecord? = null) {
         if (operation.value.busy) return
         refreshDay()
+        changeExpenseText("")
+        setRememberCategory(false)
         savedState["entry_draft"] = EntryDraft(
             kind = kind,
             source = source,
@@ -197,6 +231,8 @@ internal class LedgerViewModel(
 
     fun edit(record: LedgerRecord) {
         if (operation.value.busy) return
+        changeExpenseText("")
+        setRememberCategory(false)
         savedState["entry_draft"] = EntryDraft(
             id = record.id, kind = record.kind, source = record.source, date = record.date,
             amount = allowanceInput(record.amountMinor), categoryId = record.categoryId,
@@ -209,13 +245,17 @@ internal class LedgerViewModel(
     fun change(update: (EntryDraft) -> EntryDraft) {
         if (operation.value.busy) return
         val current = draft.value ?: return
-        savedState["entry_draft"] = update(current)
+        val changed = update(current)
+        if (changed.note != current.note || changed.categoryId != current.categoryId) setRememberCategory(false)
+        savedState["entry_draft"] = changed
         _operation.value = LedgerOperation()
     }
 
     fun clearDraft() {
         if (operation.value.busy) return
         savedState["entry_draft"] = null
+        changeExpenseText("")
+        setRememberCategory(false)
         _operation.value = LedgerOperation()
     }
 
@@ -223,20 +263,22 @@ internal class LedgerViewModel(
         if (!_operation.value.busy) _operation.value = _operation.value.copy(error = null)
     }
 
-    fun readyForReview(): Boolean {
+    fun readyForReview(requireCategory: Boolean = true): Boolean {
         val current = draft.value ?: return false
         refreshDay()
         val error = current.validate(day.value.toEpochDay(), content.value.categories.map { it.id }.toSet())
+            .takeUnless { !requireCategory && it == EntryError.Category }
         _operation.value = LedgerOperation(error = error)
         return error == null
     }
 
-    fun save() {
+    fun save(learnCategory: suspend (String, String) -> Unit = { _, _ -> }) {
         if (_operation.value.busy || _operation.value.result != null) return
         val current = draft.value ?: return
         if (!readyForReview()) return
         _operation.value = LedgerOperation(busy = true)
         val category = content.value.categories.firstOrNull { it.id == current.categoryId }
+        val shouldLearn = rememberCategory.value && preferences.value.categoryLearning
         viewModelScope.launch {
             try {
                 val error = repository.save(current, category, day.value)
@@ -254,6 +296,9 @@ internal class LedgerViewModel(
                         emptyList()
                     }
                 } else emptyList()
+                if (result != null && shouldLearn && current.kind == TransactionKind.Expense &&
+                    category != null && current.note.isNotBlank()
+                ) learnCategory(current.note, category.id)
                 _operation.value = LedgerOperation(error = error, result = result, warnings = warnings)
                 if (warnings.isNotEmpty()) {
                     val today = day.value

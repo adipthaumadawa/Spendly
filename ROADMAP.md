@@ -77,3 +77,10 @@ Milestone 6 verification passed debug assembly, 22 JVM tests and 20 connected An
 - Penny offers optional, rule-based budget, savings and tracking summaries in English, Sinhala and Tamil. The artwork stays static in all appearance modes. The prototype’s free-form assistant, voice activation, and separate streak reminders remain outside this implementation.
 
 Milestone 7 verification passed debug assembly, 27 JVM tests and 22 connected Android tests on Android 16. The Room schema, Gradle configuration and permissions carried forward from Milestone 6.
+
+## Milestone 8.1 text expense entry and categorisation
+
+- Add Expense → Text and Simple Home’s Write shortcut open the FINAL PROTOTYPE sentence-entry layout. English, Sinhala, Tamil and supported mixed-language phrases populate an editable review. Sample chips demonstrate the format. Clarification messages and the manual form handle uncertain input.
+- Offline category suggestions use shared multilingual rules. Privacy’s What Spendly remembers section controls opt-in learning and deletion of individual or all approved description mappings. Transaction history is preserved independently.
+
+Milestone 8.1 passed debug assembly, 31 JVM tests and 25 connected Android tests. Room remains on version 2. Written-out amounts, unsupported currencies and complex or unclear phrases use clarification or manual entry.

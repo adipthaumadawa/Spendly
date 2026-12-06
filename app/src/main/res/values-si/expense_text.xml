@@ -1,0 +1,26 @@
+<resources>
+    <string name="expense_sentence_intro">ඔබේ වියදම ඔබේ වචනවලින් ලියන්න.</string>
+    <string name="expense_sentence_label">වියදම් විස්තරය</string>
+    <string name="expense_example_hint">උදාහරණය: අද දිවා ආහාරයට 450 ක් වැය කළා</string>
+    <string name="expense_example_local">අද දිවා ආහාරයට 450 ක් වැය කළා</string>
+    <string name="expense_example_singlish">Lunch ekata 500 giya</string>
+    <string name="expense_example_tanglish">Lunch ku 500 rupees spend panninen</string>
+    <string name="expense_manual_entry">විස්තර අතින් ඇතුළත් කරන්න</string>
+    <string name="expense_text_missing_amount">මුදල ඉලක්කම්වලින් ඇතුළත් කරන්න. උදාහරණයක් ලෙස 250.</string>
+    <string name="expense_text_multiple">අංක කිහිපයක් හමු විය. මෙම වියදමට අදාළ මුදල කුමක්ද? එක් මුදලක් ඇතුළත් කරන්න හෝ අතින් ඇතුළත් කරන්න.</string>
+    <string name="expense_text_invalid">දශම ස්ථාන දෙකක් දක්වා එක් ධන රුපියල් මුදලක් ඇතුළත් කරන්න.</string>
+    <string name="expense_text_missing_description">වියදම කළේ කුමකටද? කෙටි විස්තරයක් එක් කරන්න හෝ අතින් ඇතුළත් කරන්න.</string>
+    <string name="expense_text_currency">ශ්‍රී ලංකා රුපියල් (LKR) වලින් වියදම ඇතුළත් කරන්න.</string>
+    <string name="expense_text_clarify">භාවිත කළ යුතු නිවැරදි මුදල සහ වියදම කුමක්ද? එක් වියදමක් LKR වලින් ඇතුළත් කරන්න හෝ දිනය හා විස්තර අතින් තෝරන්න.</string>
+    <string name="expense_text_choose_category">මෙම වියදම සඳහා කාණ්ඩයක් තෝරන්න.</string>
+    <string name="expense_use_remembered">මතකයේ ඇති කාණ්ඩය: %1$s · යෝජනාව භාවිත කරන්න</string>
+    <string name="expense_remember_this">මෙම විස්තරය සඳහා මේ කාණ්ඩය මතක තබා ගන්න</string>
+    <string name="expense_memory_heading">Spendly මතක තබා ගන්නා දේ</string>
+    <string name="expense_learning_opt_in">කාණ්ඩ ඉගෙනීමට ඉඩ දෙන්න</string>
+    <string name="expense_learning_help">සමාලෝචනයේදී ඔබ අනුමත කරන කාණ්ඩ මනාප සුරකින්න. Spendly ඒවා මෙම උපාංගයේ ගැළපෙන විස්තර සඳහා භාවිත කරයි. ඉගෙනීම අක්‍රිය කළ විට සුරැකි මනාප භාවිතය නවතී.</string>
+    <string name="expense_memory_empty">තවම ඉගෙනගත් කාණ්ඩ මනාප නැත.</string>
+    <string name="expense_memory_category_missing">මෙම කාණ්ඩය ලබාගත නොහැක.</string>
+    <string name="expense_forget_rule">“%1$s” සඳහා මනාපය ඉවත් කරන්න</string>
+    <string name="expense_forget_all">ඉගෙනගත් කාණ්ඩ ඉවත් කරන්න</string>
+    <string name="expense_forget_detail">ඉගෙනගත් සියලු කාණ්ඩ මනාප ඉවත් කරන්නද? ඔබේ ගනුදෙනු තබා ගනී.</string>
+</resources>

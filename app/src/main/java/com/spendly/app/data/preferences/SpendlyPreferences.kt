@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.map
+import com.spendly.app.domain.ledger.categoryDescriptionKey
 
 internal enum class Language(val tag: String) { English("en"), Sinhala("si"), Tamil("ta") }
 internal enum class Period { Monthly, Weekly, Custom }
@@ -35,7 +36,9 @@ internal data class PreferencesState(
     val budgetAlerts: Boolean = false,
     val appearance: Set<Appearance> = emptySet(),
     val notices: List<SpendlyNotice> = emptyList(),
-    val progress: ProgressPreferences = ProgressPreferences()
+    val progress: ProgressPreferences = ProgressPreferences(),
+    val categoryLearning: Boolean = false,
+    val learnedCategories: Map<String, String> = emptyMap()
 )
 
 private val Context.spendlyStore by preferencesDataStore("spendly_preferences")
@@ -66,7 +69,13 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
                 showPenny = data[penny] ?: false,
                 noSpendDays = data[checkIns].orEmpty().mapNotNull { it.toLongOrNull() }
                     .filter { it in earliestCheckIn..latestCheckIn }.toSet()
-            )
+            ),
+            categoryLearning = data[learningEnabled] ?: false,
+            learnedCategories = data[categoryMemory].orEmpty().mapNotNull { rule ->
+                val separator = rule.indexOf('\n')
+                if (separator <= 0 || separator == rule.lastIndex) null
+                else rule.substring(separator + 1) to rule.substring(0, separator)
+            }.toMap()
         )
     }
 
@@ -142,6 +151,28 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
         }
     }
 
+    suspend fun setCategoryLearning(enabled: Boolean) { store.edit { it[learningEnabled] = enabled } }
+
+    suspend fun rememberCategory(description: String, categoryId: String) {
+        val key = categoryDescriptionKey(description)
+        if (key.isBlank() || key.length > 500 || categoryId.isBlank() || '\n' in categoryId) return
+        store.edit { data ->
+            if (data[learningEnabled] == true) {
+                val remaining = data[categoryMemory].orEmpty().filterNot { it.substringAfter('\n') == key }
+                data[categoryMemory] = (remaining + "$categoryId\n$key").toSet()
+            }
+        }
+    }
+
+    suspend fun forgetCategory(description: String) {
+        val key = categoryDescriptionKey(description)
+        store.edit { data ->
+            data[categoryMemory] = data[categoryMemory].orEmpty().filterNot { it.substringAfter('\n') == key }.toSet()
+        }
+    }
+
+    suspend fun forgetAllCategories() { store.edit { it.remove(categoryMemory) } }
+
     suspend fun setNotifications(enabled: Boolean) { store.edit { it[notifications] = enabled } }
     suspend fun setBudgetAlerts(enabled: Boolean) { store.edit { it[budgets] = enabled } }
 
@@ -183,6 +214,8 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
         val reminder = booleanPreferencesKey("reminder")
         val hour = intPreferencesKey("reminder_hour")
         val minute = intPreferencesKey("reminder_minute")
+        val learningEnabled = booleanPreferencesKey("category_learning_enabled")
+        val categoryMemory = stringSetPreferencesKey("approved_category_preferences")
         val notifications = booleanPreferencesKey("notifications_enabled")
         val budgets = booleanPreferencesKey("budget_alerts")
         val appearance = stringSetPreferencesKey("appearance")
