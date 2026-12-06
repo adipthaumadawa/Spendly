@@ -43,15 +43,19 @@ internal fun TransactionForm(
     learningEnabled: Boolean,
     rememberCategory: Boolean,
     onRememberCategory: (Boolean) -> Unit,
+    receiptText: String? = null,
     onContinue: () -> Unit
 ) {
     val income = draft.kind == TransactionKind.Income
     val editing = draft.originalUpdatedAt != null
-    val keypad = !review && (income || draft.source != EntrySource.Text)
+    val receipt = draft.source == EntrySource.Receipt
+    val keypad = !review && (income || (draft.source != EntrySource.Text && !receipt))
     val enabled = !operation.busy && operation.result == null
     val choices = content.choices + content.categories.filter { it.id == draft.categoryId && it !in content.choices }
-    val suggested = remember(draft.note, choices, learned, income) {
-        if (income) null else suggestCategory(draft.note, choices.mapTo(mutableSetOf()) { it.id }, learned)
+    val suggested = remember(draft.note, choices, learned, income, receiptText) {
+        val available = choices.mapTo(mutableSetOf()) { it.id }
+        if (income) null else suggestCategory(draft.note, available, learned)
+            ?: receiptText?.let { suggestCategory(it, available) }
     }
 
     SpendlyScreen {
@@ -115,11 +119,11 @@ internal fun TransactionForm(
             draft.note, { note -> if (note.length <= 500) onChange { it.copy(note = note) } },
             Modifier.fillMaxWidth().heightIn(min = 76.dp),
             enabled = enabled, minLines = 1, maxLines = 4,
-            label = { Text(stringResource(R.string.note_optional)) },
+            label = { Text(stringResource(if (receipt) R.string.receipt_merchant_note else R.string.note_optional)) },
             shape = RoundedCornerShape(20.dp),
             colors = ledgerFieldColors()
         )
-        if (review && draft.source == EntrySource.Text && suggested == null && draft.categoryId == null) {
+        if (review && (draft.source == EntrySource.Text || receipt) && suggested == null && draft.categoryId == null) {
             Text(stringResource(R.string.expense_text_choose_category), style = MaterialTheme.typography.bodyMedium)
         }
         if (suggested != null && suggested != draft.categoryId) {
@@ -237,8 +241,9 @@ private fun TransactionDate(value: Long, today: LocalDate, enabled: Boolean, onD
     Surface({ open = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled,
         shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
         Box(Modifier.padding(12.dp), contentAlignment = Alignment.Center) {
-            Text(dateLabel(value, today), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
+            Text(if (value == UNKNOWN_RECEIPT_DATE) stringResource(R.string.receipt_choose_date) else dateLabel(value, today),
+                textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
         }
     }
-    if (open) LedgerDatePicker(value, today, { open = false }, onDate)
+    if (open) LedgerDatePicker(if (value == UNKNOWN_RECEIPT_DATE) today.toEpochDay() else value, today, { open = false }, onDate)
 }

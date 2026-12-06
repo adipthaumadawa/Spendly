@@ -38,6 +38,7 @@ import com.spendly.app.data.preferences.Appearance
 import com.spendly.app.ui.components.*
 import com.spendly.app.ui.screens.entry.AddMethodScreen
 import com.spendly.app.ui.screens.entry.EntryHeading
+import com.spendly.app.ui.screens.entry.ReceiptScanScreen
 import com.spendly.app.ui.screens.entry.ExpenseTextScreen
 import com.spendly.app.ui.screens.entry.TransactionForm
 import com.spendly.app.ui.screens.ledger.*
@@ -59,7 +60,7 @@ private enum class Tab(
 }
 
 private enum class Destination {
-    AddMethod, TextExpense, Form, Review, Detail, Notifications, NotificationSettings, Privacy, Allowance, Categories, Reminders,
+    AddMethod, TextExpense, ReceiptScan, Form, Review, Detail, Notifications, NotificationSettings, Privacy, Allowance, Categories, Reminders,
     ReportFolders, ReportCategories, Report, ReportTransactions, Budget, Savings, BudgetEditor, GoalDetail, GoalEditor, Streaks, Garden, Penny
 }
 
@@ -98,6 +99,7 @@ internal fun SpendlyApp(
     val tabState = rememberSaveableStateHolder()
     val content by ledger.content.collectAsStateWithLifecycle()
     val draft by ledger.draft.collectAsStateWithLifecycle()
+    val receiptScan by ledger.receipts.state.collectAsStateWithLifecycle()
     val sentence by ledger.expenseText.collectAsStateWithLifecycle()
     val textIssue by ledger.textIssue.collectAsStateWithLifecycle()
     val rememberCategory by ledger.rememberCategory.collectAsStateWithLifecycle()
@@ -133,7 +135,7 @@ internal fun SpendlyApp(
                     reviewingAmount = false
                     destination = Destination.Review
                 } else if (formOrigin != null) destination = formOrigin else discard()
-                Destination.TextExpense -> discard()
+                Destination.TextExpense, Destination.ReceiptScan -> discard()
                 Destination.Review -> if (reviewOrigin != null) destination = reviewOrigin else discard()
                 Destination.Detail -> destination = detailOrigin
                 Destination.Report -> {
@@ -178,7 +180,11 @@ internal fun SpendlyApp(
         formOrigin = null
         reviewingAmount = false
         ledger.start(kind, source)
-        destination = if (source == EntrySource.Text && kind == TransactionKind.Expense) Destination.TextExpense else Destination.Form
+        destination = when (source) {
+            EntrySource.Text -> Destination.TextExpense
+            EntrySource.Receipt -> Destination.ReceiptScan
+            else -> Destination.Form
+        }
     }
 
     BackHandler(enabled = destination != null || tab != Tab.Home, onBack = back)
@@ -255,7 +261,8 @@ internal fun SpendlyApp(
             Destination.AddMethod -> AddMethodScreen(
                 content.summary.quickAdds, content.categories, back,
                 { begin(TransactionKind.Expense, EntrySource.Keypad) },
-                { begin(TransactionKind.Expense, EntrySource.Text) }, quickAdd
+                { begin(TransactionKind.Expense, EntrySource.Text) },
+                { begin(TransactionKind.Expense, EntrySource.Receipt) }, quickAdd
             )
             Destination.TextExpense -> ExpenseTextScreen(sentence, textIssue, ledger::changeExpenseText, back,
                 {
@@ -268,6 +275,20 @@ internal fun SpendlyApp(
                     ledger.change { it.copy(amount = "", note = "", categoryId = null) }
                     formOrigin = Destination.TextExpense
                     destination = Destination.Form
+                }
+            )
+            Destination.ReceiptScan -> ReceiptScanScreen(ledger.receipts, content.day, back,
+                review = {
+                    if (ledger.prepareReceiptReview(manual = false)) {
+                        reviewOrigin = Destination.ReceiptScan
+                        destination = Destination.Review
+                    }
+                },
+                manual = {
+                    if (ledger.prepareReceiptReview(manual = true)) {
+                        formOrigin = Destination.ReceiptScan
+                        destination = Destination.Form
+                    }
                 }
             )
             Destination.Form, Destination.Review -> {
@@ -283,11 +304,14 @@ internal fun SpendlyApp(
                         current, content, operation, review, ledger::change, back,
                         { reviewingAmount = true; destination = Destination.Form }, discard,
                         preferences.learnedCategories.takeIf { preferences.categoryLearning }.orEmpty(),
-                        preferences.categoryLearning && model != null, rememberCategory, ledger::setRememberCategory
+                        preferences.categoryLearning && model != null, rememberCategory, ledger::setRememberCategory,
+                        receiptScan.recognizedText.takeIf {
+                            current.source == EntrySource.Receipt && current.note == receiptScan.result?.merchant.orEmpty()
+                        }
                     ) {
                         if (review || current.kind == TransactionKind.Income) {
                             ledger.save { description, category -> model?.rememberCategory(description, category) }
-                        } else if (ledger.readyForReview(requireCategory = !reviewingAmount)) {
+                        } else if (ledger.readyForReview(requireDetails = !reviewingAmount)) {
                             if (!reviewingAmount) reviewOrigin = Destination.Form
                             reviewingAmount = false
                             destination = Destination.Review
@@ -430,6 +454,7 @@ internal fun SpendlyApp(
                         onHideAmounts = { model?.appearance(Appearance.HideAmounts, it) },
                         onKeypad = { begin(TransactionKind.Expense, EntrySource.Keypad) },
                         onWrite = { begin(TransactionKind.Expense, EntrySource.Text) },
+                        onScan = { begin(TransactionKind.Expense, EntrySource.Receipt) },
                         tracking = tracking.takeIf { preferences.progress.showOnHome },
                         showPenny = preferences.progress.showPenny,
                         onStreaks = openStreaks, onGarden = openGarden,

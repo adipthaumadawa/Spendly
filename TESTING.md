@@ -51,3 +51,9 @@ The final offline run passed debug assembly, all 27 JVM tests and all 22 connect
 JVM coverage includes all three scripts, Tamil digits, the final prototype’s mixed-language examples, exact decimal and grouped amounts, missing and ambiguous input, unsupported currencies and overflow. Category cases cover rule conflicts, token boundaries and override by an approved available preference. Connected tests exercise clarification, the manual fallback, amount and category correction, explicit confirmation, the consent switch, discarded reviews, persistence and deletion of learned preferences. Prior milestone suites run alongside these cases.
 
 The final offline report passed debug assembly, all 31 JVM tests and all 25 connected Android tests on the read-only Pixel 5 Android 16 AVD. The connected tests confirmed that ambiguity and discarded reviews leave the ledger untouched, and that deleting a learned rule preserves the corresponding expense.
+
+## Milestone 8.2 receipt scanning coverage
+
+JVM tests use synthetic receipt text for labelled totals, subtotal and payment exclusion, split lines, LKR amounts, conflicting or missing totals, invalid amounts, foreign currency and date ambiguity. Android UI tests generate synthetic receipt images on-device and run the bundled OCR engine. They exercise the camera and picker result contracts, rotation, replacement, cancellation, access denial, camera-cache cleanup, editable review, explicit confirmation and a single saved ledger record. No private receipt fixtures are stored. System camera and gallery apps are represented by test activity results.
+
+Verified debug assembly, 37 JVM tests and 27 connected Android tests on a Pixel 5 Android 16 emulator. The two receipt UI tests passed with the bundled model and the app's network permissions absent.

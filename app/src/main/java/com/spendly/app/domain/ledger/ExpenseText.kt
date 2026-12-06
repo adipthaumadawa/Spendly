@@ -76,11 +76,7 @@ internal fun parseExpenseText(input: String): ExpenseTextResult {
     if (nonMoneySuffix.containsMatchIn(digits.substring(end))) {
         return ExpenseTextResult.Clarify(ExpenseTextIssue.Unclear)
     }
-    val amountText = amount.value
-    if (',' in amountText && !groupedAmount.matches(amountText)) {
-        return ExpenseTextResult.Clarify(ExpenseTextIssue.InvalidAmount)
-    }
-    val minor = allowanceAmount(amountText.replace(",", ""))
+    val minor = parseLkrNumber(amount.value)
         ?: return ExpenseTextResult.Clarify(ExpenseTextIssue.InvalidAmount)
     val description = listOf(withoutCurrency.substring(0, start), withoutCurrency.substring(end))
         .map(::cleanDescription).filter { it.isNotEmpty() }.joinToString(" ")
@@ -102,3 +98,8 @@ private fun cleanDescription(value: String): String {
     while (trailingFrame.containsMatchIn(text)) text = trailingFrame.replace(text, "").trim()
     return text
 }
+
+
+internal fun parseLkrNumber(amount: String): Long? =
+    if (',' in amount && !groupedAmount.matches(amount)) null
+    else allowanceAmount(amount.replace(",", ""))

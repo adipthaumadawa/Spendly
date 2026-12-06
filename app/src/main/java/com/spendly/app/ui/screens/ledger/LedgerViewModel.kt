@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.spendly.app.data.ledger.LedgerDatabase
 import com.spendly.app.data.ledger.LedgerRepository
 import com.spendly.app.data.ledger.RoomLedgerRepository
+import com.spendly.app.data.receipt.ReceiptScanner
 import com.spendly.app.data.preferences.notifyBudgetWarnings
 import com.spendly.app.data.preferences.Category
 import com.spendly.app.data.preferences.PreferencesState
@@ -78,6 +79,8 @@ internal class LedgerViewModel(
         val start = current.period.start(LocalDate.ofEpochDay(current.day))
         changeReportDay(current.period.shifted(start, offset))
     }
+
+    val receipts = ReceiptScanner(application, savedState, viewModelScope)
 
     val draft = savedState.getStateFlow<EntryDraft?>("entry_draft", null)
 
@@ -215,6 +218,7 @@ internal class LedgerViewModel(
     fun start(kind: TransactionKind, source: EntrySource = EntrySource.Keypad, template: LedgerRecord? = null) {
         if (operation.value.busy) return
         refreshDay()
+        receipts.clear()
         changeExpenseText("")
         setRememberCategory(false)
         savedState["entry_draft"] = EntryDraft(
@@ -231,6 +235,7 @@ internal class LedgerViewModel(
 
     fun edit(record: LedgerRecord) {
         if (operation.value.busy) return
+        receipts.clear()
         changeExpenseText("")
         setRememberCategory(false)
         savedState["entry_draft"] = EntryDraft(
@@ -251,9 +256,30 @@ internal class LedgerViewModel(
         _operation.value = LedgerOperation()
     }
 
+    fun prepareReceiptReview(manual: Boolean): Boolean {
+        if (draft.value?.source != EntrySource.Receipt || operation.value.busy) return false
+        val scan = receipts.state.value
+        val amount = if (manual) null else scan.chosenTotal ?: return false
+        change {
+            it.copy(
+                amount = amount?.let(::allowanceInput).orEmpty(),
+                note = scan.result?.merchant.orEmpty(),
+                date = scan.result?.date?.toEpochDay() ?: UNKNOWN_RECEIPT_DATE,
+                categoryId = null
+            )
+        }
+        return true
+    }
+
+    override fun onCleared() {
+        receipts.clear()
+        super.onCleared()
+    }
+
     fun clearDraft() {
         if (operation.value.busy) return
         savedState["entry_draft"] = null
+        receipts.clear()
         changeExpenseText("")
         setRememberCategory(false)
         _operation.value = LedgerOperation()
@@ -263,11 +289,11 @@ internal class LedgerViewModel(
         if (!_operation.value.busy) _operation.value = _operation.value.copy(error = null)
     }
 
-    fun readyForReview(requireCategory: Boolean = true): Boolean {
+    fun readyForReview(requireDetails: Boolean = true): Boolean {
         val current = draft.value ?: return false
         refreshDay()
         val error = current.validate(day.value.toEpochDay(), content.value.categories.map { it.id }.toSet())
-            .takeUnless { !requireCategory && it == EntryError.Category }
+            .takeUnless { !requireDetails && it in setOf(EntryError.Category, EntryError.Date) }
         _operation.value = LedgerOperation(error = error)
         return error == null
     }

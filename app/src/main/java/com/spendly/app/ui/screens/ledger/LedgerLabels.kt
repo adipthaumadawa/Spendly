@@ -73,6 +73,7 @@ internal val EntrySource.label: Int
         EntrySource.Keypad -> R.string.keypad
         EntrySource.Text -> R.string.text_entry
         EntrySource.QuickAdd -> R.string.quick_add
+        EntrySource.Receipt -> R.string.receipt_source
     }
 
 internal val EntryError.label: Int

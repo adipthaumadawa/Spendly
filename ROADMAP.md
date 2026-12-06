@@ -84,3 +84,7 @@ Milestone 7 verification passed debug assembly, 27 JVM tests and 22 connected An
 - Offline category suggestions use shared multilingual rules. Privacy’s What Spendly remembers section controls opt-in learning and deletion of individual or all approved description mappings. Transaction history is preserved independently.
 
 Milestone 8.1 passed debug assembly, 31 JVM tests and 25 connected Android tests. Room remains on version 2. Written-out amounts, unsupported currencies and complex or unclear phrases use clarification or manual entry.
+
+## Milestone 8.2 receipt scanning and OCR
+
+Implemented receipt capture and gallery selection, local text recognition, total clarification and editable expense review. The scan screen follows the final English, Sinhala and Tamil Figma receipt frames. Bundled OCR reads Latin-script text offline. Sinhala and Tamil interfaces disclose the script limitation and provide manual entry. Product scanning remains outside this milestone.

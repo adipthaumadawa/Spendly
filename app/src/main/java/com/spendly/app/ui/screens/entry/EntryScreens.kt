@@ -26,13 +26,14 @@ internal fun AddMethodScreen(
     onBack: () -> Unit,
     onKeypad: () -> Unit,
     onText: () -> Unit,
+    onScan: () -> Unit,
     onQuickAdd: (LedgerRecord) -> Unit
 ) {
     SpendlyScreen {
         EntryHeading(stringResource(R.string.add_expense_heading), onBack)
         MethodCard(R.drawable.ic_keypad, stringResource(R.string.keypad), stringResource(R.string.keypad_detail), onKeypad)
         MethodCard(R.drawable.ic_type, stringResource(R.string.text_entry), stringResource(R.string.text_entry_detail), onText)
-        MethodCard(R.drawable.ic_scan, stringResource(R.string.scan), stringResource(R.string.scan_detail))
+        MethodCard(R.drawable.ic_scan, stringResource(R.string.scan), stringResource(R.string.receipt_scan_method_detail), onScan)
         MethodCard(R.drawable.ic_voice, stringResource(R.string.voice), stringResource(R.string.voice_detail))
         SectionHeading(stringResource(R.string.suggestions))
         QuickAddCards(suggestions, categories, onQuickAdd, pill = false)

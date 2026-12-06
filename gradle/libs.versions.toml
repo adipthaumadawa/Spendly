@@ -10,10 +10,12 @@ room = "2.8.4"
 ksp = "2.3.4"
 desugar = "2.1.5"
 activityCompose = "1.13.0"
+mlkitText = "16.0.1"
 kotlin = "2.2.10"
 composeBom = "2026.02.01"
 
 [libraries]
+mlkit-text = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitText" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
