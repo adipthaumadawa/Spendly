@@ -9,7 +9,14 @@ Spendly is an offline-first Android expense tracker for Sri Lankan young adults.
 - Configure expense reminders, budget notifications, and appearance and accessibility preferences.
 - Follow tracking streaks, badges, and Budget Garden progress derived from real activity.
 - Enter expenses in natural language with local parsing and editable category suggestions. Category learning is opt-in.
+- Dictate an expense, choose or edit the transcript, and confirm the expense in the usual review screen.
 - Capture or select a receipt and review the detected details. Bundled OCR reads Latin-script text offline. The app offers manual entry for Sinhala and Tamil receipt text.
+
+## Voice input
+
+Use **Add Expense → Voice** to start, stop, or retry a recording. The microphone permission is requested when you choose to record. Spendly prefers on-device recognition when a compatible service and model are installed. The device's default speech provider may require internet access and process audio remotely, so Spendly asks for consent for each recording that uses that provider. Spendly does not save audio.
+
+The interface supports English, Sinhala, and Tamil. Speech recognition depends on the device and its installed models. The Pixel 5 Android 16 test emulator reported installed English (en-US) and no installed or downloadable Sinhala or Tamil models. Live microphone capture, remote recognition, and physical-device language coverage remain unverified. Use text entry if recognition is unavailable. If a transcript spells out an amount, enter it with digits before continuing or use manual entry.
 
 ## Technology and architecture
 
@@ -42,7 +49,8 @@ Installation and connected tests require a running emulator or an authorized dev
 | Milestone 6 | Notifications, reminders, and accessibility |
 | Milestone 7 | Budget Garden, streaks, badges, and Penny |
 | Milestone 8.1 | Multilingual natural-language expense entry |
-| Milestone 8.2 | Offline receipt scanning and OCR in the existing local history |
+| Milestone 8.2 | Offline receipt scanning and OCR |
+| Milestone 8.3 | Voice expense entry with editable transcription and explicit review |
 
 See [Roadmap](ROADMAP.md) for milestone details and [Testing](TESTING.md) for verification and known gaps.
 
@@ -50,6 +58,6 @@ See [Roadmap](ROADMAP.md) for milestone details and [Testing](TESTING.md) for ve
 
 The repository is maintained under the `adipthaumadawa` GitHub account. Git history records commit attribution. The Android implementation follows the Spendly Figma prototype. Prototype and artwork credits depend on their original authorship and permissions.
 
-OpenAI Codex assisted with implementation, tests, and documentation. The running app uses local rules and bundled OCR. It does not call a generative AI service.
+OpenAI Codex assisted with implementation, tests, and documentation. The app uses local rules, bundled OCR, and Android speech recognition. It does not call a generative AI service.
 
 Bundled font notices are in [app/src/main/assets/licenses](app/src/main/assets/licenses). The Figma-derived artwork has no documented redistribution license in this repository.

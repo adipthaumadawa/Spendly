@@ -1,0 +1,32 @@
+<resources>
+    <string name="voice_entry_title">හඬ ආදානය</string>
+    <string name="voice_method_detail">වියදම හඬින් පවසා පෙළ පරීක්ෂා කරන්න</string>
+    <string name="voice_app_language">යෙදුමේ භාෂාව</string>
+    <string name="voice_timer">0:%1$02d</string>
+    <string name="voice_start">පටිගත කිරීම අරඹන්න</string>
+    <string name="voice_idle">ආරම්භ කිරීමට තට්ටු කරන්න</string>
+    <string name="voice_starting">හඬ හඳුනාගැනීමට සූදානම් වෙමින්…</string>
+    <string name="voice_listening">සවන් දෙමින් · මයික්‍රෆෝනය ක්‍රියාත්මකයි</string>
+    <string name="voice_stop">පටිගත කිරීම නවත්වන්න</string>
+    <string name="voice_processing">හඬ සකසමින්…</string>
+    <string name="voice_ready">හඬ පෙළ සූදානම්</string>
+    <string name="voice_retry">නැවත පටිගත කරන්න</string>
+    <string name="voice_cancel_recording">පටිගත කිරීම අවලංගු කරන්න</string>
+    <string name="voice_transcript">සංස්කරණය කළ හැකි හඬ පෙළ</string>
+    <string name="voice_choose_transcript">ඔබ පැවසූ දෙය තෝරන්න. ඉදිරියට යාමට පෙර මුදල පරීක්ෂා කරන්න.</string>
+    <string name="voice_use_text">ඒ වෙනුවට පෙළ භාවිතා කරන්න</string>
+    <string name="voice_privacy">Spendly හඬ ගබඩා නොකරයි. ඔබ තහවුරු කළ පසු පමණක් වියදම සුරැකේ.</string>
+    <string name="voice_no_local_service">උපාංගයේම හඬ හඳුනාගැනීම නොමැත. පෙළ භාවිතා කරන්න හෝ උපාංගයේ හඬ සේවාව තෝරන්න.</string>
+    <string name="voice_permission">මයික්‍රෆෝන අවසරය ප්‍රතික්ෂේප විය. Android සැකසුම් තුළ අවසර දෙන්න හෝ පෙළ භාවිතා කරන්න.</string>
+    <string name="voice_no_speech">කථනය හඳුනාගත නොහැකි විය. නැවත උත්සාහ කරන්න හෝ පෙළ භාවිතා කරන්න.</string>
+    <string name="voice_language_error">හඬ හඳුනාගැනීමේ සේවාව මෙම භාෂාවට සහාය නොදක්වයි. වෙනත් භාෂාවක් තෝරන්න හෝ පෙළ භාවිතා කරන්න.</string>
+    <string name="voice_model_missing">මෙම භාෂාවේ නොබැඳි හඬ ආකෘතිය ස්ථාපනය කර නැත. උපාංගයේ හඬ සැකසුම් පරීක්ෂා කරන්න හෝ පෙළ භාවිතා කරන්න.</string>
+    <string name="voice_unavailable">හඬ හඳුනාගැනීම නොමැත. ඔබට පෙළ භාවිතයෙන් වියදම ඇතුළත් කළ හැක.</string>
+    <string name="voice_network">හඬ සේවාවට සම්බන්ධ වීමට හෝ ප්‍රතිචාර දැක්වීමට නොහැකි විය. නැවත උත්සාහ කරන්න හෝ පෙළ භාවිතා කරන්න.</string>
+    <string name="voice_audio">හඬ සේවාවට මයික්‍රෆෝනය භාවිතා කළ නොහැකි විය. වෙනත් පටිගත කිරීමේ යෙදුම් වසා නැවත උත්සාහ කරන්න හෝ පෙළ භාවිතා කරන්න.</string>
+    <string name="voice_failed">හඬ හඳුනාගැනීම අවසන් නොවීය. නැවත උත්සාහ කරන්න හෝ පෙළ භාවිතා කරන්න.</string>
+    <string name="voice_service_title">උපාංගයේ හඬ සේවාව භාවිතා කරන්නද?</string>
+    <string name="voice_service_consent">මෙම පටිගත කිරීම සඳහා උපාංගයේ හඬ සේවාවට අන්තර්ජාලය අවශ්‍ය විය හැකි අතර, එහි රහස්‍යතා කොන්දේසි යටතේ ඔබේ හඬ සේවාදායක වෙත යැවිය හැක. ඒ වෙනුවට පෙළ භාවිතා කළ හැක.</string>
+    <string name="voice_use_service">හඬ සේවාව භාවිතා කරන්න</string>
+    <string name="voice_decline_service">අවලංගු කරන්න</string>
+</resources>

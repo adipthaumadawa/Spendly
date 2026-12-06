@@ -1,0 +1,32 @@
+<resources>
+    <string name="voice_entry_title">Voice entry</string>
+    <string name="voice_method_detail">Speak an expense and review the text</string>
+    <string name="voice_app_language">App language</string>
+    <string name="voice_timer">0:%1$02d</string>
+    <string name="voice_start">Start recording</string>
+    <string name="voice_idle">Tap to start</string>
+    <string name="voice_starting">Preparing recognition…</string>
+    <string name="voice_listening">Listening · Microphone on</string>
+    <string name="voice_stop">Stop recording</string>
+    <string name="voice_processing">Processing speech…</string>
+    <string name="voice_ready">Transcription ready</string>
+    <string name="voice_retry">Record again</string>
+    <string name="voice_cancel_recording">Cancel recording</string>
+    <string name="voice_transcript">Editable transcription</string>
+    <string name="voice_choose_transcript">Choose what you said. Check the amount before continuing.</string>
+    <string name="voice_use_text">Use text instead</string>
+    <string name="voice_privacy">Spendly does not keep audio. Your expense is saved only after you confirm.</string>
+    <string name="voice_no_local_service">On-device recognition is unavailable. You can use text or choose to use the device speech service.</string>
+    <string name="voice_permission">Microphone access was denied. Allow access in Android settings or use text instead.</string>
+    <string name="voice_no_speech">No speech was recognized. Try again or use text instead.</string>
+    <string name="voice_language_error">The recognizer does not support this language. Choose another language or use text.</string>
+    <string name="voice_model_missing">The offline speech model for this language is not installed. Check your device speech settings or use text.</string>
+    <string name="voice_unavailable">Speech recognition is unavailable. You can still enter an expense using text.</string>
+    <string name="voice_network">The speech service could not connect or respond. Try again or use text.</string>
+    <string name="voice_audio">The speech service could not use the microphone. Close other recording apps and retry, or use text.</string>
+    <string name="voice_failed">Speech recognition did not finish. Try again or use text instead.</string>
+    <string name="voice_service_title">Use the device speech service?</string>
+    <string name="voice_service_consent">For this recording, your device speech provider may need internet access and may send your voice to its servers under its own privacy terms. You can use text instead.</string>
+    <string name="voice_use_service">Use speech service</string>
+    <string name="voice_decline_service">Cancel</string>
+</resources>

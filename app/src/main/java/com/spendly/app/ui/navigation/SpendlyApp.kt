@@ -39,6 +39,7 @@ import com.spendly.app.ui.components.*
 import com.spendly.app.ui.screens.entry.AddMethodScreen
 import com.spendly.app.ui.screens.entry.EntryHeading
 import com.spendly.app.ui.screens.entry.ReceiptScanScreen
+import com.spendly.app.ui.screens.entry.VoiceExpenseScreen
 import com.spendly.app.ui.screens.entry.ExpenseTextScreen
 import com.spendly.app.ui.screens.entry.TransactionForm
 import com.spendly.app.ui.screens.ledger.*
@@ -60,7 +61,7 @@ private enum class Tab(
 }
 
 private enum class Destination {
-    AddMethod, TextExpense, ReceiptScan, Form, Review, Detail, Notifications, NotificationSettings, Privacy, Allowance, Categories, Reminders,
+    AddMethod, TextExpense, VoiceExpense, ReceiptScan, Form, Review, Detail, Notifications, NotificationSettings, Privacy, Allowance, Categories, Reminders,
     ReportFolders, ReportCategories, Report, ReportTransactions, Budget, Savings, BudgetEditor, GoalDetail, GoalEditor, Streaks, Garden, Penny
 }
 
@@ -135,7 +136,7 @@ internal fun SpendlyApp(
                     reviewingAmount = false
                     destination = Destination.Review
                 } else if (formOrigin != null) destination = formOrigin else discard()
-                Destination.TextExpense, Destination.ReceiptScan -> discard()
+                Destination.TextExpense, Destination.VoiceExpense, Destination.ReceiptScan -> discard()
                 Destination.Review -> if (reviewOrigin != null) destination = reviewOrigin else discard()
                 Destination.Detail -> destination = detailOrigin
                 Destination.Report -> {
@@ -182,6 +183,7 @@ internal fun SpendlyApp(
         ledger.start(kind, source)
         destination = when (source) {
             EntrySource.Text -> Destination.TextExpense
+            EntrySource.Voice -> Destination.VoiceExpense
             EntrySource.Receipt -> Destination.ReceiptScan
             else -> Destination.Form
         }
@@ -262,7 +264,8 @@ internal fun SpendlyApp(
                 content.summary.quickAdds, content.categories, back,
                 { begin(TransactionKind.Expense, EntrySource.Keypad) },
                 { begin(TransactionKind.Expense, EntrySource.Text) },
-                { begin(TransactionKind.Expense, EntrySource.Receipt) }, quickAdd
+                { begin(TransactionKind.Expense, EntrySource.Receipt) },
+                { begin(TransactionKind.Expense, EntrySource.Voice) }, quickAdd
             )
             Destination.TextExpense -> ExpenseTextScreen(sentence, textIssue, ledger::changeExpenseText, back,
                 {
@@ -275,6 +278,21 @@ internal fun SpendlyApp(
                     ledger.change { it.copy(amount = "", note = "", categoryId = null) }
                     formOrigin = Destination.TextExpense
                     destination = Destination.Form
+                }
+            )
+            Destination.VoiceExpense -> VoiceExpenseScreen(preferences.language, sentence, textIssue,
+                ledger::changeExpenseText, back,
+                review = {
+                    if (ledger.reviewExpenseText()) {
+                        reviewOrigin = Destination.VoiceExpense
+                        destination = Destination.Review
+                    }
+                },
+                textInstead = {
+                    val transcription = sentence
+                    ledger.start(TransactionKind.Expense, EntrySource.Text)
+                    ledger.changeExpenseText(transcription)
+                    destination = Destination.TextExpense
                 }
             )
             Destination.ReceiptScan -> ReceiptScanScreen(ledger.receipts, content.day, back,

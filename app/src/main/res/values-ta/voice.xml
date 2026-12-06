@@ -1,0 +1,32 @@
+<resources>
+    <string name="voice_entry_title">குரல் பதிவு</string>
+    <string name="voice_method_detail">செலவைக் கூறி உரையைச் சரிபார்க்கவும்</string>
+    <string name="voice_app_language">செயலி மொழி</string>
+    <string name="voice_timer">0:%1$02d</string>
+    <string name="voice_start">பதிவைத் தொடங்கவும்</string>
+    <string name="voice_idle">தொடங்கத் தட்டவும்</string>
+    <string name="voice_starting">குரல் அறிதலுக்குத் தயாராகிறது…</string>
+    <string name="voice_listening">கேட்கிறது · ஒலிவாங்கி இயக்கத்தில் உள்ளது</string>
+    <string name="voice_stop">பதிவை நிறுத்தவும்</string>
+    <string name="voice_processing">பேச்சைச் செயலாக்குகிறது…</string>
+    <string name="voice_ready">உரை தயாராக உள்ளது</string>
+    <string name="voice_retry">மீண்டும் பதிவு செய்யவும்</string>
+    <string name="voice_cancel_recording">பதிவை ரத்துசெய்யவும்</string>
+    <string name="voice_transcript">திருத்தக்கூடிய குரல் உரை</string>
+    <string name="voice_choose_transcript">நீங்கள் கூறியதைத் தேர்ந்தெடுக்கவும். தொடர்வதற்கு முன் தொகையைச் சரிபார்க்கவும்.</string>
+    <string name="voice_use_text">அதற்குப் பதிலாக உரையைப் பயன்படுத்தவும்</string>
+    <string name="voice_privacy">Spendly ஒலியைச் சேமிக்காது. நீங்கள் உறுதிசெய்த பின் மட்டுமே செலவு சேமிக்கப்படும்.</string>
+    <string name="voice_no_local_service">சாதனத்திலேயே குரல் அறிதல் கிடைக்கவில்லை. உரையைப் பயன்படுத்தவும் அல்லது சாதனத்தின் குரல் சேவையைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="voice_permission">ஒலிவாங்கி அனுமதி மறுக்கப்பட்டது. Android அமைப்புகளில் அனுமதிக்கவும் அல்லது உரையைப் பயன்படுத்தவும்.</string>
+    <string name="voice_no_speech">பேச்சு கண்டறியப்படவில்லை. மீண்டும் முயலவும் அல்லது உரையைப் பயன்படுத்தவும்.</string>
+    <string name="voice_language_error">குரல் அறிதல் சேவை இந்த மொழியை ஆதரிக்கவில்லை. வேறு மொழியைத் தேர்ந்தெடுக்கவும் அல்லது உரையைப் பயன்படுத்தவும்.</string>
+    <string name="voice_model_missing">இந்த மொழிக்கான இணையமில்லா குரல் மாதிரி நிறுவப்படவில்லை. சாதனத்தின் குரல் அமைப்புகளைப் பார்க்கவும் அல்லது உரையைப் பயன்படுத்தவும்.</string>
+    <string name="voice_unavailable">குரல் அறிதல் கிடைக்கவில்லை. நீங்கள் உரை மூலம் செலவைப் பதிவு செய்யலாம்.</string>
+    <string name="voice_network">குரல் சேவையால் இணையவோ பதிலளிக்கவோ முடியவில்லை. மீண்டும் முயலவும் அல்லது உரையைப் பயன்படுத்தவும்.</string>
+    <string name="voice_audio">குரல் சேவைக்கு ஒலிவாங்கியைப் பயன்படுத்த முடியவில்லை. பிற பதிவு செயலிகளை மூடி மீண்டும் முயலவும் அல்லது உரையைப் பயன்படுத்தவும்.</string>
+    <string name="voice_failed">குரல் அறிதல் முடிவடையவில்லை. மீண்டும் முயலவும் அல்லது உரையைப் பயன்படுத்தவும்.</string>
+    <string name="voice_service_title">சாதனத்தின் குரல் சேவையைப் பயன்படுத்தவா?</string>
+    <string name="voice_service_consent">இந்தப் பதிவுக்கு சாதனத்தின் குரல் சேவைக்கு இணையம் தேவைப்படலாம். அதன் தனியுரிமை விதிகளின்படி உங்கள் குரல் அதன் சேவையகங்களுக்கு அனுப்பப்படலாம். அதற்குப் பதிலாக உரையைப் பயன்படுத்தலாம்.</string>
+    <string name="voice_use_service">குரல் சேவையைப் பயன்படுத்தவும்</string>
+    <string name="voice_decline_service">ரத்துசெய்</string>
+</resources>

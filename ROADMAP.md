@@ -88,3 +88,9 @@ Milestone 8.1 passed debug assembly, 31 JVM tests and 25 connected Android tests
 ## Milestone 8.2 receipt scanning and OCR
 
 Implemented receipt capture and gallery selection, local text recognition, total clarification and editable expense review. The scan screen follows the final English, Sinhala and Tamil Figma receipt frames. Bundled OCR reads Latin-script text offline. Sinhala and Tamil interfaces disclose the script limitation and provide manual entry. Product scanning remains outside this milestone.
+
+## Milestone 8.3 voice expense recording
+
+Voice entry follows the final English, Sinhala and Tamil expense frames. It offers push-to-talk, a recording timer, stop, cancel, retry, and an editable transcript. The selected language defaults to the app language and can be changed for the recording. Android recognition support depends on the installed service and language models. On-device recognition takes precedence. Using the default service requires consent for each recording because the provider may process audio remotely.
+
+Voice and text share the same local LKR parser, category suggestions and explicit expense review. The app asks users to choose between recognition alternatives and clarify ambiguous amounts. A transcript with an amount written entirely in words needs a numeric edit or manual entry. Wake-word activation remains outside this milestone.

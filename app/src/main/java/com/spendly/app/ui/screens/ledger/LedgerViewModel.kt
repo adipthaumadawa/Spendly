@@ -102,7 +102,7 @@ internal class LedgerViewModel(
 
     fun reviewExpenseText(): Boolean {
         val current = draft.value ?: return false
-        if (operation.value.busy || current.source != EntrySource.Text || current.kind != TransactionKind.Expense) return false
+        if (operation.value.busy || current.source !in setOf(EntrySource.Text, EntrySource.Voice) || current.kind != TransactionKind.Expense) return false
         return when (val result = parseExpenseText(expenseText.value)) {
             is ExpenseTextResult.Clarify -> {
                 _textIssue.value = result.issue
