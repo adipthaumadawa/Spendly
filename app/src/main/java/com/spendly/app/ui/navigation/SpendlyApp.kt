@@ -480,7 +480,11 @@ internal fun SpendlyApp(
                 { model?.reconcileNotifications() })
             Destination.Privacy -> PrivacyScreen(preferences, content.categories, back,
                 { model?.appearance(Appearance.HideAmounts, it) }, { model?.categoryLearning(it) },
-                { model?.forgetCategory(it) }, { model?.forgetAllCategories() })
+                { model?.forgetCategory(it) }, { model?.forgetAllCategories() },
+                { enabled ->
+                    if (!enabled) ledger.pennyConversation.clear()
+                    model?.pennyAssistant(enabled)
+                }, ledger.pennyConversation::clear)
             Destination.Allowance, Destination.Categories, Destination.Reminders -> Unit
             null -> tabState.SaveableStateProvider(tab.name) {
                 when (tab) {

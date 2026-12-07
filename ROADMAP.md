@@ -100,3 +100,7 @@ Voice and text share the same local LKR parser, category suggestions and explici
 An optional Penny conversation follows the final Assistant frames in English, Sinhala and Tamil. It answers questions about recorded spending, category breakdowns, current budgets, savings goals and month-to-date versus the equivalent elapsed days last month. Suggested questions use live data in place of the prototype’s sample amounts and hypothetical purchase. Users can clear the conversation, disable the assistant, and still use the existing Penny summaries. The existing Home visibility preference is independent.
 
 Penny pauses and clears the conversation when Hide amounts is enabled. Unsupported and ambiguous requests receive clarification. Explicit requests starting with “Record” can open the existing editable text expense flow. The ledger only changes after the user confirms that flow.
+
+## Milestone 8.5 application security and privacy
+
+Optional app lock adds PIN setup, confirmation, change, authenticated disable, progressive retry delays, configurable inactivity, and Android biometric unlock with PIN fallback. Privacy and security shows live permission information, explains receipt and speech processing, and offers Penny controls and authenticated data deletion. Daily notification entry waits for unlock. The PIN verifier is Keystore-protected. Room and DataStore remain app-private without additional encryption. See [SECURITY.md](SECURITY.md) for recovery and threat assumptions.

@@ -165,6 +165,35 @@ class OnboardingTest {
     }
 
     @Test
+    fun pendingReminderCannotOpenExpenseEntryUntilPinUnlocks() {
+        runBlocking { repository.move(SetupStep.Language, SetupStep.Complete) }
+        val prefs = newModel()
+        val verifier = com.spendly.app.data.security.PinVerifier.create("2851".toCharArray(), true)
+        val store = object : com.spendly.app.data.security.SecurityStore {
+            var saved = com.spendly.app.data.security.SecurityConfig(verifier)
+            override fun read() = saved
+            override fun write(value: com.spendly.app.data.security.SecurityConfig) { saved = value }
+            override fun disable() = error("Unexpected disable")
+        }
+        val lock = com.spendly.app.ui.screens.security.AppSecurityViewModel(app, store) {}
+        oldModels += ViewModelStore().apply { put("security", lock) }
+        var handled = false
+        compose.setContent {
+            androidx.compose.runtime.LaunchedEffect(Unit) { lock.foreground() }
+            SpendlyRoot(prefs, ledger, addRequest = 1, security = lock) { handled = true }
+        }
+        awaitText("Unlock Spendly")
+        compose.onNodeWithText("Keypad").assertDoesNotExist()
+        compose.runOnIdle { assertFalse(handled) }
+        for (digit in "1111") click(digit.toString())
+        awaitText("Incorrect PIN.")
+        compose.onNodeWithText("Keypad").assertDoesNotExist()
+        for (digit in "2851") click(digit.toString())
+        awaitText("Keypad", 15_000)
+        compose.runOnIdle { assertTrue(handled) }
+    }
+
+    @Test
     fun pennyUsesRecordedDataAndDraftStaysUnconfirmed() {
         runBlocking {
             repository.move(SetupStep.Language, SetupStep.Complete)
