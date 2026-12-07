@@ -29,6 +29,8 @@ import com.spendly.app.domain.ledger.*
 import kotlinx.coroutines.delay
 import com.spendly.app.R
 import com.spendly.app.data.preferences.PreferencesState
+import com.spendly.app.ui.screens.security.LocalAppSecurity
+import com.spendly.app.ui.screens.security.SecurityScreen
 import com.spendly.app.ui.screens.onboarding.AllowanceScreen
 import com.spendly.app.ui.screens.onboarding.CategoryScreen
 import com.spendly.app.ui.screens.onboarding.PreferencesViewModel
@@ -120,11 +122,14 @@ internal fun SpendlyApp(
             ledger.refreshDay()
         }
     }
-    LaunchedEffect(addRequest) {
-        if (addRequest != 0 && !ledger.planBusy.value && !operation.busy && operation.result == null && draft == null) {
+    val security = LocalAppSecurity.current
+    val reminderReady = draft == null && !operation.busy && operation.result == null && !planBusy &&
+        exportKind == null && destination != Destination.BudgetEditor && destination != Destination.GoalEditor
+    LaunchedEffect(addRequest, reminderReady) {
+        if (addRequest != 0 && reminderReady && (security == null || security.state.value.screen == SecurityScreen.App)) {
             destination = Destination.AddMethod
             onAddHandled()
-        } else if (addRequest != 0) onAddHandled()
+        }
     }
     val discard = {
         ledger.clearDraft()
@@ -508,6 +513,7 @@ internal fun SpendlyApp(
                         onHideAmounts = { model?.appearance(Appearance.HideAmounts, it) },
                         onKeypad = { begin(TransactionKind.Expense, EntrySource.Keypad) },
                         onWrite = { begin(TransactionKind.Expense, EntrySource.Text) },
+                        onVoice = { begin(TransactionKind.Expense, EntrySource.Voice) },
                         onScan = { begin(TransactionKind.Expense, EntrySource.Receipt) },
                         tracking = tracking.takeIf { preferences.progress.showOnHome },
                         showPenny = preferences.progress.showPenny,

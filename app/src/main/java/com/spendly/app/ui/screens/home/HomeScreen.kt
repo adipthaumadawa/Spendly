@@ -45,6 +45,7 @@ internal fun HomeScreen(
     onHideAmounts: (Boolean) -> Unit,
     onKeypad: () -> Unit,
     onWrite: () -> Unit,
+    onVoice: () -> Unit,
     onScan: () -> Unit,
     tracking: TrackingProgress?,
     showPenny: Boolean,
@@ -81,6 +82,7 @@ internal fun HomeScreen(
         }
         if (simple) {
             SpendlyPrimaryButton(stringResource(R.string.notice_type_amount), onKeypad, Modifier.fillMaxWidth())
+            SpendlyPrimaryButton(stringResource(R.string.voice), onVoice, Modifier.fillMaxWidth())
             SpendlyPrimaryButton(stringResource(R.string.notice_write_expense), onWrite, Modifier.fillMaxWidth())
             SpendlyPrimaryButton(stringResource(R.string.scan), onScan, Modifier.fillMaxWidth())
             OutlinedButton(onAddIncome, Modifier.fillMaxWidth().heightIn(min = 52.dp),

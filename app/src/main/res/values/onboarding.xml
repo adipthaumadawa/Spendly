@@ -2,11 +2,11 @@
     <string name="splash_tagline">Track. Plan. Save. Grow.</string>
     <string name="choose_language">Choose your language</string>
     <string name="change_language_hint">You can change this anytime in Profile.</string>
-    <string name="language_english">English</string>
-    <string name="language_sinhala">සිංහල</string>
-    <string name="language_tamil">தமிழ்</string>
-    <string name="sinhala_translation">Sinhala</string>
-    <string name="tamil_translation">Tamil</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_sinhala" translatable="false">සිංහල</string>
+    <string name="language_tamil" translatable="false">தமிழ்</string>
+    <string name="sinhala_translation" translatable="false">Sinhala</string>
+    <string name="tamil_translation" translatable="false">Tamil</string>
     <string name="welcome_title">Add expenses in seconds</string>
     <string name="welcome_body">Set up Spendly to plan spending and build better financial habits.</string>
     <string name="setup_next">Next</string>

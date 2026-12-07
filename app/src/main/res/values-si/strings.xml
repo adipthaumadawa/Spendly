@@ -80,15 +80,12 @@
     <string name="add_expense">වියදම එක් කරන්න</string>
     <string name="add_income">ආදායම එක් කරන්න</string>
     <string name="quick_add">ඉක්මන් එක් කිරීම</string>
-    <string name="remaining_this_month">මෙම මාසයේ ඉතිරි</string>
     <string name="add_expense_heading">වියදමක් එක් කරන්න</string>
     <string name="keypad">යතුරු පුවරුව</string>
     <string name="keypad_detail">මුදල අතින් ඇතුළත් කරන්න.</string>
     <string name="text_entry">ලියන්න</string>
     <string name="text_entry_detail">ඔබේ වියදම ලියන්න.</string>
     <string name="scan">ස්කෑන් කරන්න</string>
-    <string name="scan_detail">රිසිට්පත හෝ භාණ්ඩය ස්කෑන් කරන්න.</string>
-    <string name="voice_detail">කතා කර වියදම එක් කරන්න.</string>
     <string name="suggestions">යෝජනා</string>
     <string name="new_expense">නව වියදම</string>
     <string name="entry_amount">මුදල · රු.</string>
@@ -102,7 +99,6 @@
     <string name="greeting">ආයුබෝවන්</string>
     <string name="add">එක් කරන්න</string>
     <string name="balance_empty">තවම ශේෂයක් නැත</string>
-    <string name="balance_empty_detail">ආදායමක් සටහන් කළ පසු හෝ දීමනාවක් සැකසූ පසු ඔබේ ශේෂය දිස්වේ.</string>
     <string name="quick_add_empty">ඔබ වියදම් සටහන් කරන විට යෝජනා මෙහි දිස්වේ.</string>
     <string name="recent">මෑතකාලීන</string>
     <string name="recent_empty">තවම ගනුදෙනු නැත.</string>
@@ -112,8 +108,6 @@
     <string name="back">ආපසු</string>
     <string name="voice">හඬ</string>
     <string name="unavailable">ලබාගත නොහැක</string>
-    <string name="entry_layout_unavailable">ගනුදෙනු ඇතුළත් කිරීම දැනට ලබාගත නොහැක.</string>
     <string name="today">අද</string>
     <string name="delete_digit">ඉලක්කම ඉවත් කරන්න</string>
-    <string name="allowance_saved_balance_empty">ඔබේ දීමනාව සුරැකී ඇත. ශේෂය බැලීමට ආදායම සහ වියදම් සටහන් කරන්න.</string>
 </resources>

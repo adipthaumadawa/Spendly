@@ -56,6 +56,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val PENDING_REMINDER = "pending-expense-reminder"
+
 class MainActivity : ComponentActivity() {
     private val preferences by viewModels<PreferencesViewModel>()
     private val ledger by viewModels<LedgerViewModel>()
@@ -65,7 +67,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         super.onCreate(savedInstanceState)
-        if (isTrustedReminderEntry(this, intent)) addRequest = 1
+        addRequest = savedInstanceState?.getInt(PENDING_REMINDER)
+            ?: if (isTrustedReminderEntry(this, intent)) 1 else 0
         lifecycleScope.launch(Dispatchers.IO) { pruneExportCache(applicationContext) }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -105,7 +108,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (isTrustedReminderEntry(this, intent)) addRequest++
+        if (isTrustedReminderEntry(this, intent)) addRequest = 1
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(PENDING_REMINDER, addRequest)
     }
 
     override fun onStart() {

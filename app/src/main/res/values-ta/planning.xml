@@ -54,7 +54,10 @@
     <string name="plan_conflict">இந்தத் திட்டம் அல்லது இலக்கு இனி கிடைக்கவில்லை.</string>
     <string name="plan_savings_goals">சேமிப்பு இலக்குகள்</string>
     <string name="plan_local_savings">நீங்கள் பணத்தை ஒதுக்கும்போது சேமிப்பை இங்கே பதிவு செய்யுங்கள்.</string>
-    <string name="plan_months">%1$d மாதங்கள்</string>
+    <plurals name="plan_months">
+        <item quantity="one">%1$d மாதம்</item>
+        <item quantity="other">%1$d மாதங்கள்</item>
+    </plurals>
     <string name="plan_goal_complete">இலக்கு நிறைவடைந்தது</string>
     <string name="plan_goal_percent">%1$s · %2$s%%</string>
 </resources>

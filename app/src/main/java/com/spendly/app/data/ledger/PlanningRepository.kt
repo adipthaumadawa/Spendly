@@ -18,6 +18,13 @@ internal data class BudgetEntity(
     fun model() = Budget(id, BudgetPeriod.valueOf(period), scope.ifEmpty { null }, limitMinor, warningPercent)
 }
 
+@Entity(tableName = "garden_budget_days")
+internal data class GardenBudgetDayEntity(
+    @PrimaryKey val day: Long, val weeklyMinor: Long?, val monthlyMinor: Long?
+) {
+    fun model() = GardenBudgetDay(day, weeklyMinor, monthlyMinor)
+}
+
 @Entity(tableName = "savings_goals")
 internal data class GoalEntity(
     @PrimaryKey val id: String,
@@ -51,6 +58,12 @@ internal data class GoalWithTransfers(
 
 @Dao
 internal interface PlanningDao {
+    @Query("SELECT * FROM garden_budget_days ORDER BY day")
+    fun observeGardenBudgetDays(): Flow<List<GardenBudgetDayEntity>>
+
+    @Upsert
+    suspend fun saveGardenBudgetDay(row: GardenBudgetDayEntity)
+
     @Query("SELECT * FROM budgets ORDER BY scope, id")
     fun observeBudgets(): Flow<List<BudgetEntity>>
 
@@ -94,6 +107,7 @@ internal interface PlanningDao {
 
 internal class PlanningRepository(private val database: LedgerDatabase) {
     private val dao = database.planning()
+    val gardenBudgetDays = dao.observeGardenBudgetDays().map { rows -> rows.map(GardenBudgetDayEntity::model) }
     val budgets = dao.observeBudgets().map { rows -> rows.map(BudgetEntity::model) }
     val goals = dao.observeGoals().map { rows ->
         rows.map { row ->
@@ -103,7 +117,7 @@ internal class PlanningRepository(private val database: LedgerDatabase) {
         }
     }
 
-    suspend fun saveBudget(budget: Budget, editing: Boolean): PlanError? {
+    suspend fun saveBudget(budget: Budget, editing: Boolean, today: LocalDate = LocalDate.now()): PlanError? {
         if (budget.limitMinor <= 0) return PlanError.Amount
         if (budget.warningPercent !in 1..100) return PlanError.Threshold
         return database.withTransaction {
@@ -114,6 +128,7 @@ internal class PlanningRepository(private val database: LedgerDatabase) {
             if (existing != null && existing.id != budget.id) return@withTransaction PlanError.DuplicateBudget
             if (scope.isNotEmpty() && !database.ledger().categoryExists(scope)) return@withTransaction PlanError.Conflict
             dao.saveBudget(BudgetEntity(budget.id, budget.period.name, scope, budget.limitMinor, budget.warningPercent))
+            if (scope.isEmpty() || old?.scope == "") saveGardenBudgetDay(today)
             null
         }
     }
@@ -156,7 +171,18 @@ internal class PlanningRepository(private val database: LedgerDatabase) {
         }
     }
 
-    suspend fun deleteBudget(id: String): PlanError? = if (dao.deleteBudget(id) == 0) PlanError.Conflict else null
+    suspend fun deleteBudget(id: String, today: LocalDate = LocalDate.now()): PlanError? = database.withTransaction {
+        val old = dao.budget(id) ?: return@withTransaction PlanError.Conflict
+        if (dao.deleteBudget(id) == 0) return@withTransaction PlanError.Conflict
+        if (old.scope.isEmpty()) saveGardenBudgetDay(today)
+        null
+    }
+
+    private suspend fun saveGardenBudgetDay(today: LocalDate) {
+        dao.saveGardenBudgetDay(GardenBudgetDayEntity(today.toEpochDay(),
+            dao.findBudget(BudgetPeriod.Weekly.name, "")?.limitMinor,
+            dao.findBudget(BudgetPeriod.Monthly.name, "")?.limitMinor))
+    }
     suspend fun deleteGoal(id: String): PlanError? = if (dao.deleteGoal(id) == 0) PlanError.Conflict else null
 
     suspend fun warnings(expenseId: String, today: LocalDate): List<BudgetProgress> = database.withTransaction {

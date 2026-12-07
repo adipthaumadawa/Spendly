@@ -35,12 +35,8 @@ internal class RoomLedgerRepository(
 
         return database.withTransaction {
             val existing = dao.find(draft.id)
-            if (existing != null && draft.originalUpdatedAt == null) return@withTransaction null
-            if (existing?.updatedAt != draft.originalUpdatedAt) return@withTransaction EntryError.Conflict
-
             val expense = draft.kind == TransactionKind.Expense
             val expenseCategory = category.takeIf { expense }
-            if (expenseCategory != null) ensureCategories(listOf(expenseCategory))
             val now = timestamp()
             val record = TransactionEntity(
                 id = draft.id,
@@ -55,6 +51,12 @@ internal class RoomLedgerRepository(
                 createdAt = existing?.createdAt ?: now,
                 updatedAt = existing?.let { maxOf(now, it.updatedAt + 1) } ?: now
             )
+            if (existing != null && draft.originalUpdatedAt == null) {
+                val identical = record.copy(updatedAt = existing.updatedAt) == existing
+                return@withTransaction if (identical) null else EntryError.Conflict
+            }
+            if (existing?.updatedAt != draft.originalUpdatedAt) return@withTransaction EntryError.Conflict
+            if (expenseCategory != null) ensureCategories(listOf(expenseCategory))
             if (existing == null) dao.insert(record) else dao.update(record)
             null
         }

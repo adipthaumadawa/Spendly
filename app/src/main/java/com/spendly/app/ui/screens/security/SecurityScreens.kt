@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -143,7 +144,7 @@ private fun PinScreen(screen: SecurityUi, model: AppSecurityViewModel, biometric
                 }
                 SecurityFeedback(screen)
                 if (screen.waitSeconds > 0) {
-                    Text(stringResource(R.string.sec_wait, screen.waitSeconds), color = MaterialTheme.colorScheme.error)
+                    Text(pluralStringResource(R.plurals.sec_wait, screen.waitSeconds, screen.waitSeconds), color = MaterialTheme.colorScheme.error)
                 }
                 if (screen.screen == SecurityScreen.Locked) {
                     if (screen.biometrics) TextButton(biometric, Modifier.align(Alignment.CenterHorizontally),

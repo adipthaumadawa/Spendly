@@ -80,15 +80,12 @@
     <string name="add_expense">செலவைச் சேர்</string>
     <string name="add_income">வரவைச் சேர்</string>
     <string name="quick_add">விரைவாகச் சேர்</string>
-    <string name="remaining_this_month">இந்த மாதம் மீதம்</string>
     <string name="add_expense_heading">செலவைச் சேர்</string>
     <string name="keypad">எண் விசைகள்</string>
     <string name="keypad_detail">தொகையை கைமுறையாக உள்ளிடுங்கள்.</string>
     <string name="text_entry">எழுது</string>
     <string name="text_entry_detail">செலவை எழுதுங்கள்.</string>
     <string name="scan">ஸ்கேன்</string>
-    <string name="scan_detail">ரசீது அல்லது பொருளை ஸ்கேன் செய்யுங்கள்.</string>
-    <string name="voice_detail">பேசி செலவைச் சேருங்கள்.</string>
     <string name="suggestions">பரிந்துரைகள்</string>
     <string name="new_expense">புதிய செலவு</string>
     <string name="entry_amount">தொகை · ரூ.</string>
@@ -102,7 +99,6 @@
     <string name="greeting">வணக்கம்</string>
     <string name="add">சேர்</string>
     <string name="balance_empty">இன்னும் இருப்பு இல்லை</string>
-    <string name="balance_empty_detail">வரவைப் பதிவு செய்ததும் அல்லது கொடுப்பனவை அமைத்ததும் உங்கள் இருப்பு தோன்றும்.</string>
     <string name="quick_add_empty">செலவுகளைப் பதிவு செய்யும்போது பரிந்துரைகள் இங்கே தோன்றும்.</string>
     <string name="recent">சமீபத்தியவை</string>
     <string name="recent_empty">இன்னும் பரிவர்த்தனைகள் இல்லை.</string>
@@ -112,8 +108,6 @@
     <string name="back">பின்</string>
     <string name="voice">குரல்</string>
     <string name="unavailable">கிடைக்கவில்லை</string>
-    <string name="entry_layout_unavailable">பரிவர்த்தனைகளைப் பதிவு செய்வது தற்போது கிடைக்கவில்லை.</string>
     <string name="today">இன்று</string>
     <string name="delete_digit">எண்ணை நீக்கு</string>
-    <string name="allowance_saved_balance_empty">உங்கள் கொடுப்பனவு சேமிக்கப்பட்டது. இருப்பைக் காண வரவையும் செலவுகளையும் பதிவு செய்யுங்கள்.</string>
 </resources>

@@ -2,7 +2,7 @@ package com.spendly.app.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import com.spendly.app.data.preferences.Language
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -90,8 +90,8 @@ internal fun typographyFor(language: Language): Typography {
 }
 
 @Composable
-internal fun SetupHeadingStyle(): TextStyle {
-    val language = LocalContext.current.resources.configuration.locales[0].language
+internal fun setupHeadingStyle(): TextStyle {
+    val language = LocalConfiguration.current.locales[0].language
     return when (language) {
         "si" -> ActivityHeading.copy(fontFamily = Sinhala, fontSize = 26.sp, lineHeight = 39.sp)
         "ta" -> ActivityHeading.copy(fontFamily = TamilHeading, fontSize = 26.sp, lineHeight = 39.sp)

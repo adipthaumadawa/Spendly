@@ -43,6 +43,7 @@ internal fun ReportExportSheet(
     ledger: LedgerContent, plans: PlanningContent, hidden: Boolean, close: () -> Unit
 ) {
     val context = LocalContext.current
+    val shareTitle = stringResource(R.string.export_share)
     val picker = LocalExportDestination.current
     val access = LocalExportAccess.current
     val security = LocalAppSecurity.current
@@ -100,7 +101,7 @@ internal fun ReportExportSheet(
                 if (!access()) return@launch
                 if (share) {
                     context.startActivity(Intent.createChooser(exportShareIntent(context, file, selected),
-                        context.getString(R.string.export_share)))
+                        shareTitle))
                     keep = true
                 } else {
                     val chosen = checkNotNull(destination)

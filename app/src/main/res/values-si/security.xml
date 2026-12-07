@@ -19,7 +19,10 @@
     <string name="sec_delete_digit">අවසන් ඉලක්කම මකන්න</string>
     <string name="sec_wrong">වැරදි PIN අංකයකි.</string>
     <string name="sec_mismatch">PIN අංක නොගැළපේ. නැවත PIN අංකයක් තෝරන්න.</string>
-    <string name="sec_wait">තත්පර %1$d කින් නැවත උත්සාහ කරන්න.</string>
+    <plurals name="sec_wait">
+        <item quantity="one">තත්පර %1$d කින් නැවත උත්සාහ කරන්න.</item>
+        <item quantity="other">තත්පර %1$d කින් නැවත උත්සාහ කරන්න.</item>
+    </plurals>
     <string name="sec_forgot">PIN අංකය අමතකද?</string>
     <string name="sec_recovery_body">අමතක වූ PIN අංකයක් Spendly හට නැවත ලබා දිය නොහැක. ජෛවමිතික අගුළු හැරීම සක්‍රිය කර ඇත්නම් ලියාපදිංචිය වලංගු තුරු එය භාවිතා කළ හැක. අලුතින් පටන් ගැනීමට Android සැකසුම් තුළ Spendly දත්ත මකන්න. මෙම උපාංගයේ වාර්තා සහ මනාප ස්ථිරව මැකේ.</string>
     <string name="sec_done">අවසන්</string>

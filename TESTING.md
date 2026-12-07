@@ -87,3 +87,19 @@ JVM tests verify calendar totals against in-app reports, custom dates, empty dat
 The Sinhala and Tamil synthetic samples each rendered as six A4 pages from 129 transactions. Android raster checks verified the final notes row and changing page numbers. Poppler independently rendered both samples and found the last transaction marker. Android’s PDF text API split or omitted some text runs, so the last-row assertion uses a rendered pixel comparison. No sample contains private financial data.
 
 The final offline verification passed debug assembly, all 55 JVM tests, and all 44 connected Android tests on the Pixel 5 Android 16 emulator. The device tests cover the destination-picker contract and deferred write, the scoped provider and read-only intent, and re-locking while share confirmation is open. Full save and share flows across third-party document providers and recipient apps remain manual checks.
+
+## Milestone 9.1 functional audit
+
+Run Gradle tasks sequentially with `--no-parallel --max-workers=2`, with one emulator for connected tests. The debug build and JVM suite passed with `:app:assembleDebug :app:testDebugUnitTest` (56 tests, zero failed or skipped). Debug lint initially could not resolve the offline cache entry for `com.android.tools.lint:lint-gradle:32.2.1` and was retried with dependency access.
+
+New or expanded regression coverage targets v1 and v2 migration to Room v3, Garden policy across limit changes, idempotent ledger replay and conflicting drafts, and the Simple Home Voice shortcut with large text. See [FUNCTIONAL_AUDIT.md](FUNCTIONAL_AUDIT.md) for traceability and device checks.
+
+The final debug lint run passed with zero errors and 44 warnings. The first completed analysis reported 10 errors involving Compose resource access, shared string translations and a PDF layout constant. The remaining warnings include dependency and target API advisories, unused resources, plural candidates, and Compose conventions. The report is generated at `app/build/reports/lint-results-debug.html`.
+
+The connected suite passed all 45 tests with zero skips on one Pixel 5 Android 16 emulator using `ANDROID_SERIAL=emulator-5554` and `:app:connectedDebugAndroidTest`. The emulator was shut down after the run. All final Gradle tasks ran offline. The reports are generated under `app/build/reports/tests` and `app/build/reports/androidTests`.
+
+### Milestone 9.1 checkpoint review
+
+Rebuilt debug and reran all 56 JVM tests with zero failures or skips. Debug lint passed with zero errors and 18 warnings after addressing 26 findings. The remaining findings are classified in [FUNCTIONAL_AUDIT.md](FUNCTIONAL_AUDIT.md). The reminder regression combines the real Compose authentication gate and a synthetic PIN with an injected pending request. The existing private-alias test separately verifies the notification intent trust boundary.
+
+The final `:app:connectedDebugAndroidTest` run passed all 46 tests with zero skips on one Pixel 5 Android 16 emulator. It verified the reminder regression, migrations from Room v1 and v2 to v3, conflict-safe transaction replay, and previous milestone flows. In the first run the reminder and both migrations passed, two existing security tests timed out, and ADB disconnected before the full run finished. After ADB recovered, the full rerun passed on the same emulator without code changes. The emulator was shut down afterward.

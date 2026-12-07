@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -18,6 +19,8 @@ private val labels = listOf(
     R.string.education, R.string.health, R.string.fun_category, R.string.other
 )
 
+private val CategoryNamesSaver = listSaver<List<String>, String>(save = { it }, restore = { it.toList() })
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CategoryScreen(
@@ -27,8 +30,8 @@ internal fun CategoryScreen(
     onSave: (Set<Category>, Set<String>) -> Unit
 ) {
     var selected by rememberSaveable { mutableIntStateOf(initial.categories.fold(0) { bits, c -> bits or (1 shl c.ordinal) }) }
-    var custom by rememberSaveable { mutableStateOf(ArrayList(initial.customCategories.sorted())) }
-    var excluded by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    var custom by rememberSaveable(stateSaver = CategoryNamesSaver) { mutableStateOf(initial.customCategories.sorted()) }
+    var excluded by rememberSaveable(stateSaver = CategoryNamesSaver) { mutableStateOf(emptyList()) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("") }
     val back = { if (editing) editing = false else onBack() }
@@ -51,7 +54,7 @@ internal fun CategoryScreen(
                 singleLine = true
             )
             SetupAction(stringResource(R.string.add_category), {
-                custom = ArrayList(custom + normalized)
+                custom = custom + normalized
                 editing = false
             }, valid)
             SetupSkip(stringResource(R.string.cancel_setup), back)
@@ -73,7 +76,7 @@ internal fun CategoryScreen(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     custom.forEach { label ->
                         ChoiceChip(label, label !in excluded, {
-                            excluded = ArrayList(if (label in excluded) excluded - label else excluded + label)
+                            excluded = if (label in excluded) excluded - label else excluded + label
                         }, multiple = true)
                     }
                 }

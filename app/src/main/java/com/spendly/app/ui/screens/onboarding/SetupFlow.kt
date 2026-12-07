@@ -140,7 +140,7 @@ private fun CompanionScreen(onBack: () -> Unit, onFinish: () -> Unit) {
         Text(
             stringResource(R.string.companion_title),
             Modifier.fillMaxWidth(),
-            style = com.spendly.app.ui.theme.SetupHeadingStyle().copy(fontSize = 28.sp, lineHeight = 39.2.sp),
+            style = com.spendly.app.ui.theme.setupHeadingStyle().copy(fontSize = 28.sp, lineHeight = 39.2.sp),
             textAlign = TextAlign.Center
         )
         Text(stringResource(R.string.companion_unavailable), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)

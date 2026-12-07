@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Spendly</string>
+    <string name="app_name" translatable="false">Spendly</string>
     <string name="home">Home</string>
     <string name="activity">Activity</string>
     <string name="goals">Goals</string>
@@ -7,9 +7,7 @@
     <string name="add">Add</string>
     <string name="add_expense">Add Expense</string>
     <string name="add_income">Add Income</string>
-    <string name="remaining_this_month">Remaining this month</string>
     <string name="balance_empty">No balance yet</string>
-    <string name="balance_empty_detail">Your balance will appear once you record income or set an allowance.</string>
     <string name="quick_add">Quick add</string>
     <string name="quick_add_empty">Suggestions will appear here as you record expenses.</string>
     <string name="recent">Recent</string>
@@ -28,14 +26,11 @@
     <string name="text_entry">Text</string>
     <string name="text_entry_detail">Type your expense.</string>
     <string name="scan">Scan</string>
-    <string name="scan_detail">Scan a receipt or product.</string>
     <string name="voice">Voice</string>
-    <string name="voice_detail">Speak to add an expense.</string>
     <string name="suggestions">Suggestions</string>
     <string name="unavailable">Unavailable</string>
-    <string name="entry_layout_unavailable">Transaction entry is currently unavailable.</string>
     <string name="entry_amount">Amount · LKR</string>
-    <string name="entry_amount_empty">—</string>
+    <string name="entry_amount_empty" translatable="false">—</string>
     <string name="today">Today</string>
     <string name="note_optional">Note (optional)</string>
     <string name="income_explanation">This records money you received. It isn’t a bank deposit or balance.</string>
@@ -53,5 +48,4 @@
     <string name="education">Education</string>
     <string name="health">Health</string>
     <string name="fun_category">Fun</string>
-    <string name="allowance_saved_balance_empty">Your allowance is saved. Record income and expenses to see your balance.</string>
 </resources>

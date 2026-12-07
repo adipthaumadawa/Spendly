@@ -30,6 +30,8 @@ class LedgerDatabaseTest {
             assertNull(first.await())
             assertNull(retry.await())
             val original = repository.records.first().single()
+            assertEquals(EntryError.Conflict, repository.save(draft.copy(amount = "10"), food, today))
+            assertEquals(original, repository.records.first().single())
             assertEquals(25025L, original.amountMinor)
             assertEquals(food.id, repository.categories.first().single().id)
             val edited = draft.copy(amount = "300", note = "Shared lunch", originalUpdatedAt = original.updatedAt)

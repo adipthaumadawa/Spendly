@@ -15,8 +15,6 @@
     <string name="report_count">அறிக்கைகள்: %1$d</string>
     <string name="current_period">நடப்புக் காலம்</string>
     <string name="category_reports">வகை அறிக்கைகள்</string>
-    <string name="budget_report_pending">வரவு செலவுத் திட்டக் கண்காணிப்பு பின்னர் கிடைக்கும்.</string>
-    <string name="savings_report_pending">சேமிப்புக் கண்காணிப்பு பின்னர் கிடைக்கும்.</string>
     <string name="daily_report">தினசரி அறிக்கை</string>
     <string name="weekly_report">வாராந்திர அறிக்கை</string>
     <string name="monthly_report">மாதாந்திர அறிக்கை</string>
@@ -42,7 +40,6 @@
     <string name="report_change_with_percent">%1$s (%2$s)</string>
     <string name="report_previous_summary">முந்தைய செலவு %1$s · %2$s</string>
     <string name="average_daily_spending">சராசரி தினசரிச் செலவு</string>
-    <string name="category_chart_description">வகை வாரியான செலவுகள். தொகைகளும் சதவீதங்களும் கீழே உள்ளன.</string>
     <string name="spending_trend">செலவுப் போக்கு</string>
     <string name="trend_seven_days">தேர்ந்தெடுத்த தேதியுடன் முடியும் ஏழு நாட்களின் தினசரிச் செலவு</string>
     <string name="trend_by_day">நாள் வாரியான செலவு</string>
