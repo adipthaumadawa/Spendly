@@ -100,7 +100,8 @@ internal fun FinancialReportScreen(
     onChooseDay: (LocalDate) -> Unit,
     onCadence: (ReportPeriod) -> Unit,
     onCategory: (String) -> Unit,
-    onTransactions: (ReportMetric) -> Unit
+    onTransactions: (ReportMetric) -> Unit,
+    onExport: () -> Unit
 ) {
     var chooseDate by rememberSaveable { mutableStateOf(false) }
     SpendlyScreen(horizontalPadding = 20.dp) {
@@ -139,6 +140,9 @@ internal fun FinancialReportScreen(
                 }
             }
             PeriodArrow(true, canGoForward) { onShift(1) }
+            OutlinedButton(onExport, modifier = Modifier.heightIn(min = 44.dp)) {
+                Text(stringResource(R.string.export_action), color = MaterialTheme.colorScheme.onSurface)
+            }
         }
 
         ReportSummary(report, onTransactions)

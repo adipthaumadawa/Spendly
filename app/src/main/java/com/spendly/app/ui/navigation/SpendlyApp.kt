@@ -36,6 +36,8 @@ import com.spendly.app.ui.screens.onboarding.ReminderScreen
 import com.spendly.app.ui.screens.profile.*
 import com.spendly.app.data.preferences.Appearance
 import com.spendly.app.ui.components.*
+import com.spendly.app.domain.export.ExportKind
+import com.spendly.app.ui.screens.export.ReportExportSheet
 import com.spendly.app.ui.screens.entry.AddMethodScreen
 import com.spendly.app.ui.screens.entry.EntryHeading
 import com.spendly.app.ui.screens.entry.ReceiptScanScreen
@@ -94,6 +96,7 @@ internal fun SpendlyApp(
     var budgetId by rememberSaveable { mutableStateOf<String?>(null) }
     var budgetPeriod by rememberSaveable { mutableStateOf(BudgetPeriod.Monthly) }
     var goalId by rememberSaveable { mutableStateOf<String?>(null) }
+    var exportKind by rememberSaveable { mutableStateOf<ExportKind?>(null) }
     val tracking by ledger.tracking.collectAsStateWithLifecycle()
     val plans by ledger.plans.collectAsStateWithLifecycle()
     val planBusy by ledger.planBusy.collectAsStateWithLifecycle()
@@ -391,6 +394,8 @@ internal fun SpendlyApp(
                     }, { metric ->
                         reportMetric = metric
                         destination = Destination.ReportTransactions
+                    }, onExport = {
+                        exportKind = if (report?.selection?.categoryId != null) ExportKind.Category else ExportKind.Calendar
                     }
                 )
             }
@@ -402,7 +407,8 @@ internal fun SpendlyApp(
             Destination.Budget -> BudgetScreen(
                 plans, content.categories, budgetPeriod, { budgetPeriod = it }, back,
                 onSavings = if (planningOrigin == null && tab == Tab.Goals) ({ destination = null }) else null,
-                onStreak = selectGoalsStreaks
+                onStreak = selectGoalsStreaks,
+                onExport = { exportKind = ExportKind.Budget }
             ) { id, period ->
                 budgetId = id
                 budgetPeriod = period
@@ -417,7 +423,9 @@ internal fun SpendlyApp(
                     { ledger.deleteBudget(it) { destination = Destination.Budget } }
                 ) else PlanningUnavailable(plans, back)
             }
-            Destination.Savings -> SavingsScreen(plans, content, back, null, selectGoalsStreaks, { openGoal(null) }, openGoal)
+            Destination.Savings -> SavingsScreen(plans, content, back, null, selectGoalsStreaks, { openGoal(null) }, openGoal) {
+                exportKind = ExportKind.Savings
+            }
             Destination.GoalDetail -> {
                 val progress = plans.goals.firstOrNull { it.goal.id == goalId }
                 GoalDetailScreen(progress, plans, content.day, planBusy, planError, back,
@@ -522,10 +530,17 @@ internal fun SpendlyApp(
                             model?.pennyAssistant(enabled)
                         }
                     )
-                    Tab.Goals -> SavingsScreen(plans, content, null, openBudget, selectGoalsStreaks, { openGoal(null) }, openGoal)
+                    Tab.Goals -> SavingsScreen(plans, content, null, openBudget, selectGoalsStreaks, { openGoal(null) }, openGoal) {
+                        exportKind = ExportKind.Savings
+                    }
                 }
             }
         }
+    }
+    exportKind?.let { seed ->
+        val selection by ledger.reportSelection.collectAsStateWithLifecycle()
+        ReportExportSheet(seed, selection.takeIf { seed in setOf(ExportKind.Calendar, ExportKind.Category) },
+            budgetPeriod, content, plans, Appearance.HideAmounts in preferences.appearance) { exportKind = null }
     }
     operation.result?.let { result ->
         val done = {

@@ -19,6 +19,12 @@ Enable Penny assistant in Profile, then open Penny to ask a question. It support
 
 A request such as “Record: Bus fare 80” can open the usual editable expense flow. The user confirms any save. Unsupported questions, including affordability forecasts and investment suggestions, receive clarification.
 
+## Report export
+
+Open a report, budget, or savings screen and choose **Export**. Preview the selected data, then save a PDF or CSV to an Android document provider or share it through the Android Sharesheet. Descriptions and notes are optional and excluded by default. Export pauses while amounts are hidden. Saved and shared copies can be read outside the app lock.
+
+PDFs use localized labels, dates and LKR formatting. CSV uses UTF-8 with BOM, ISO dates and ungrouped decimal LKR amounts for spreadsheet import.
+
 ## Application security
 
 Open **Profile → Privacy and security** to enable app lock, choose a timeout, review permissions, manage Penny or delete Spendly data. Spendly uses a Keystore-protected PIN verifier with retry delays and optional Android biometric unlock. Room and DataStore use app-private storage without additional app-level encryption. See [Security and recovery](SECURITY.md).
@@ -64,6 +70,7 @@ Installation and connected tests require a running emulator or an authorized dev
 | Milestone 8.3 | Voice expense entry with editable transcription and explicit review |
 | Milestone 8.4 | Optional local Penny financial assistant |
 | Milestone 8.5 | App lock, biometrics, and privacy controls |
+| Milestone 8.6 | Offline PDF and CSV report export and sharing |
 
 See [Roadmap](ROADMAP.md) for milestone details and [Testing](TESTING.md) for verification and known gaps.
 

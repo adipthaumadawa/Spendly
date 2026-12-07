@@ -38,6 +38,10 @@ import com.spendly.app.data.preferences.Language
 import com.spendly.app.data.preferences.isTrustedReminderEntry
 import com.spendly.app.data.preferences.SetupStep
 import com.spendly.app.ui.navigation.SpendlyApp
+import com.spendly.app.data.export.pruneExportCache
+import com.spendly.app.ui.screens.export.LocalExportAccess
+import com.spendly.app.ui.screens.export.LocalExportDestination
+import com.spendly.app.ui.screens.export.rememberExportDestination
 import com.spendly.app.ui.screens.ledger.LedgerViewModel
 import com.spendly.app.ui.screens.onboarding.PreferencesViewModel
 import com.spendly.app.ui.screens.onboarding.SetupFlow
@@ -48,6 +52,7 @@ import com.spendly.app.ui.screens.security.LocalAppSecurity
 import com.spendly.app.ui.screens.security.SecurityGate
 import com.spendly.app.ui.screens.security.SecurityScreen
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -61,6 +66,7 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         super.onCreate(savedInstanceState)
         if (isTrustedReminderEntry(this, intent)) addRequest = 1
+        lifecycleScope.launch(Dispatchers.IO) { pruneExportCache(applicationContext) }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
@@ -128,6 +134,13 @@ internal fun SpendlyRoot(
     val preferences = state
     val securityState = security?.state?.collectAsStateWithLifecycle()?.value
     val contentState = rememberSaveableStateHolder()
+    val exportDestination = rememberExportDestination()
+    val exportAccess: () -> Boolean = {
+        security?.tick()
+        val current = model.preferences.value
+        current != null && Appearance.HideAmounts !in current.appearance &&
+            (security == null || security.state.value.screen == SecurityScreen.App)
+    }
     var splashElapsed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(1815)
@@ -148,6 +161,8 @@ internal fun SpendlyRoot(
     CompositionLocalProvider(
         LocalContext provides localized,
         LocalAppSecurity provides security,
+        LocalExportDestination provides exportDestination,
+        LocalExportAccess provides exportAccess,
         LocalActivityResultRegistryOwner provides checkNotNull(resultOwner),
         LocalConfiguration provides localized.resources.configuration,
         LocalResources provides localized.resources,

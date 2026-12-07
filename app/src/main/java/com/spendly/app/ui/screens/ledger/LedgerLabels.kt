@@ -45,7 +45,11 @@ internal fun dateLabel(epochDay: Long, today: LocalDate): String {
 @Composable
 internal fun categoryLabel(id: String?, categories: List<LedgerCategory>): String {
     categories.firstOrNull { it.id == id }?.customName?.let { return it }
-    return stringResource(when (Category.entries.firstOrNull { it.ledgerId() == id }) {
+    return stringResource(categoryLabelResource(id))
+}
+
+internal fun categoryLabelResource(id: String?): Int =
+    when (Category.entries.firstOrNull { it.ledgerId() == id }) {
         Category.Food -> R.string.food
         Category.Transport -> R.string.transport
         Category.Shopping -> R.string.shopping
@@ -54,8 +58,7 @@ internal fun categoryLabel(id: String?, categories: List<LedgerCategory>): Strin
         Category.Health -> R.string.health
         Category.Fun -> R.string.fun_category
         Category.Other, null -> R.string.other
-    })
-}
+    }
 
 internal val IncomeSource.label: Int
     get() = when (this) {

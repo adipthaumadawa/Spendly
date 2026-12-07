@@ -79,3 +79,11 @@ The final offline run passed debug assembly, all 51 JVM tests, and all 39 connec
 The security review added a regression check that accepting an authenticated erase request keeps the shell closed even if a stale Cancel action arrives before Android stops the process.
 
 The review rerun also adjusted the existing voice transcript test to wait for the edited value and invoke Continue through its accessibility action, avoiding a touch timing issue while the layout changes after clarification.
+
+## Milestone 8.6 report export coverage
+
+JVM tests verify calendar totals against in-app reports, custom dates, empty data, budget and savings math, exact CSV decimals and formula neutralization. Connected checks generate synthetic PDF and CSV samples, paginate long reports, render and inspect Sinhala and Tamil text on Android, and verify read-only sharing grants, note exclusion and cleanup. Compose coverage exercises preview, explicit share confirmation, authentication and hidden-amount gating.
+
+The Sinhala and Tamil synthetic samples each rendered as six A4 pages from 129 transactions. Android raster checks verified the final notes row and changing page numbers. Poppler independently rendered both samples and found the last transaction marker. Android’s PDF text API split or omitted some text runs, so the last-row assertion uses a rendered pixel comparison. No sample contains private financial data.
+
+The final offline verification passed debug assembly, all 55 JVM tests, and all 44 connected Android tests on the Pixel 5 Android 16 emulator. The device tests cover the destination-picker contract and deferred write, the scoped provider and read-only intent, and re-locking while share confirmation is open. Full save and share flows across third-party document providers and recipient apps remain manual checks.
