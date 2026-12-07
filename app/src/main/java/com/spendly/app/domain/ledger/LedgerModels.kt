@@ -10,7 +10,7 @@ import java.util.UUID
 internal enum class TransactionKind { Expense, Income }
 internal enum class IncomeSource { Salary, Allowance, Freelance, Other }
 internal enum class PaymentMethod { Cash, Digital }
-internal enum class EntrySource { Keypad, Text, QuickAdd, Receipt }
+internal enum class EntrySource { Keypad, Text, QuickAdd, Receipt, Voice }
 internal enum class EntryError { Amount, Category, IncomeSource, Date, Note, Storage, Conflict }
 
 internal data class LedgerCategory(val id: String, val customName: String? = null)

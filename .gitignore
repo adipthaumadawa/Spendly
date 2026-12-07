@@ -58,3 +58,17 @@ google-services.json
 /private-research/
 /research-material/
 *.fig
+
+# Local voice recordings and audio captures
+/recordings/
+/audio-captures/
+*.aac
+*.amr
+*.flac
+*.m4a
+*.mp3
+*.oga
+*.ogg
+*.opus
+*.wav
+*.3gp

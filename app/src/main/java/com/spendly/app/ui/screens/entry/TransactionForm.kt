@@ -49,7 +49,8 @@ internal fun TransactionForm(
     val income = draft.kind == TransactionKind.Income
     val editing = draft.originalUpdatedAt != null
     val receipt = draft.source == EntrySource.Receipt
-    val keypad = !review && (income || (draft.source != EntrySource.Text && !receipt))
+    val inferred = draft.source in setOf(EntrySource.Text, EntrySource.Voice, EntrySource.Receipt)
+    val keypad = !review && (income || !inferred)
     val enabled = !operation.busy && operation.result == null
     val choices = content.choices + content.categories.filter { it.id == draft.categoryId && it !in content.choices }
     val suggested = remember(draft.note, choices, learned, income, receiptText) {
@@ -123,7 +124,7 @@ internal fun TransactionForm(
             shape = RoundedCornerShape(20.dp),
             colors = ledgerFieldColors()
         )
-        if (review && (draft.source == EntrySource.Text || receipt) && suggested == null && draft.categoryId == null) {
+        if (review && inferred && suggested == null && draft.categoryId == null) {
             Text(stringResource(R.string.expense_text_choose_category), style = MaterialTheme.typography.bodyMedium)
         }
         if (suggested != null && suggested != draft.categoryId) {

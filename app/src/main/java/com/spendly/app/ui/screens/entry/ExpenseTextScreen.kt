@@ -32,16 +32,7 @@ internal fun ExpenseTextScreen(
             minLines = 3, maxLines = 5, shape = RoundedCornerShape(20.dp),
             isError = issue != null, colors = ledgerFieldColors()
         )
-        if (issue != null) {
-            Text(stringResource(when (issue) {
-                ExpenseTextIssue.MissingAmount -> R.string.expense_text_missing_amount
-                ExpenseTextIssue.MultipleAmounts -> R.string.expense_text_multiple
-                ExpenseTextIssue.InvalidAmount -> R.string.expense_text_invalid
-                ExpenseTextIssue.MissingDescription -> R.string.expense_text_missing_description
-                ExpenseTextIssue.Currency -> R.string.expense_text_currency
-                ExpenseTextIssue.Unclear -> R.string.expense_text_clarify
-            }), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
-        }
+        ExpenseClarification(issue)
         for (example in listOf(R.string.expense_example_local, R.string.expense_example_singlish, R.string.expense_example_tanglish)) {
             val phrase = stringResource(example)
             Surface({ onText(phrase) }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
@@ -54,5 +45,19 @@ internal fun ExpenseTextScreen(
         TextButton(onManual, Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.expense_manual_entry), color = MaterialTheme.colorScheme.onSurface)
         }
+    }
+}
+
+@Composable
+internal fun ExpenseClarification(issue: ExpenseTextIssue?) {
+    if (issue != null) {
+        Text(stringResource(when (issue) {
+            ExpenseTextIssue.MissingAmount -> R.string.expense_text_missing_amount
+            ExpenseTextIssue.MultipleAmounts -> R.string.expense_text_multiple
+            ExpenseTextIssue.InvalidAmount -> R.string.expense_text_invalid
+            ExpenseTextIssue.MissingDescription -> R.string.expense_text_missing_description
+            ExpenseTextIssue.Currency -> R.string.expense_text_currency
+            ExpenseTextIssue.Unclear -> R.string.expense_text_clarify
+        }), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
     }
 }

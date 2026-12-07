@@ -72,6 +72,7 @@ internal val EntrySource.label: Int
     get() = when (this) {
         EntrySource.Keypad -> R.string.keypad
         EntrySource.Text -> R.string.text_entry
+        EntrySource.Voice -> R.string.voice_entry_title
         EntrySource.QuickAdd -> R.string.quick_add
         EntrySource.Receipt -> R.string.receipt_source
     }

@@ -57,3 +57,9 @@ The final offline report passed debug assembly, all 31 JVM tests and all 25 conn
 JVM tests use synthetic receipt text for labelled totals, subtotal and payment exclusion, split lines, LKR amounts, conflicting or missing totals, invalid amounts, foreign currency and date ambiguity. Android UI tests generate synthetic receipt images on-device and run the bundled OCR engine. They exercise the camera and picker result contracts, rotation, replacement, cancellation, access denial, camera-cache cleanup, editable review, explicit confirmation and a single saved ledger record. No private receipt fixtures are stored. System camera and gallery apps are represented by test activity results.
 
 Verified debug assembly, 37 JVM tests and 27 connected Android tests on a Pixel 5 Android 16 emulator. The two receipt UI tests passed with the bundled model and the app's network permissions absent.
+
+## Milestone 8.3 voice expense coverage
+
+JVM tests cover recognition alternatives, multilingual parsing, ambiguous spoken amounts, installed language matching and Android error mapping. Connected UI tests inject sample recognition events to exercise microphone permission denial and retry, cancelling, remote-processing consent, network failure, transcription correction, and explicit review before a single saved expense. The tests do not send audio to a provider.
+
+Debug assembly passed without changes to Gradle or the SDK configuration. All 41 JVM tests and 31 connected Android tests passed on a Pixel 5 Android 16 emulator. A microphone-free capability probe found both a default speech service and an on-device recognizer. The on-device service reported installed English (en-US) and did not report installed or downloadable Sinhala or Tamil models. Live speech capture, provider-backed recognition and physical-device language coverage remain manual checks.
