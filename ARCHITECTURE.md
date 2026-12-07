@@ -95,3 +95,11 @@ PennyIntentProvider is a replaceable interpretation boundary with a deterministi
 Spending uses the report calendar and local date. Weekly totals start Monday. Undated spending and category questions default to month-to-date. A month comparison uses the same elapsed days in each month, capped at the prior month’s last day. A period with income only has zero recorded expenses. A period without transactions is labelled missing. Current budgets use the configured weekly or monthly period and threshold. Savings sum net allocations across goals, including withdrawals.
 
 DataStore persists a separate, default-off assistant toggle. The current ViewModel keeps up to twelve question-and-answer pairs in memory. Clearing, disabling, or hiding amounts cancels pending answers and removes history. The assistant cannot write financial data or category-learning rules. An explicit draft action hands parsed expense text to the existing transaction flow with the existing category-learning consent.
+
+## Milestone 8.5 application security
+
+MainActivity gates the complete app shell before composing financial destinations and activates Android secure-window protection. An activity-scoped security ViewModel uses monotonic time for inactivity and verification delays, clears pending authorization on relock, and requires a fresh PIN for security changes. A non-exported activity alias accepts immutable reminder PendingIntents. The app shell consumes the pending request only after unlock.
+
+The no-backup credential file contains an authenticated Keystore AES-GCM envelope with the salted PIN verifier, settings and retry metadata. The PIN and biometric prompt state are transient. Android biometric unlock uses a separate authentication-bound key. The PIN remains required for security changes and destructive actions. A failed credential-file read with a stored credential never falls back to the unprotected shell.
+
+Android clears personal app data after authenticated confirmation. Room version 2, its migrations and Gradle dependencies remain unchanged. Android backup is disabled with explicit cloud and device-transfer exclusions. [Security model and recovery](SECURITY.md)

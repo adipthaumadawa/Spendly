@@ -9,6 +9,7 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.core.app.ActivityOptionsCompat
@@ -106,7 +107,8 @@ class VoiceUiTest {
         click("Continue")
         awaitText("I found more than one number.", substring = true)
         compose.onNodeWithText("Editable transcription").performScrollTo().performTextReplacement("Bus fare 81.25")
-        click("Continue")
+        awaitText("Bus fare 81.25")
+        compose.onNodeWithText("Continue").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         awaitText("Review expense")
         assertTrue(runBlocking { repository.records.first().isEmpty() })
         click("Suggested category: Transport · Use suggestion")

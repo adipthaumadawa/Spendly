@@ -19,6 +19,10 @@ Enable Penny assistant in Profile, then open Penny to ask a question. It support
 
 A request such as “Record: Bus fare 80” can open the usual editable expense flow. The user confirms any save. Unsupported questions, including affordability forecasts and investment suggestions, receive clarification.
 
+## Application security
+
+Open **Profile → Privacy and security** to enable app lock, choose a timeout, review permissions, manage Penny or delete Spendly data. Spendly uses a Keystore-protected PIN verifier with retry delays and optional Android biometric unlock. Room and DataStore use app-private storage without additional app-level encryption. See [Security and recovery](SECURITY.md).
+
 ## Voice input
 
 Use **Add Expense → Voice** to start, stop, or retry a recording. The microphone permission is requested when you choose to record. Spendly prefers on-device recognition when a compatible service and model are installed. The device's default speech provider may require internet access and process audio remotely, so Spendly asks for consent for each recording that uses that provider. Spendly does not save audio.
@@ -59,6 +63,7 @@ Installation and connected tests require a running emulator or an authorized dev
 | Milestone 8.2 | Offline receipt scanning and OCR |
 | Milestone 8.3 | Voice expense entry with editable transcription and explicit review |
 | Milestone 8.4 | Optional local Penny financial assistant |
+| Milestone 8.5 | App lock, biometrics, and privacy controls |
 
 See [Roadmap](ROADMAP.md) for milestone details and [Testing](TESTING.md) for verification and known gaps.
 

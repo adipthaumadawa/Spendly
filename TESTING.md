@@ -69,3 +69,13 @@ Debug assembly passed without changes to Gradle or the SDK configuration. All 41
 JVM coverage exercises multilingual and mixed-language intent matching, clarification, exact minor-unit arithmetic, missing versus zero results, elapsed-month boundaries, budget status, net savings, privacy gates, and bounded conversation history. Connected tests use synthetic Room records to verify opt-in, spending answers, cancellation of conversation data when amounts are hidden, disabling Penny, and opening an expense draft without writing a transaction.
 
 The final offline run passed debug assembly, all 48 JVM tests, and all 33 connected Android tests on the Pixel 5 Android 16 emulator. Previous milestones ran in the same suites. Physical-device visual comparison and TalkBack walkthroughs remain manual checks.
+
+## Milestone 8.5 security coverage
+
+JVM tests exercise salted PIN verification, retry deadlines across restarts and reboot, and foreground/background locking policy. Connected checks cover Android Keystore persistence and key loss, PIN setup and changes, verification before disabling or deleting, failed and canceled biometric fallback, a private notification alias, and a reminder request held until successful unlock. Confirmed deletion uses an injected wipe action so the connected suite preserves its install and test data.
+
+The final offline run passed debug assembly, all 51 JVM tests, and all 39 connected Android tests on a Pixel 5 Android 16 emulator. It verified Android’s actual private-alias launch and secure-window flag. The first connected run exposed a Back action that could scroll out of view on the expanded Privacy page. The final run passed that regression with the header pinned.
+
+The security review added a regression check that accepting an authenticated erase request keeps the shell closed even if a stale Cancel action arrives before Android stops the process.
+
+The review rerun also adjusted the existing voice transcript test to wait for the edited value and invoke Continue through its accessibility action, avoiding a touch timing issue while the layout changes after clarification.

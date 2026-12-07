@@ -1,12 +1,20 @@
 package com.spendly.app.ui.screens.profile
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import com.spendly.app.ui.screens.security.LocalAppSecurity
+import com.spendly.app.ui.screens.security.SecurityAction
+import com.spendly.app.ui.screens.security.SecurityPreferences
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -137,44 +145,77 @@ internal fun NotificationSettings(
 internal fun PrivacyScreen(
     state: PreferencesState, categories: List<LedgerCategory>, back: () -> Unit,
     hideAmounts: (Boolean) -> Unit, learning: (Boolean) -> Unit,
-    forget: (String) -> Unit, forgetAll: () -> Unit
+    forget: (String) -> Unit, forgetAll: () -> Unit,
+    pennyEnabled: (Boolean) -> Unit, clearPenny: () -> Unit
 ) {
+    var chatCleared by remember { mutableStateOf(false) }
     var confirmingClear by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    val security = LocalAppSecurity.current
+    var microphone by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+        PackageManager.PERMISSION_GRANTED) }
     var allowed by remember { mutableStateOf(androidNotificationsAllowed(context)) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = androidNotificationsAllowed(context) }
-    SpendlyScreen(horizontalPadding = 20.dp) {
-        EntryHeading(stringResource(R.string.notice_privacy), back, serif = true)
-        SpendlyCard {
-            PreferenceSwitch(stringResource(R.string.notice_hide_home), Appearance.HideAmounts in state.appearance, hideAmounts)
-            Text(stringResource(R.string.penny_hide_help), style = MaterialTheme.typography.bodySmall)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        allowed = androidNotificationsAllowed(context)
+        microphone = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    }
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp)) {
+            EntryHeading(stringResource(R.string.notice_privacy), back, serif = true)
         }
-        SectionHeading(stringResource(R.string.notice_permissions))
-        SpendlyCard {
-            Text(stringResource(if (allowed) R.string.notice_android_allowed else R.string.notice_android_blocked))
-            ProfileAction(stringResource(R.string.notice_android_settings)) { openNotificationSettings(context) }
-        }
-        Text(stringResource(R.string.notice_local_privacy), Modifier.padding(horizontal = 4.dp))
-        SectionHeading(stringResource(R.string.expense_memory_heading))
-        SpendlyCard {
-            PreferenceSwitch(stringResource(R.string.expense_learning_opt_in), state.categoryLearning, learning)
-            Text(stringResource(R.string.expense_learning_help), style = MaterialTheme.typography.bodySmall)
-        }
-        if (state.learnedCategories.isEmpty()) EmptyState(stringResource(R.string.expense_memory_empty))
-        else {
-            state.learnedCategories.toSortedMap().forEach { (description, category) ->
-                SpendlyCard {
-                    SectionHeading(description)
-                    Text(if (categories.any { it.id == category }) categoryLabel(category, categories)
-                        else stringResource(R.string.expense_memory_category_missing))
-                    TextButton({ forget(description) }) {
-                        Text(stringResource(R.string.expense_forget_rule, description),
-                            color = MaterialTheme.colorScheme.onSurface)
+        SpendlyScreen(horizontalPadding = 20.dp) {
+            SpendlyCard {
+                if (security != null) SecurityPreferences(security)
+                PreferenceSwitch(stringResource(R.string.notice_hide_home), Appearance.HideAmounts in state.appearance, hideAmounts)
+                Text(stringResource(R.string.penny_hide_help), style = MaterialTheme.typography.bodySmall)
+            }
+            SectionHeading(stringResource(R.string.notice_permissions))
+            SpendlyCard {
+                Text(stringResource(if (allowed) R.string.notice_android_allowed else R.string.notice_android_blocked))
+                Text(stringResource(if (microphone) R.string.sec_mic_allowed else R.string.sec_mic_denied))
+                Text(stringResource(R.string.sec_camera_delegated))
+                ProfileAction(stringResource(R.string.sec_permission_settings)) {
+                    runCatching {
+                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
                 }
+                ProfileAction(stringResource(R.string.notice_android_settings)) { openNotificationSettings(context) }
             }
-            TextButton({ confirmingClear = true }) {
-                Text(stringResource(R.string.expense_forget_all), color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.sec_processing_privacy))
+            SpendlyCard {
+                SectionHeading(stringResource(R.string.penny_assistant))
+                PreferenceSwitch(stringResource(R.string.penny_enabled), state.pennyAssistantEnabled, pennyEnabled)
+                ProfileAction(stringResource(R.string.penny_clear)) { clearPenny(); chatCleared = true }
+                if (chatCleared) Text(stringResource(R.string.sec_chat_cleared))
+            }
+            if (security != null) SpendlyCard {
+                SectionHeading(stringResource(R.string.sec_delete_title))
+                Text(stringResource(R.string.sec_data_help))
+                ProfileAction(stringResource(R.string.sec_delete_action)) { security.verifyFor(SecurityAction.Delete) }
+            }
+            Text(stringResource(R.string.notice_local_privacy), Modifier.padding(horizontal = 4.dp))
+            SectionHeading(stringResource(R.string.expense_memory_heading))
+            SpendlyCard {
+                PreferenceSwitch(stringResource(R.string.expense_learning_opt_in), state.categoryLearning, learning)
+                Text(stringResource(R.string.expense_learning_help), style = MaterialTheme.typography.bodySmall)
+            }
+            if (state.learnedCategories.isEmpty()) EmptyState(stringResource(R.string.expense_memory_empty))
+            else {
+                state.learnedCategories.toSortedMap().forEach { (description, category) ->
+                    SpendlyCard {
+                        SectionHeading(description)
+                        Text(if (categories.any { it.id == category }) categoryLabel(category, categories)
+                            else stringResource(R.string.expense_memory_category_missing))
+                        TextButton({ forget(description) }) {
+                            Text(stringResource(R.string.expense_forget_rule, description),
+                                color = MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                }
+                TextButton({ confirmingClear = true }) {
+                    Text(stringResource(R.string.expense_forget_all), color = MaterialTheme.colorScheme.onSurface)
+                }
             }
         }
     }

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -65,14 +66,22 @@ internal val NoticeKind.message: Int
         NoticeKind.NearLimit, NoticeKind.OverLimit -> R.string.notice_budget_detail
     }
 
+private fun reminderEntryComponent(context: Context) = ComponentName(context.packageName, "${context.packageName}.ReminderEntry")
+
+internal fun reminderEntryIntent(context: Context): Intent =
+    Intent(OPEN_ADD).setComponent(reminderEntryComponent(context))
+
+internal fun isTrustedReminderEntry(context: Context, intent: Intent): Boolean =
+    intent.action == OPEN_ADD && intent.component == reminderEntryComponent(context)
+
 internal fun postNotice(context: Context, language: Language, kind: NoticeKind) {
     if (!androidNotificationsAllowed(context)) return
     ensureNotificationChannels(context, language)
     if (!channelAllowed(context, kind)) return
     val localized = context.localized(language)
     val daily = kind == NoticeKind.Daily
-    val intent = Intent(context, MainActivity::class.java)
-        .setAction(if (daily) OPEN_ADD else Intent.ACTION_MAIN)
+    val intent = (if (daily) reminderEntryIntent(context) else Intent(context, MainActivity::class.java)
+        .setAction(Intent.ACTION_MAIN))
         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     val id = if (daily) 1 else BUDGET_NOTIFICATION_ID
     val open = PendingIntent.getActivity(context, id, intent, PendingIntent.FLAG_IMMUTABLE)
