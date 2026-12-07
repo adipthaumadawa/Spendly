@@ -38,7 +38,8 @@ internal data class PreferencesState(
     val notices: List<SpendlyNotice> = emptyList(),
     val progress: ProgressPreferences = ProgressPreferences(),
     val categoryLearning: Boolean = false,
-    val learnedCategories: Map<String, String> = emptyMap()
+    val learnedCategories: Map<String, String> = emptyMap(),
+    val pennyAssistantEnabled: Boolean = false
 )
 
 private val Context.spendlyStore by preferencesDataStore("spendly_preferences")
@@ -70,6 +71,7 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
                 noSpendDays = data[checkIns].orEmpty().mapNotNull { it.toLongOrNull() }
                     .filter { it in earliestCheckIn..latestCheckIn }.toSet()
             ),
+            pennyAssistantEnabled = data[assistantEnabled] ?: false,
             categoryLearning = data[learningEnabled] ?: false,
             learnedCategories = data[categoryMemory].orEmpty().mapNotNull { rule ->
                 val separator = rule.indexOf('\n')
@@ -142,6 +144,7 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
 
     suspend fun showProgressOnHome(enabled: Boolean) { store.edit { it[homeProgress] = enabled } }
     suspend fun showPennyOnHome(enabled: Boolean) { store.edit { it[penny] = enabled } }
+    suspend fun setPennyAssistant(enabled: Boolean) { store.edit { it[assistantEnabled] = enabled } }
 
     suspend fun setNoSpend(day: Long, value: Boolean) {
         require(day in earliestCheckIn..latestCheckIn)
@@ -203,6 +206,7 @@ internal class SpendlyPreferences(private val store: DataStore<Preferences>) {
         val latestCheckIn = java.time.LocalDate.MAX.toEpochDay()
         val homeProgress = booleanPreferencesKey("show_progress_on_home")
         val penny = booleanPreferencesKey("show_penny_on_home")
+        val assistantEnabled = booleanPreferencesKey("penny_assistant_enabled")
         val checkIns = stringSetPreferencesKey("no_spend_check_ins")
         val step = stringPreferencesKey("setup_step")
         val language = stringPreferencesKey("language")

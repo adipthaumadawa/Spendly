@@ -31,7 +31,8 @@ internal fun ProfileScreen(
     onStreaks: () -> Unit,
     onPenny: () -> Unit,
     onShowProgress: (Boolean) -> Unit,
-    onShowPenny: (Boolean) -> Unit
+    onShowPenny: (Boolean) -> Unit,
+    onPennyAssistant: (Boolean) -> Unit
 ) {
     SpendlyScreen(horizontalPadding = 20.dp) {
         Text(
@@ -82,6 +83,7 @@ internal fun ProfileScreen(
                 PreferenceSwitch(stringResource(R.string.grow_show_progress), state.progress.showOnHome, onShowProgress)
                 PreferenceSwitch(stringResource(R.string.grow_show_penny), state.progress.showPenny, onShowPenny)
                 ProfileAction(stringResource(R.string.grow_streaks_badges), onStreaks)
+                PreferenceSwitch(stringResource(R.string.penny_enabled), state.pennyAssistantEnabled, onPennyAssistant)
                 ProfileAction(stringResource(R.string.grow_penny), onPenny)
             }
         }

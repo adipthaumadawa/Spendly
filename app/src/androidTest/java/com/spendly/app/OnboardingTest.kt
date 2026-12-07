@@ -165,6 +165,62 @@ class OnboardingTest {
     }
 
     @Test
+    fun pennyUsesRecordedDataAndDraftStaysUnconfirmed() {
+        runBlocking {
+            repository.move(SetupStep.Language, SetupStep.Complete)
+            val today = LocalDate.now()
+            val food = LedgerCategory(Category.Food.ledgerId())
+            assertNull(ledgerRepository.save(EntryDraft(kind = TransactionKind.Expense, source = EntrySource.Keypad,
+                date = today.toEpochDay(), amount = "80.25", categoryId = food.id), food, today))
+        }
+        val model = newModel()
+        compose.setContent { SpendlyRoot(model, ledger) }
+        awaitText("Profile")
+        compose.onNodeWithText("Profile").performClick()
+        click("Penny")
+        click("Turn on Penny assistant")
+        awaitText("Penny assistant")
+        click("How much did I spend today?")
+        awaitText("Today · Recorded spending: Rs. 80.25")
+        compose.onNodeWithText("Ask something").performScrollTo().performTextInput("Record: Bus fare 90")
+        click("Send question")
+        click("Open expense draft")
+        awaitText("Bus fare 90")
+        assertEquals(1, runBlocking { ledgerRepository.records.first().size })
+        click("Continue")
+        awaitText("Review expense")
+        assertEquals(1, runBlocking { ledgerRepository.records.first().size })
+        assertTrue(runBlocking { repository.state.first().learnedCategories.isEmpty() })
+    }
+
+    @Test
+    fun pennyClearHideAndDisableProtectConversation() {
+        runBlocking {
+            repository.move(SetupStep.Language, SetupStep.Complete)
+            repository.setPennyAssistant(true)
+        }
+        val model = newModel()
+        compose.setContent { SpendlyRoot(model, ledger) }
+        awaitText("Profile")
+        compose.onNodeWithText("Profile").performClick()
+        click("Penny")
+        click("How much did I spend today?")
+        awaitText("Today · No transactions recorded.")
+        click("Clear conversation")
+        compose.onNodeWithText("Today · No transactions recorded.").assertDoesNotExist()
+        click("How much did I spend today?")
+        awaitText("Today · No transactions recorded.")
+        runBlocking { repository.setAppearance(Appearance.HideAmounts, true) }
+        awaitText("Conversation is paused while amounts are hidden.")
+        compose.waitUntil(6_000) { ledger.pennyConversation.state.value.messages.isEmpty() }
+        compose.onNodeWithText("Ask something").assertDoesNotExist()
+        click("Enable Penny assistant")
+        awaitText("Turn on Penny assistant")
+        assertFalse(runBlocking { repository.state.first().pennyAssistantEnabled })
+        assertTrue(runBlocking { ledgerRepository.records.first().isEmpty() })
+    }
+
+    @Test
     fun noSpendCheckInAndGardenSurvivePreferenceStoreReopen() {
         runBlocking {
             repository.move(SetupStep.Language, SetupStep.Complete)

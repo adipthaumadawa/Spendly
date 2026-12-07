@@ -40,6 +40,7 @@ import com.spendly.app.ui.screens.entry.AddMethodScreen
 import com.spendly.app.ui.screens.entry.EntryHeading
 import com.spendly.app.ui.screens.entry.ReceiptScanScreen
 import com.spendly.app.ui.screens.entry.VoiceExpenseScreen
+import com.spendly.app.ui.screens.penny.PennyAssistantScreen
 import com.spendly.app.ui.screens.entry.ExpenseTextScreen
 import com.spendly.app.ui.screens.entry.TransactionForm
 import com.spendly.app.ui.screens.ledger.*
@@ -62,7 +63,7 @@ private enum class Tab(
 
 private enum class Destination {
     AddMethod, TextExpense, VoiceExpense, ReceiptScan, Form, Review, Detail, Notifications, NotificationSettings, Privacy, Allowance, Categories, Reminders,
-    ReportFolders, ReportCategories, Report, ReportTransactions, Budget, Savings, BudgetEditor, GoalDetail, GoalEditor, Streaks, Garden, Penny
+    ReportFolders, ReportCategories, Report, ReportTransactions, Budget, Savings, BudgetEditor, GoalDetail, GoalEditor, Streaks, Garden, Penny, PennySummaries
 }
 
 @Composable
@@ -153,6 +154,7 @@ internal fun SpendlyApp(
                 Destination.Budget, Destination.Savings -> destination = planningOrigin
                 Destination.Streaks -> destination = streakOrigin
                 Destination.Garden -> destination = gardenOrigin
+                Destination.PennySummaries -> destination = Destination.Penny
                 Destination.BudgetEditor -> destination = Destination.Budget
                 Destination.GoalDetail -> destination = goalListOrigin
                 Destination.GoalEditor -> destination = if (goalId == null) goalListOrigin else Destination.GoalDetail
@@ -442,10 +444,32 @@ internal fun SpendlyApp(
                 { model?.noSpend(content.day, it) })
             Destination.Garden -> GardenScreen(tracking, content.day, content.loaded && plans.loaded,
                 content.readError || plans.readError, back, openBudget)
-            Destination.Penny -> PennyScreen(tracking, plans, content.categories,
-                content.loaded && plans.loaded, content.readError || plans.readError,
-                back, showBudget, openSavings, openStreaks, preferences.progress.showPenny,
-                { model?.showPenny(it) })
+            Destination.Penny, Destination.PennySummaries -> {
+                val hidden = Appearance.HideAmounts in preferences.appearance
+                if (destination == Destination.Penny && preferences.pennyAssistantEnabled) {
+                    val conversation by ledger.pennyConversation.state.collectAsStateWithLifecycle()
+                    PennyAssistantScreen(conversation, preferences.language, content.categories, hidden, back,
+                        ledger::askPenny, ledger.pennyConversation::clear,
+                        {
+                            ledger.pennyConversation.clear()
+                            model?.pennyAssistant(false)
+                        },
+                        draft = { phrase ->
+                            if (!hidden) {
+                                begin(TransactionKind.Expense, EntrySource.Text)
+                                ledger.changeExpenseText(phrase)
+                            }
+                        },
+                        openBudget = showBudget, openSavings = openSavings,
+                        summaries = { destination = Destination.PennySummaries })
+                } else PennyScreen(tracking, plans, content.categories,
+                    content.loaded && plans.loaded, content.readError || plans.readError,
+                    back, showBudget, openSavings, openStreaks, preferences.progress.showPenny,
+                    { model?.showPenny(it) }, hidden,
+                    if (!preferences.pennyAssistantEnabled && model != null) {
+                        { model.pennyAssistant(true) }
+                    } else null)
+            }
             Destination.Notifications -> NotificationInbox(preferences, content.day, back,
                 { notificationOrigin = Destination.Notifications; destination = Destination.NotificationSettings },
                 { model?.markNoticesRead() }, { destination = Destination.AddMethod }, openBudget)
@@ -489,7 +513,10 @@ internal fun SpendlyApp(
                         { notificationOrigin = null; destination = Destination.NotificationSettings },
                         { destination = Destination.Privacy }, { option, enabled -> model?.appearance(option, enabled) },
                         openStreaks, { destination = Destination.Penny },
-                        { model?.showProgress(it) }, { model?.showPenny(it) }
+                        { model?.showProgress(it) }, { model?.showPenny(it) }, { enabled ->
+                            if (!enabled) ledger.pennyConversation.clear()
+                            model?.pennyAssistant(enabled)
+                        }
                     )
                     Tab.Goals -> SavingsScreen(plans, content, null, openBudget, selectGoalsStreaks, { openGoal(null) }, openGoal)
                 }

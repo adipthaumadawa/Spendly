@@ -94,3 +94,9 @@ Implemented receipt capture and gallery selection, local text recognition, total
 Voice entry follows the final English, Sinhala and Tamil expense frames. It offers push-to-talk, a recording timer, stop, cancel, retry, and an editable transcript. The selected language defaults to the app language and can be changed for the recording. Android recognition support depends on the installed service and language models. On-device recognition takes precedence. Using the default service requires consent for each recording because the provider may process audio remotely.
 
 Voice and text share the same local LKR parser, category suggestions and explicit expense review. The app asks users to choose between recognition alternatives and clarify ambiguous amounts. A transcript with an amount written entirely in words needs a numeric edit or manual entry. Wake-word activation remains outside this milestone.
+
+## Milestone 8.4 Penny financial assistant
+
+An optional Penny conversation follows the final Assistant frames in English, Sinhala and Tamil. It answers questions about recorded spending, category breakdowns, current budgets, savings goals and month-to-date versus the equivalent elapsed days last month. Suggested questions use live data in place of the prototype’s sample amounts and hypothetical purchase. Users can clear the conversation, disable the assistant, and still use the existing Penny summaries. The existing Home visibility preference is independent.
+
+Penny pauses and clears the conversation when Hide amounts is enabled. Unsupported and ambiguous requests receive clarification. Explicit requests starting with “Record” can open the existing editable text expense flow. The ledger only changes after the user confirms that flow.

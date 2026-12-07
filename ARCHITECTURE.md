@@ -87,3 +87,11 @@ The voice screen owns a foreground Android SpeechRecognizer session. It asks for
 The default device speech service is available only after a one-recording confirmation. It may require internet and process audio according to the provider's privacy terms. A failed offline attempt does not switch services automatically. Spendly does not write captured audio to disk or grant itself internet access. It cancels the recognition session when the screen leaves the foreground or is disposed, and rejects callbacks from closed sessions.
 
 The transcript is editable in the temporary text draft. The existing multilingual parser, category suggestion, review and guarded ledger save handle the expense. Voice provenance uses the existing transaction source column. The database schema and Gradle configuration remain at the existing versions.
+
+## Milestone 8.4 Penny financial assistant
+
+PennyIntentProvider is a replaceable interpretation boundary with a deterministic local implementation. It receives a question string. PennyEngine receives a typed intent through that boundary and computes typed answers using the existing repository-backed ledger and plans. The Compose layer renders those answers with localized resources and the existing LKR formatter. There is no network provider, key, added permission, or new database schema.
+
+Spending uses the report calendar and local date. Weekly totals start Monday. Undated spending and category questions default to month-to-date. A month comparison uses the same elapsed days in each month, capped at the prior month’s last day. A period with income only has zero recorded expenses. A period without transactions is labelled missing. Current budgets use the configured weekly or monthly period and threshold. Savings sum net allocations across goals, including withdrawals.
+
+DataStore persists a separate, default-off assistant toggle. The current ViewModel keeps up to twelve question-and-answer pairs in memory. Clearing, disabling, or hiding amounts cancels pending answers and removes history. The assistant cannot write financial data or category-learning rules. An explicit draft action hands parsed expense text to the existing transaction flow with the existing category-learning consent.

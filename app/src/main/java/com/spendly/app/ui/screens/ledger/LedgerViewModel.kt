@@ -13,6 +13,9 @@ import com.spendly.app.data.preferences.Category
 import com.spendly.app.data.preferences.PreferencesState
 import com.spendly.app.data.preferences.allowanceInput
 import com.spendly.app.domain.ledger.*
+import com.spendly.app.domain.penny.PennyEngine
+import com.spendly.app.ui.screens.penny.PennyConversation
+import com.spendly.app.ui.screens.penny.canAskPenny
 import java.time.LocalDate
 import com.spendly.app.data.ledger.PlanningRepository
 import kotlinx.coroutines.CancellationException
@@ -20,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal data class LedgerContent(
     val day: LocalDate = LocalDate.now(),
@@ -212,7 +216,22 @@ internal class LedgerViewModel(
         }
     }
 
-    fun applyPreferences(value: PreferencesState) { preferences.value = value }
+    private val pennyEngine = PennyEngine()
+    val pennyConversation = PennyConversation(viewModelScope)
+
+    fun askPenny(question: String): Boolean = pennyConversation.ask(question, preferences.value.canAskPenny) { prompt ->
+        val ledger = content.value
+        val planning = plans.value
+        val today = LocalDate.now()
+        withContext(Dispatchers.Default) {
+            pennyEngine.answer(prompt, today, ledger.records, planning, ledger.loaded && !ledger.readError)
+        }
+    }
+
+    fun applyPreferences(value: PreferencesState) {
+        preferences.value = value
+        if (!value.canAskPenny) pennyConversation.clear()
+    }
     fun refreshDay() { day.value = LocalDate.now() }
 
     fun start(kind: TransactionKind, source: EntrySource = EntrySource.Keypad, template: LedgerRecord? = null) {
