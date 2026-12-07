@@ -108,3 +108,7 @@ Optional app lock adds PIN setup, confirmation, change, authenticated disable, p
 ## Milestone 8.6 financial report export
 
 Report, Budget and Savings entry points open the final prototype’s Export sheet pattern. The sheet previews recorded data and supports PDF and CSV for daily, weekly, monthly, yearly, category, budget, savings and custom date selections. Android provides the destination picker and Sharesheet. PNG from the prototype is outside this milestone. Export is unavailable while amounts are hidden.
+
+## Milestone 9.1 functional audit
+
+[FUNCTIONAL_AUDIT.md](FUNCTIONAL_AUDIT.md) tracks M1–M8.6 coverage, defects and manual checks. This milestone records Garden budget policy from the upgrade date, protects transaction replay from conflicting input, and restores the Voice shortcut on Simple Home. Reminder taps now wait for authentication and draft completion. The audit also resolves actionable localization, state and resource lint findings. Subsequent milestones remain outside this audit.

@@ -54,7 +54,10 @@
     <string name="plan_conflict">මෙම අයවැය හෝ ඉලක්කය තවදුරටත් නොමැත.</string>
     <string name="plan_savings_goals">ඉතිරිකිරීමේ ඉලක්ක</string>
     <string name="plan_local_savings">ඔබ මුදල් වෙන් කළ විට ඉතිරිකිරීම් මෙහි සටහන් කරන්න.</string>
-    <string name="plan_months">මාස %1$d</string>
+    <plurals name="plan_months">
+        <item quantity="one">මාස %1$d</item>
+        <item quantity="other">මාස %1$d</item>
+    </plurals>
     <string name="plan_goal_complete">ඉලක්කය සම්පූර්ණයි</string>
     <string name="plan_goal_percent">%1$s · %2$s%%</string>
 </resources>

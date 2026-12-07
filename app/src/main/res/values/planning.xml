@@ -54,7 +54,10 @@
     <string name="plan_conflict">This budget or goal is no longer available.</string>
     <string name="plan_savings_goals">Savings goals</string>
     <string name="plan_local_savings">Record savings here when you set money aside yourself.</string>
-    <string name="plan_months">%1$d months</string>
+    <plurals name="plan_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
     <string name="plan_goal_complete">Goal completed</string>
     <string name="plan_goal_percent">%1$s · %2$s%%</string>
 </resources>

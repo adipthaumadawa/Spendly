@@ -140,8 +140,9 @@ internal class LedgerViewModel(
     private val planningError = MutableStateFlow(false)
     private val planRows = combine(
         planning?.budgets ?: flowOf(emptyList()),
-        planning?.goals ?: flowOf(emptyList())
-    ) { budgets, goals -> budgets to goals }
+        planning?.goals ?: flowOf(emptyList()),
+        planning?.gardenBudgetDays ?: flowOf(emptyList())
+    ) { budgets, goals, garden -> Triple(budgets, goals, garden) }
         .retryWhen { error, _ ->
             if (error !is Exception || error is CancellationException) return@retryWhen false
             planningError.value = true
@@ -149,12 +150,13 @@ internal class LedgerViewModel(
             true
         }.onEach { planningError.value = false }
 
-    val plans = combine(content, planRows, planningError) { ledger, (budgets, goals), failed ->
+    val plans = combine(content, planRows, planningError) { ledger, (budgets, goals, garden), failed ->
         PlanningContent(
             budgets.map { budgetProgress(it, ledger.records, ledger.day) },
             goals,
             ledger.loaded,
-            failed || ledger.readError
+            failed || ledger.readError,
+            garden
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, PlanningContent())
 
@@ -292,7 +294,6 @@ internal class LedgerViewModel(
 
     override fun onCleared() {
         receipts.clear()
-        super.onCleared()
     }
 
     fun clearDraft() {

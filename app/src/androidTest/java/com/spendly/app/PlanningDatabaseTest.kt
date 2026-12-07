@@ -44,7 +44,7 @@ class PlanningDatabaseTest {
             }
             Room.databaseBuilder(context, LedgerDatabase::class.java, name).build().useLedger { upgraded ->
                 val repo = RoomLedgerRepository(upgraded)
-                assertEquals(2, upgraded.openHelper.readableDatabase.version)
+                assertEquals(3, upgraded.openHelper.readableDatabase.version)
                 assertEquals("Campus", repo.categories.first().single().customName)
                 val records = repo.records.first()
                 assertEquals(2, records.size)
@@ -68,6 +68,44 @@ class PlanningDatabaseTest {
         } finally {
             context.deleteDatabase(name)
         }
+        Unit
+    }
+
+    @Test
+    fun migrateV2PreservesRecordsAndStartsGardenHistoryAtUpgrade() = runBlocking {
+        val name = "garden-migration-${System.nanoTime()}.db"
+        val cutover = LocalDate.now()
+        try {
+            Room.databaseBuilder(context, LedgerDatabase::class.java, name).build().useLedger { database ->
+                val repo = RoomLedgerRepository(database)
+                val income = EntryDraft(kind = TransactionKind.Income, source = EntrySource.Keypad,
+                    date = cutover.minusDays(1).toEpochDay(), amount = "200", incomeSource = IncomeSource.Salary)
+                assertNull(repo.save(income, null, cutover))
+                assertNull(repo.planning.saveBudget(Budget("m", BudgetPeriod.Monthly, null, 10000L, 80), false, cutover))
+                assertNull(repo.planning.saveGoal(SavingsGoal("g", "Books", 5000L, null), false, cutover))
+                assertNull(repo.planning.moveSavings("a", "g", 100L, false, cutover))
+            }
+            // Schema 3 adds just this table. Restore the exact schema 2 table layout and Room identity.
+            context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { old ->
+                old.execSQL("DROP TABLE garden_budget_days")
+                old.execSQL("UPDATE room_master_table SET identity_hash = 'dfd8e43fd08e1e2b3693bc3a11758e37' WHERE id = 42")
+                old.version = 2
+            }
+            Room.databaseBuilder(context, LedgerDatabase::class.java, name).build().useLedger { database ->
+                val repo = RoomLedgerRepository(database)
+                assertEquals(20000L, repo.records.first().single().amountMinor)
+                assertEquals(100L.minor, repo.planning.goals.first().single().saved)
+                assertEquals(listOf(GardenBudgetDay(cutover.toEpochDay(), null, 10000L)), repo.planning.gardenBudgetDays.first())
+                val budget = repo.planning.budgets.first().single()
+                assertNull(repo.planning.saveBudget(budget.copy(limitMinor = 20000L), true, cutover.plusDays(1)))
+                assertNull(repo.planning.saveBudget(budget.copy(limitMinor = 23000L), true, cutover.plusDays(1)))
+                assertNull(repo.planning.deleteBudget(budget.id, cutover.plusDays(2)))
+            }
+            Room.databaseBuilder(context, LedgerDatabase::class.java, name).build().useLedger { database ->
+                assertEquals(listOf(10000L, 23000L, null),
+                    RoomLedgerRepository(database).planning.gardenBudgetDays.first().map { it.monthlyMinor })
+            }
+        } finally { context.deleteDatabase(name) }
         Unit
     }
 

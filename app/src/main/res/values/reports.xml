@@ -15,8 +15,6 @@
     <string name="report_count">Reports: %1$d</string>
     <string name="current_period">Current period</string>
     <string name="category_reports">Category reports</string>
-    <string name="budget_report_pending">Budget tracking will be available in a later update.</string>
-    <string name="savings_report_pending">Savings tracking will be available in a later update.</string>
     <string name="daily_report">Daily report</string>
     <string name="weekly_report">Weekly report</string>
     <string name="monthly_report">Monthly report</string>
@@ -42,7 +40,6 @@
     <string name="report_change_with_percent">%1$s (%2$s)</string>
     <string name="report_previous_summary">Previously spent %1$s · %2$s</string>
     <string name="average_daily_spending">Average daily spending</string>
-    <string name="category_chart_description">Spending by category. Amounts and percentages are listed below.</string>
     <string name="spending_trend">Spending trend</string>
     <string name="trend_seven_days">Daily spending over the seven days ending on the selected date</string>
     <string name="trend_by_day">Spending by day</string>

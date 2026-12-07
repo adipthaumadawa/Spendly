@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.spendly.app.R
 import com.spendly.app.ui.components.SpendlyPrimaryButton
 import com.spendly.app.ui.components.SpendlyScaffold
-import com.spendly.app.ui.theme.SetupHeadingStyle
+import com.spendly.app.ui.theme.setupHeadingStyle
 
 @Composable
 internal fun SetupScreen(
@@ -47,7 +47,7 @@ internal fun SetupScreen(
 
 @Composable
 internal fun SetupHeading(text: String) {
-    Text(text, Modifier.semantics { heading() }, style = SetupHeadingStyle())
+    Text(text, Modifier.semantics { heading() }, style = setupHeadingStyle())
 }
 
 @Composable

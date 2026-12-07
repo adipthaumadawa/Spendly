@@ -66,7 +66,6 @@ private class ReportPages(
         return StaticLayout.Builder.obtain(normalized, 0, normalized.length, p, width.coerceAtLeast(1))
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setIncludePad(true)
-            .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
             .build()
     }
 

@@ -20,7 +20,8 @@ internal fun expenseStreak(days: Set<Long>, today: Long): ExpenseStreak {
 
 internal enum class GardenStage { Starting, Resting, HalfGrown, FullyGrown, Blooming }
 
-internal data class GardenMonth(val month: YearMonth, val onPlan: Int, val tracked: Int, val hasPlan: Boolean = false) {
+internal data class GardenMonth(val month: YearMonth, val onPlan: Int, val tracked: Int, val hasPlan: Boolean = false,
+    val unknown: Int = 0) {
     val stage: GardenStage get() = when {
         onPlan >= 14 -> GardenStage.Blooming
         onPlan >= 7 -> GardenStage.FullyGrown
@@ -57,19 +58,36 @@ internal fun trackingProgress(
     val streak = expenseStreak(expenseDays, lastDay)
     val overall = plans.budgets.map { it.budget }.filter { it.categoryId == null }
     val months = mutableMapOf<YearMonth, GardenMonth>()
-    val spending = mutableMapOf<Pair<BudgetPeriod, LocalDate>, BigInteger>()
+    val history = plans.gardenBudgetDays.sortedBy { it.day }.iterator()
+    var next = if (history.hasNext()) history.next() else null
+    var policy: GardenBudgetDay? = null
+    val spending = mutableMapOf<Pair<ReportPeriod, LocalDate>, BigInteger>()
     (expenseDays + noSpendDays).sorted().forEach { day ->
+        while (next?.day?.let { it <= day } == true) {
+            policy = next
+            next = if (history.hasNext()) history.next() else null
+        }
         val date = LocalDate.ofEpochDay(day)
         val month = YearMonth.from(date)
-        val onPlan = overall.map { budget ->
-            val period = if (budget.period == BudgetPeriod.Weekly) ReportPeriod.Weekly else ReportPeriod.Monthly
-            val key = budget.period to period.start(date)
+        val limits = listOf(ReportPeriod.Weekly to policy?.weeklyMinor, ReportPeriod.Monthly to policy?.monthlyMinor)
+        var onPlan = true
+        var assessed = false
+        for ((period, limit) in limits) {
+            val key = period to period.start(date)
             val total = (spending[key] ?: BigInteger.ZERO) + (expenses[day] ?: BigInteger.ZERO)
             spending[key] = total
-            total <= budget.limitMinor.minor
-        }.let { checks -> checks.isNotEmpty() && checks.all { it } }
-        val old = months[month] ?: GardenMonth(month, 0, 0, overall.isNotEmpty())
-        months[month] = old.copy(onPlan = old.onPlan + if (onPlan) 1 else 0, tracked = old.tracked + 1)
+            if (limit != null) {
+                assessed = true
+                onPlan = onPlan && total <= limit.minor
+            }
+        }
+        val old = months[month] ?: GardenMonth(month, 0, 0)
+        months[month] = old.copy(
+            onPlan = old.onPlan + if (assessed && onPlan) 1 else 0,
+            tracked = old.tracked + if (assessed) 1 else 0,
+            hasPlan = old.hasPlan || assessed,
+            unknown = old.unknown + if (policy == null) 1 else 0
+        )
     }
     val achievements = buildSet {
         if (streak.longest >= 1) add(Achievement.FirstExpense)

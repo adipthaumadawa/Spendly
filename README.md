@@ -81,3 +81,7 @@ The repository is maintained under the `adipthaumadawa` GitHub account. Git hist
 OpenAI Codex assisted with implementation, tests, and documentation. The app uses local rules, bundled OCR, and Android speech recognition. It does not call a generative AI service.
 
 Bundled font notices are in [app/src/main/assets/licenses](app/src/main/assets/licenses). The Figma-derived artwork has no documented redistribution license in this repository.
+
+## Functional audit
+
+[Milestone 9.1](FUNCTIONAL_AUDIT.md) documents requirement coverage, corrected defects and manual verification still needed. Garden scoring uses recorded overall budget limits from the upgrade date forward. Expense reminders wait for authentication and for active drafts to close.

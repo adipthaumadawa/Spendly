@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.input.ImeAction
@@ -30,7 +31,7 @@ import com.spendly.app.ui.screens.entry.EntryHeading
 import com.spendly.app.ui.screens.entry.TransactionKeypad
 import com.spendly.app.ui.screens.entry.appendAmountKey
 import com.spendly.app.ui.screens.ledger.*
-import com.spendly.app.ui.theme.SetupHeadingStyle
+import com.spendly.app.ui.theme.setupHeadingStyle
 import java.math.BigInteger
 import java.time.LocalDate
 import java.util.UUID
@@ -165,7 +166,7 @@ private fun ProgressBar(percent: BigInteger, color: Color = Cyan) {
 }
 
 @Composable
-private fun Percentage(value: BigInteger): String = stringResource(R.string.plan_percent, value.toString())
+private fun percentage(value: BigInteger): String = stringResource(R.string.plan_percent, value.toString())
 
 @Composable
 internal fun BudgetScreen(
@@ -185,7 +186,7 @@ internal fun BudgetScreen(
         EntryHeading(stringResource(R.string.report_budget), onBack, serif = true)
         if (onSavings != null) PlanningTabs(PlanningTab.Budget, {}, onSavings, onStreak)
         PeriodChoices(period, onPeriod)
-        if (!PlanLoaded(plans)) return@PlanningScreen
+        if (!planLoaded(plans)) return@PlanningScreen
         PlanPill(stringResource(R.string.export_action), onExport)
         if (overall == null) EmptyState(stringResource(R.string.plan_no_overall))
         else PlanCard({ onEdit(overall.budget.id, period) }, raised = true) {
@@ -199,7 +200,7 @@ internal fun BudgetScreen(
                     CircularProgressIndicator(progress = { overall.percent.fraction() },
                         modifier = Modifier.fillMaxSize(), color = overall.status.tint,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant, strokeWidth = 7.dp)
-                    Text(Percentage(overall.percent), style = MaterialTheme.typography.labelSmall)
+                    Text(percentage(overall.percent), style = MaterialTheme.typography.labelSmall)
                 }
             }
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp),
@@ -215,7 +216,7 @@ internal fun BudgetScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(budgetName(progress.budget, categories), Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium)
-                    Text(Percentage(progress.percent))
+                    Text(percentage(progress.percent))
                 }
                 Text(stringResource(progress.status.label))
                 Text(stringResource(R.string.plan_of, money(progress.spent), money(progress.budget.limitMinor)))
@@ -243,9 +244,9 @@ internal fun SavingsScreen(
     PlanningScreen {
         if (onBack != null) EntryHeading(stringResource(R.string.report_savings), onBack, serif = true)
         else Text(stringResource(R.string.plan_savings_goals), Modifier.padding(top = 12.dp, bottom = 6.dp),
-            style = SetupHeadingStyle())
+            style = setupHeadingStyle())
         if (onBudget != null) PlanningTabs(PlanningTab.Goals, onBudget, {}, onStreak)
-        if (!PlanLoaded(plans)) return@PlanningScreen
+        if (!planLoaded(plans)) return@PlanningScreen
         PlanPill(stringResource(R.string.export_action), onExport)
         val target = plans.goals.fold(BigInteger.ZERO) { total, goal -> total + goal.goal.targetMinor.minor }
         PlanCard {
@@ -276,13 +277,13 @@ private fun GoalAmounts(progress: GoalProgress, today: LocalDate) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(progress.goal.deadline?.let { stringResource(R.string.plan_target_date_value, dateLabel(it, today)) }
             ?: stringResource(R.string.plan_no_date), Modifier.weight(1f))
-        Text(Percentage(progress.percent))
+        Text(percentage(progress.percent))
     }
     ProgressBar(progress.percent)
 }
 
 @Composable
-private fun PlanLoaded(plans: PlanningContent): Boolean {
+private fun planLoaded(plans: PlanningContent): Boolean {
     if (plans.readError) EmptyState(stringResource(R.string.ledger_read_error))
     else if (!plans.loaded) SpendlyLoading()
     return plans.loaded && !plans.readError
@@ -393,7 +394,7 @@ internal fun GoalEditor(
         AmountField(amount, { amount = it; validation = null }, stringResource(R.string.plan_target_amount), !busy)
         SectionHeading(stringResource(R.string.plan_target_date))
         val presets = listOf(3L, 6L, 12L)
-        PlanChoices(presets.map { stringResource(R.string.plan_months, it) },
+        PlanChoices(presets.map { pluralStringResource(R.plurals.plan_months, it.toInt(), it) },
             presets.indexOfFirst { today.plusMonths(it).toEpochDay() == deadline }) {
             if (!busy) deadline = today.plusMonths(presets[it]).toEpochDay()
         }
@@ -430,7 +431,7 @@ internal fun GoalDetailScreen(
     var deleting by rememberSaveable { mutableStateOf(false) }
     PlanningScreen {
         EntryHeading(progress?.goal?.name ?: stringResource(R.string.report_savings), onBack, serif = true)
-        if (!PlanLoaded(plans)) return@PlanningScreen
+        if (!planLoaded(plans)) return@PlanningScreen
         if (progress == null) {
             EmptyState(stringResource(R.string.plan_conflict))
             return@PlanningScreen
@@ -439,7 +440,7 @@ internal fun GoalDetailScreen(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (progress.complete) Text(stringResource(R.string.plan_goal_complete),
                     style = MaterialTheme.typography.titleMedium)
-                Text(Percentage(progress.percent), style = MaterialTheme.typography.headlineMedium)
+                Text(percentage(progress.percent), style = MaterialTheme.typography.headlineMedium)
             }
             GoalAmounts(progress, today)
         }

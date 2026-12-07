@@ -65,11 +65,14 @@ internal enum class PlanError {
     Amount, Threshold, DuplicateBudget, Name, Date, InsufficientFunds, InsufficientSavings, Conflict, Storage
 }
 
+internal data class GardenBudgetDay(val day: Long, val weeklyMinor: Long?, val monthlyMinor: Long?)
+
 internal data class PlanningContent(
     val budgets: List<BudgetProgress> = emptyList(),
     val goals: List<GoalProgress> = emptyList(),
     val loaded: Boolean = false,
-    val readError: Boolean = false
+    val readError: Boolean = false,
+    val gardenBudgetDays: List<GardenBudgetDay> = emptyList()
 ) {
     val allocated: BigInteger get() = goals.fold(BigInteger.ZERO) { total, goal -> total + goal.saved }
 }

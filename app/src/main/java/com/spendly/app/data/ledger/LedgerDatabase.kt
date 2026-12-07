@@ -2,6 +2,9 @@ package com.spendly.app.data.ledger
 
 import android.content.Context
 import androidx.room.*
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "ledger_categories")
@@ -61,11 +64,22 @@ internal interface LedgerDao {
     suspend fun delete(id: String, updatedAt: Long): Int
 }
 
+internal class StartGardenHistory : AutoMigrationSpec {
+    override fun onPostMigrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""
+            INSERT INTO garden_budget_days(day, weeklyMinor, monthlyMinor)
+            VALUES (?, (SELECT limitMinor FROM budgets WHERE period = 'Weekly' AND scope = ''),
+                       (SELECT limitMinor FROM budgets WHERE period = 'Monthly' AND scope = ''))
+        """.trimIndent(), arrayOf(LocalDate.now().toEpochDay()))
+    }
+}
+
 @Database(
-    entities = [CategoryEntity::class, TransactionEntity::class, BudgetEntity::class, GoalEntity::class, TransferEntity::class],
-    version = 2,
+    entities = [CategoryEntity::class, TransactionEntity::class, BudgetEntity::class, GoalEntity::class,
+        TransferEntity::class, GardenBudgetDayEntity::class],
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)]
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3, spec = StartGardenHistory::class)]
 )
 internal abstract class LedgerDatabase : RoomDatabase() {
     abstract fun ledger(): LedgerDao

@@ -19,7 +19,10 @@
     <string name="sec_delete_digit">கடைசி இலக்கத்தை அழிக்கவும்</string>
     <string name="sec_wrong">தவறான PIN.</string>
     <string name="sec_mismatch">PIN எண்கள் பொருந்தவில்லை. PIN ஐ மீண்டும் தேர்ந்தெடுக்கவும்.</string>
-    <string name="sec_wait">%1$d விநாடிகளில் மீண்டும் முயலவும்.</string>
+    <plurals name="sec_wait">
+        <item quantity="one">%1$d விநாடியில் மீண்டும் முயலவும்.</item>
+        <item quantity="other">%1$d விநாடிகளில் மீண்டும் முயலவும்.</item>
+    </plurals>
     <string name="sec_forgot">PIN மறந்துவிட்டதா?</string>
     <string name="sec_recovery_body">மறந்த PIN ஐ Spendly மீட்டெடுக்க முடியாது. பயோமெட்ரிக் திறப்பை இயக்கியிருந்தால் பதிவு செல்லுபடியாக இருக்கும் வரை பயன்படுத்தலாம். மீண்டும் தொடங்க Android அமைப்புகளில் Spendly தரவை அழிக்கவும். இது இந்தச் சாதனத்திலுள்ள பதிவுகளையும் விருப்பங்களையும் நிரந்தரமாக அழிக்கும்.</string>
     <string name="sec_done">முடிந்தது</string>

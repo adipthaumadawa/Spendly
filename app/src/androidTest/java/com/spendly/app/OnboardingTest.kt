@@ -11,6 +11,11 @@ import com.spendly.app.data.ledger.LedgerDatabase
 import com.spendly.app.data.ledger.RoomLedgerRepository
 import com.spendly.app.ui.screens.ledger.LedgerViewModel
 import com.spendly.app.domain.ledger.*
+import com.spendly.app.data.security.LockTimeout
+import com.spendly.app.data.security.PinVerifier
+import com.spendly.app.data.security.SecurityConfig
+import com.spendly.app.data.security.SecurityStore
+import com.spendly.app.ui.screens.security.AppSecurityViewModel
 import java.time.LocalDate
 import androidx.test.core.app.ApplicationProvider
 import com.spendly.app.data.preferences.*
@@ -140,6 +145,9 @@ class OnboardingTest {
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("Home").performClick()
         awaitText("Spent today")
+        click("Voice")
+        awaitText("Voice entry")
+        compose.onNodeWithContentDescription("Back").performClick()
         click("Type amount")
         awaitText("Food")
         val saved = runBlocking { repository.state.first() }
@@ -452,6 +460,61 @@ class OnboardingTest {
 
     private fun awaitText(label: String, timeout: Long = 6_000) {
         compose.waitUntil(timeout) { compose.onAllNodesWithText(label).fetchSemanticsNodes().size == 1 }
+    }
+
+    @Test
+    fun reminderWaitsForUnlockAndKeepsTheActiveDraftUntilDismissed() {
+        runBlocking { repository.move(SetupStep.Language, SetupStep.Complete) }
+        val model = newModel()
+        val security = AppSecurityViewModel(app, object : SecurityStore {
+            private var config: SecurityConfig? = SecurityConfig(
+                PinVerifier.create("2851".toCharArray(), true), LockTimeout.Immediate, biometrics = false
+            )
+            override fun read() = config
+            override fun write(value: SecurityConfig) { config = value }
+            override fun disable() { config = null }
+        }) {}
+        oldModels += ViewModelStore().apply { put("security", security) }
+        val request = androidx.compose.runtime.mutableIntStateOf(0)
+        var handled = 0
+        compose.setContent {
+            SpendlyRoot(model, ledger, request.intValue, security) {
+                handled++
+                request.intValue = 0
+            }
+        }
+        awaitText("Unlock Spendly")
+        compose.runOnIdle { security.foreground(); security.submit("2851".toCharArray()) }
+        awaitText("No balance yet")
+        click("Add Expense")
+        click("Keypad")
+        awaitText("Food")
+        lateinit var pendingDraft: EntryDraft
+        compose.runOnIdle {
+            ledger.change { it.copy(amount = "125.50", note = "Synthetic draft") }
+            pendingDraft = checkNotNull(ledger.draft.value)
+            security.lock()
+            request.intValue = 1
+        }
+        awaitText("Unlock Spendly")
+        compose.onNodeWithText("Keypad").assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(0, handled)
+            security.submit("2851".toCharArray())
+        }
+        awaitText("Food")
+        compose.runOnIdle {
+            assertEquals(pendingDraft, ledger.draft.value)
+            assertEquals(0, handled)
+        }
+        compose.onNodeWithContentDescription("Back").performClick()
+        awaitText("Keypad")
+        compose.runOnIdle {
+            assertNull(ledger.draft.value)
+            assertEquals(1, handled)
+        }
+        compose.onNodeWithContentDescription("Back").performClick()
+        awaitText("No balance yet")
     }
 
     private fun click(label: String) {

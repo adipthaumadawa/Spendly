@@ -84,8 +84,30 @@ class TrackingProgressTest {
         assertEquals(emptySet<Achievement>(), trackingProgress(emptyList(), PlanningContent(), emptySet(), day).achievements)
     }
 
+    @Test
+    fun gardenUsesKnownDailyPolicyAfterEditsAndRemovalWithoutBackfillingUnknownDays() {
+        val first = day.withDayOfMonth(5)
+        val dates = (0L..4L).map(first::plusDays)
+        val records = listOf(expense("legacy", first.minusDays(1), 20), expense("first", dates[0], 40),
+            expense("edited", dates[1], 30), expense("removed", dates[2], 10), expense("later", dates[4], 25))
+        val history = listOf(
+            GardenBudgetDay(dates[0].toEpochDay(), null, 100),
+            GardenBudgetDay(dates[1].toEpochDay(), null, 80),
+            GardenBudgetDay(dates[2].toEpochDay(), null, null),
+            GardenBudgetDay(dates[4].toEpochDay(), null, 125)
+        )
+        val progress = trackingProgress(records, PlanningContent(gardenBudgetDays = history),
+            setOf(dates[3].toEpochDay()), dates.last())
+        assertEquals(GardenMonth(YearMonth.from(first), 2, 3, true, unknown = 1),
+            progress.month(YearMonth.from(first)))
+        assertFalse(progress.hasOverallBudget)
+    }
+
     private fun plans(vararg budgets: Budget): PlanningContent =
-        PlanningContent(budgets = budgets.map { BudgetProgress(it, BigInteger.ZERO) }, loaded = true)
+        PlanningContent(budgets = budgets.map { BudgetProgress(it, BigInteger.ZERO) }, loaded = true,
+            gardenBudgetDays = listOf(GardenBudgetDay(day.minusMonths(2).toEpochDay(),
+                budgets.firstOrNull { it.period == BudgetPeriod.Weekly }?.limitMinor,
+                budgets.firstOrNull { it.period == BudgetPeriod.Monthly }?.limitMinor)))
 
     private fun expense(id: String, date: LocalDate, minor: Long = 1L) =
         LedgerRecord(id, TransactionKind.Expense, minor, date.toEpochDay(), "food", null, "", null,

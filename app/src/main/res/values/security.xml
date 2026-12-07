@@ -19,7 +19,10 @@
     <string name="sec_delete_digit">Delete last digit</string>
     <string name="sec_wrong">Incorrect PIN.</string>
     <string name="sec_mismatch">The PINs did not match. Choose your PIN again.</string>
-    <string name="sec_wait">Try again in %1$d seconds.</string>
+    <plurals name="sec_wait">
+        <item quantity="one">Try again in %1$d second.</item>
+        <item quantity="other">Try again in %1$d seconds.</item>
+    </plurals>
     <string name="sec_forgot">Forgot your PIN?</string>
     <string name="sec_recovery_body">Spendly cannot recover a forgotten PIN. If you enabled biometrics, you can still unlock while your enrollment is valid. To start over, clear Spendly data in Android settings. This permanently removes records and preferences from this device.</string>
     <string name="sec_done">Done</string>

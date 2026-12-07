@@ -15,8 +15,6 @@
     <string name="report_count">වාර්තා: %1$d</string>
     <string name="current_period">වත්මන් කාලසීමාව</string>
     <string name="category_reports">ප්‍රවර්ග වාර්තා</string>
-    <string name="budget_report_pending">අයවැය නිරීක්ෂණය පසුව ලබා ගත හැකිය.</string>
-    <string name="savings_report_pending">ඉතිරිකිරීම් නිරීක්ෂණය පසුව ලබා ගත හැකිය.</string>
     <string name="daily_report">දෛනික වාර්තාව</string>
     <string name="weekly_report">සතිපතා වාර්තාව</string>
     <string name="monthly_report">මාසික වාර්තාව</string>
@@ -42,7 +40,6 @@
     <string name="report_change_with_percent">%1$s (%2$s)</string>
     <string name="report_previous_summary">පෙර වියදම %1$s · %2$s</string>
     <string name="average_daily_spending">සාමාන්‍ය දෛනික වියදම</string>
-    <string name="category_chart_description">ප්‍රවර්ග අනුව වියදම්. මුදල් සහ ප්‍රතිශත පහත දක්වා ඇත.</string>
     <string name="spending_trend">වියදම් ප්‍රවණතාව</string>
     <string name="trend_seven_days">තෝරාගත් දිනයෙන් අවසන් වන දින හතේ දෛනික වියදම</string>
     <string name="trend_by_day">දිනය අනුව වියදම්</string>

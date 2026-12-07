@@ -68,4 +68,5 @@
     <string name="grow_home_streak">දින %1$d ක අඛණ්ඩතාව</string>
     <string name="grow_garden_home">මේ මාසයේ දින %1$d ක් අයවැය සීමාවේ</string>
     <string name="grow_best_one">දිගම අඛණ්ඩතාව · දින %1$s</string>
+    <string name="grow_history_unavailable">පැරණි ක්‍රියාකාරකම් සමහරකට අයවැය ඉතිහාසයක් නොමැති නිසා ඒවා උයනේ ප්‍රගතියට ඇතුළත් නොවේ.</string>
 </resources>

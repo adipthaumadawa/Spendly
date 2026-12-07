@@ -195,6 +195,7 @@ internal fun GardenScreen(
     val months = (1..12).map { tracking.month(YearMonth.of(selected, it)) }
     val tracked = months.sumOf { it.tracked }
     val onPlan = months.sumOf { it.onPlan }
+    val unknown = months.sumOf { it.unknown }
     val percent = if (tracked == 0) 0 else onPlan * 100 / tracked
     val locale = LocalConfiguration.current.locales[0]
     SpendlyScreen(horizontalPadding = 20.dp) {
@@ -219,7 +220,7 @@ internal fun GardenScreen(
             }
             SpendlyCard {
                 when {
-                    !tracking.hasOverallBudget -> {
+                    tracked == 0 && !tracking.hasOverallBudget -> {
                         Text(stringResource(R.string.grow_needs_budget))
                         ProfileAction(stringResource(R.string.report_budget), openBudget)
                     }
@@ -232,6 +233,7 @@ internal fun GardenScreen(
                             modifier = Modifier.fillMaxWidth().height(8.dp))
                     }
                 }
+                if (unknown > 0) Text(stringResource(R.string.grow_history_unavailable))
             }
             val columns = if (LocalDensity.current.fontScale > 1.35f) 2 else 3
             months.chunked(columns).forEach { row ->
@@ -280,8 +282,9 @@ internal fun GardenScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(month.stage.label))
-                    if (!tracking.hasOverallBudget) Text(stringResource(R.string.grow_needs_budget))
-                    else Text(stringResource(R.string.grow_days_on_plan, number(month.onPlan), number(month.tracked)))
+                    if (month.tracked > 0) Text(stringResource(R.string.grow_days_on_plan, number(month.onPlan), number(month.tracked)))
+                    else if (month.unknown == 0) Text(stringResource(R.string.grow_empty_garden))
+                    if (month.unknown > 0) Text(stringResource(R.string.grow_history_unavailable))
                 }
             },
             confirmButton = {
