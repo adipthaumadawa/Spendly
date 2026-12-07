@@ -69,6 +69,27 @@ internal fun roundedRatio(numerator: BigInteger, denominator: BigInteger): BigIn
     if (denominator.signum() <= 0) BigInteger.ZERO
     else (numerator + denominator.shiftRight(1)) / denominator
 
+internal data class ReportTotals(
+    val transactions: List<LedgerRecord>, val income: BigInteger, val expenses: BigInteger,
+    val categories: List<ReportCategory>
+) {
+    val net: BigInteger get() = income - expenses
+}
+
+internal fun reportTotals(records: List<LedgerRecord>, window: ReportWindow, categoryId: String? = null): ReportTotals {
+    val current = records.filter {
+        it.date in window && (categoryId == null ||
+            (it.kind == TransactionKind.Expense && reportCategoryId(it) == categoryId))
+    }
+    val expenseRows = current.filter { it.kind == TransactionKind.Expense }
+    val expenses = expenseRows.sumInMinor()
+    val categories = expenseRows.groupBy(::reportCategoryId).map { (id, rows) ->
+        val subtotal = rows.sumInMinor()
+        ReportCategory(id, subtotal, roundedRatio(subtotal * BASIS, expenses).toInt())
+    }.sortedWith(compareByDescending<ReportCategory> { it.minor }.thenBy { it.id })
+    return ReportTotals(current, current.filter { it.kind == TransactionKind.Income }.sumInMinor(), expenses, categories)
+}
+
 internal fun financialReport(
     records: List<LedgerRecord>,
     selection: ReportSelection,
@@ -87,14 +108,9 @@ internal fun financialReport(
         selection.categoryId == null ||
             (record.kind == TransactionKind.Expense && reportCategoryId(record) == selection.categoryId)
     }
-    val current = matching.filter { it.date in window }
+    val totals = reportTotals(matching, window)
     val previous = matching.filter { it.date in previousWindow }
-    val expenses = current.filter { it.kind == TransactionKind.Expense }
-    val expenseTotal = expenses.sumInMinor()
-    val categories = expenses.groupBy(::reportCategoryId).map { (id, rows) ->
-        val subtotal = rows.sumInMinor()
-        ReportCategory(id, subtotal, roundedRatio(subtotal * BASIS, expenseTotal).toInt())
-    }.sortedWith(compareByDescending<ReportCategory> { it.minor }.thenBy { it.id })
+    val expenses = totals.transactions.filter { it.kind == TransactionKind.Expense }
 
     val trendWindows = when (period) {
         ReportPeriod.Daily -> (6 downTo 0).map {
@@ -122,10 +138,10 @@ internal fun financialReport(
         SpendingPoint(bucket, trendExpenses.filter { it.date in bucket }.sumInMinor())
     }
     return FinancialReport(
-        selection, window, previousWindow, current, current.filter { it.kind == TransactionKind.Income }.sumInMinor(),
-        expenseTotal, roundedRatio(expenseTotal, BigInteger.valueOf(window.days)),
+        selection, window, previousWindow, totals.transactions, totals.income,
+        totals.expenses, roundedRatio(totals.expenses, BigInteger.valueOf(window.days)),
         previous.takeIf { it.isNotEmpty() }?.filter { it.kind == TransactionKind.Expense }?.sumInMinor(),
-        categories, trend
+        totals.categories, trend
     )
 }
 

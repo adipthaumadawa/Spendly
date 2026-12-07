@@ -104,3 +104,7 @@ Penny pauses and clears the conversation when Hide amounts is enabled. Unsupport
 ## Milestone 8.5 application security and privacy
 
 Optional app lock adds PIN setup, confirmation, change, authenticated disable, progressive retry delays, configurable inactivity, and Android biometric unlock with PIN fallback. Privacy and security shows live permission information, explains receipt and speech processing, and offers Penny controls and authenticated data deletion. Daily notification entry waits for unlock. The PIN verifier is Keystore-protected. Room and DataStore remain app-private without additional encryption. See [SECURITY.md](SECURITY.md) for recovery and threat assumptions.
+
+## Milestone 8.6 financial report export
+
+Report, Budget and Savings entry points open the final prototype’s Export sheet pattern. The sheet previews recorded data and supports PDF and CSV for daily, weekly, monthly, yearly, category, budget, savings and custom date selections. Android provides the destination picker and Sharesheet. PNG from the prototype is outside this milestone. Export is unavailable while amounts are hidden.

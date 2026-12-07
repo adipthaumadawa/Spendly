@@ -176,6 +176,7 @@ internal fun BudgetScreen(
     onBack: () -> Unit,
     onSavings: (() -> Unit)?,
     onStreak: () -> Unit,
+    onExport: () -> Unit,
     onEdit: (String?, BudgetPeriod) -> Unit
 ) {
     val current = plans.budgets.filter { it.budget.period == period }
@@ -185,6 +186,7 @@ internal fun BudgetScreen(
         if (onSavings != null) PlanningTabs(PlanningTab.Budget, {}, onSavings, onStreak)
         PeriodChoices(period, onPeriod)
         if (!PlanLoaded(plans)) return@PlanningScreen
+        PlanPill(stringResource(R.string.export_action), onExport)
         if (overall == null) EmptyState(stringResource(R.string.plan_no_overall))
         else PlanCard({ onEdit(overall.budget.id, period) }, raised = true) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -234,7 +236,8 @@ internal fun SavingsScreen(
     onBudget: (() -> Unit)?,
     onStreak: () -> Unit,
     onNew: () -> Unit,
-    onOpen: (String) -> Unit
+    onOpen: (String) -> Unit,
+    onExport: () -> Unit
 ) {
     var completed by rememberSaveable { mutableStateOf(false) }
     PlanningScreen {
@@ -243,6 +246,7 @@ internal fun SavingsScreen(
             style = SetupHeadingStyle())
         if (onBudget != null) PlanningTabs(PlanningTab.Goals, onBudget, {}, onStreak)
         if (!PlanLoaded(plans)) return@PlanningScreen
+        PlanPill(stringResource(R.string.export_action), onExport)
         val target = plans.goals.fold(BigInteger.ZERO) { total, goal -> total + goal.goal.targetMinor.minor }
         PlanCard {
             Text(stringResource(R.string.plan_saved))

@@ -165,6 +165,55 @@ class OnboardingTest {
     }
 
     @Test
+    fun reportExportRequiresUnlockAndBlocksHiddenAmounts() {
+        runBlocking {
+            repository.move(SetupStep.Language, SetupStep.Complete)
+            val today = LocalDate.now()
+            val food = LedgerCategory(Category.Food.ledgerId())
+            assertNull(ledgerRepository.save(EntryDraft(kind = TransactionKind.Expense, source = EntrySource.Keypad,
+                date = today.toEpochDay(), amount = "80.25", categoryId = food.id, note = "Synthetic private report note"),
+                food, today))
+        }
+        val prefs = newModel()
+        val verifier = com.spendly.app.data.security.PinVerifier.create("2851".toCharArray(), true)
+        val store = object : com.spendly.app.data.security.SecurityStore {
+            override fun read() = com.spendly.app.data.security.SecurityConfig(verifier)
+            override fun write(value: com.spendly.app.data.security.SecurityConfig) = Unit
+            override fun disable() = error("Unexpected disable")
+        }
+        val lock = com.spendly.app.ui.screens.security.AppSecurityViewModel(app, store) {}
+        oldModels += ViewModelStore().apply { put("export-security", lock) }
+        compose.setContent {
+            androidx.compose.runtime.LaunchedEffect(Unit) { lock.foreground() }
+            SpendlyRoot(prefs, ledger, security = lock)
+        }
+        awaitText("Unlock Spendly")
+        compose.onNodeWithText("Export").assertDoesNotExist()
+        for (digit in "2851") click(digit.toString())
+        awaitText("Activity")
+        compose.onNodeWithText("Activity").performClick()
+        click("Reports")
+        click("Daily")
+        click("Current period")
+        awaitText("Daily report")
+        click("Export")
+        awaitText("Report preview")
+        compose.onNodeWithText("Synthetic private report note").assertDoesNotExist()
+        click("Include transaction descriptions and notes")
+        awaitText("Synthetic private report note")
+        click("Share report")
+        awaitText("Continue to sharing")
+        compose.runOnIdle { lock.lock() }
+        awaitText("Unlock Spendly")
+        compose.onNodeWithText("Continue to sharing").assertDoesNotExist()
+        runBlocking { repository.setAppearance(Appearance.HideAmounts, true) }
+        for (digit in "2851") click(digit.toString())
+        awaitText("To export a report, turn off Hide amounts in Privacy and security.")
+        compose.onNodeWithText("Report preview").assertDoesNotExist()
+        compose.onNodeWithText("Share report").assertDoesNotExist()
+    }
+
+    @Test
     fun pendingReminderCannotOpenExpenseEntryUntilPinUnlocks() {
         runBlocking { repository.move(SetupStep.Language, SetupStep.Complete) }
         val prefs = newModel()

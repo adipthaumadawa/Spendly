@@ -72,3 +72,8 @@ google-services.json
 *.opus
 *.wav
 *.3gp
+
+# Local financial report exports
+report-exports/
+Spendly-*.pdf
+Spendly-*.csv

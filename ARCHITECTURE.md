@@ -103,3 +103,13 @@ MainActivity gates the complete app shell before composing financial destination
 The no-backup credential file contains an authenticated Keystore AES-GCM envelope with the salted PIN verifier, settings and retry metadata. The PIN and biometric prompt state are transient. Android biometric unlock uses a separate authentication-bound key. The PIN remains required for security changes and destructive actions. A failed credential-file read with a stored credential never falls back to the unprotected shell.
 
 Android clears personal app data after authenticated confirmation. Room version 2, its migrations and Gradle dependencies remain unchanged. Android backup is disabled with explicit cloud and device-transfer exclusions. [Security model and recovery](SECURITY.md)
+
+## Milestone 8.6 report export
+
+The export snapshot uses the same exact report totals as the in-app report. Calendar windows are clipped to today, category windows contain expenses for the selected category, and custom start and end dates are inclusive. Budget exports use current weekly or monthly limits. Savings exports are as-of snapshots with goal targets, net allocations and signed transfer rows, independent of income and expenses.
+
+Android PdfDocument builds a branded A4 PDF with wrapped, paginated tables, repeated headers, and a generated date and page number. StaticLayout shapes text with the bundled English, Sinhala and Tamil fonts. CSV uses UTF-8 with BOM, CRLF rows, ISO dates and exact decimal LKR values. It quotes and escapes text and neutralizes formula-like prefixes. Budget and savings CSVs identify summary rows by Type and put planning totals in a separate column so summing Amount does not count them twice. CSV opens in spreadsheet tools as data, while the PDF includes formatted summaries.
+
+An Activity-level Storage Access Framework picker records a destination URI. The export sheet independently requires the user to save after reviewing the report. If app lock interrupts the picker flow, the user unlocks before any write. Sharing asks for a separate confirmation and uses a read-only content grant. No schema, Gradle or SDK changes are required.
+
+PDF visual layout is verified for the bundled Sinhala and Tamil fonts. Search and copy behavior can vary by PDF reader for shaped text. CSV retains the original Unicode characters and line breaks in selected notes. Existing goal names and category labels remain visible in their respective exports.

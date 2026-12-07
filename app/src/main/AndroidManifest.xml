@@ -34,6 +34,15 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/receipt_camera_paths" />
         </provider>
+        <provider
+            android:name=".data.export.ExportFileProvider"
+            android:authorities="${applicationId}.report-exports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/report_export_paths" />
+        </provider>
         <receiver android:name=".data.preferences.ReminderReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

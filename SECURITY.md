@@ -27,3 +27,9 @@ The in-app Delete Spendly data action requires fresh PIN verification or the And
 ## Verification limits
 
 Automated checks cover PIN setup and verification, timing policy, Keystore storage, cancellation and fallback, notification routing, and confirmed deletion through an injected erase action. Physical biometric authentication, OEM-specific device transfer, end-to-end OS data erasure, and TalkBack on physical devices remain manual checks.
+
+## Financial report export
+
+Export checks app access and the Hide amounts preference. Spendly keeps descriptions and notes out of the file unless explicitly included. Android’s document picker creates a destination. Returning from it does not write any report until the unlocked user taps Save. Sharing uses the Android Sharesheet after a separate confirmation. The report cache has a non-exported provider limited to that directory and uses temporary read grants. Unshared staging files are deleted on completion or cancellation. Shared files age out on subsequent launches or exports after 24 hours.
+
+Saved and shared copies can be read outside Spendly’s app lock. A user-selected document provider or recipient may store them elsewhere. Spendly sends no report to a network service automatically. An interrupted save attempts to remove the incomplete file through the destination provider. A provider may decline deletion or leave an empty placeholder, including after Android stops the process.
