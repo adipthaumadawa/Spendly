@@ -147,6 +147,7 @@ internal fun PrivacyScreen(
         EntryHeading(stringResource(R.string.notice_privacy), back, serif = true)
         SpendlyCard {
             PreferenceSwitch(stringResource(R.string.notice_hide_home), Appearance.HideAmounts in state.appearance, hideAmounts)
+            Text(stringResource(R.string.penny_hide_help), style = MaterialTheme.typography.bodySmall)
         }
         SectionHeading(stringResource(R.string.notice_permissions))
         SpendlyCard {

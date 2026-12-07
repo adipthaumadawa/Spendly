@@ -63,3 +63,9 @@ Verified debug assembly, 37 JVM tests and 27 connected Android tests on a Pixel 
 JVM tests cover recognition alternatives, multilingual parsing, ambiguous spoken amounts, installed language matching and Android error mapping. Connected UI tests inject sample recognition events to exercise microphone permission denial and retry, cancelling, remote-processing consent, network failure, transcription correction, and explicit review before a single saved expense. The tests do not send audio to a provider.
 
 Debug assembly passed without changes to Gradle or the SDK configuration. All 41 JVM tests and 31 connected Android tests passed on a Pixel 5 Android 16 emulator. A microphone-free capability probe found both a default speech service and an on-device recognizer. The on-device service reported installed English (en-US) and did not report installed or downloadable Sinhala or Tamil models. Live speech capture, provider-backed recognition and physical-device language coverage remain manual checks.
+
+## Milestone 8.4 Penny assistant coverage
+
+JVM coverage exercises multilingual and mixed-language intent matching, clarification, exact minor-unit arithmetic, missing versus zero results, elapsed-month boundaries, budget status, net savings, privacy gates, and bounded conversation history. Connected tests use synthetic Room records to verify opt-in, spending answers, cancellation of conversation data when amounts are hidden, disabling Penny, and opening an expense draft without writing a transaction.
+
+The final offline run passed debug assembly, all 48 JVM tests, and all 33 connected Android tests on the Pixel 5 Android 16 emulator. Previous milestones ran in the same suites. Physical-device visual comparison and TalkBack walkthroughs remain manual checks.

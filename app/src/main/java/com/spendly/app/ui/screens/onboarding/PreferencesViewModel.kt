@@ -56,6 +56,7 @@ internal class PreferencesViewModel(
     fun appearance(option: Appearance, enabled: Boolean) = save { repository.setAppearance(option, enabled) }
     fun showProgress(enabled: Boolean) = save { repository.showProgressOnHome(enabled) }
     fun showPenny(enabled: Boolean) = save { repository.showPennyOnHome(enabled) }
+    fun pennyAssistant(enabled: Boolean) = save { repository.setPennyAssistant(enabled) }
     fun noSpend(day: java.time.LocalDate, checked: Boolean) = save {
         if (day == java.time.LocalDate.now()) repository.setNoSpend(day.toEpochDay(), checked)
     }

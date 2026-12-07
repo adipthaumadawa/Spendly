@@ -9,8 +9,15 @@ Spendly is an offline-first Android expense tracker for Sri Lankan young adults.
 - Configure expense reminders, budget notifications, and appearance and accessibility preferences.
 - Follow tracking streaks, badges, and Budget Garden progress derived from real activity.
 - Enter expenses in natural language with local parsing and editable category suggestions. Category learning is opt-in.
+- Ask the optional Penny assistant about recorded spending, category breakdowns, budgets, and savings.
 - Dictate an expense, choose or edit the transcript, and confirm the expense in the usual review screen.
 - Capture or select a receipt and review the detected details. Bundled OCR reads Latin-script text offline. The app offers manual entry for Sinhala and Tamil receipt text.
+
+## Penny assistant
+
+Enable Penny assistant in Profile, then open Penny to ask a question. It supports English, Sinhala, Tamil, and some mixed-language phrases. Try asking about spending today or this month, food spending, remaining budget, budget limits, savings progress, or a comparison with last month. Penny uses local rules and recorded data. It pauses and clears the conversation when amounts are hidden. Chat history is kept in memory and can be cleared at any time.
+
+A request such as “Record: Bus fare 80” can open the usual editable expense flow. The user confirms any save. Unsupported questions, including affordability forecasts and investment suggestions, receive clarification.
 
 ## Voice input
 
@@ -51,6 +58,7 @@ Installation and connected tests require a running emulator or an authorized dev
 | Milestone 8.1 | Multilingual natural-language expense entry |
 | Milestone 8.2 | Offline receipt scanning and OCR |
 | Milestone 8.3 | Voice expense entry with editable transcription and explicit review |
+| Milestone 8.4 | Optional local Penny financial assistant |
 
 See [Roadmap](ROADMAP.md) for milestone details and [Testing](TESTING.md) for verification and known gaps.
 

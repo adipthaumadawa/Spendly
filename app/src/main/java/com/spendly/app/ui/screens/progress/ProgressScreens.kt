@@ -303,7 +303,8 @@ internal fun PennyScreen(
     tracking: TrackingProgress, plans: PlanningContent, categories: List<LedgerCategory>,
     ready: Boolean, readError: Boolean,
     back: () -> Unit, openBudget: (BudgetPeriod) -> Unit, openSavings: () -> Unit,
-    openStreaks: () -> Unit, showOnHome: Boolean, showOnHomeChange: (Boolean) -> Unit
+    openStreaks: () -> Unit, showOnHome: Boolean, showOnHomeChange: (Boolean) -> Unit,
+    hideAmounts: Boolean, enableAssistant: (() -> Unit)?
 ) {
     var topic by rememberSaveable { mutableStateOf<PennyTopic?>(null) }
     SpendlyScreen(horizontalPadding = 20.dp) {
@@ -314,13 +315,15 @@ internal fun PennyScreen(
             Text(stringResource(R.string.grow_penny_intro))
             Text(stringResource(R.string.grow_penny_local), style = MaterialTheme.typography.bodySmall)
         }
-        SpendlyCard {
+        if (enableAssistant != null) ProfileAction(stringResource(R.string.penny_enable_action), enableAssistant)
+        if (hideAmounts) Text(stringResource(R.string.penny_hidden))
+        else SpendlyCard {
             ProfileAction(stringResource(R.string.grow_penny_budget)) { topic = PennyTopic.Budget }
             ProfileAction(stringResource(R.string.grow_penny_savings)) { topic = PennyTopic.Savings }
             ProfileAction(stringResource(R.string.grow_penny_tracking)) { topic = PennyTopic.Tracking }
         }
         val selectedTopic = topic
-        if (selectedTopic != null) SpendlyCard {
+        if (!hideAmounts && selectedTopic != null) SpendlyCard {
             if (readError) Text(stringResource(R.string.ledger_read_error))
             else if (!ready) SpendlyLoading()
             else when (selectedTopic) {
