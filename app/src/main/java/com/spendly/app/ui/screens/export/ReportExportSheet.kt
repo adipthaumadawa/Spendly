@@ -106,7 +106,13 @@ internal fun ReportExportSheet(
                 } else {
                     val chosen = checkNotNull(destination)
                     check(chosen.format == selected)
-                    withContext(Dispatchers.IO) { writeExportDestination(context, file, chosen.uri) }
+                    withContext(Dispatchers.IO) {
+                        writeExportDestination(context, file, chosen.uri) {
+                            withContext(Dispatchers.Main.immediate) {
+                                if (!access()) throw CancellationException("Export authorization ended")
+                            }
+                        }
+                    }
                 }
                 completed = true
                 message = if (share) R.string.export_share_opened else R.string.export_saved

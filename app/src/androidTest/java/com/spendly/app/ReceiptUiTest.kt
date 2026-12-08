@@ -25,6 +25,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.spendly.app.data.ledger.LedgerDatabase
 import com.spendly.app.data.ledger.RoomLedgerRepository
+import com.spendly.app.data.receipt.ReceiptScanner
 import com.spendly.app.domain.ledger.EntrySource
 import com.spendly.app.ui.navigation.SpendlyApp
 import com.spendly.app.ui.screens.entry.TakeReceiptPicture
@@ -50,6 +51,27 @@ class ReceiptUiTest {
     private var selectedImage: Uri? = null
 
     private enum class CameraMode { Cancel, Deny, Capture }
+
+    @Test
+    fun receiptCleanupKeepsPendingCaptureAndRemovesStaleFile() = runBlocking {
+        folder.mkdirs()
+        val stale = File.createTempFile("receipt-", ".jpg", folder)
+        val pending = File.createTempFile("receipt-", ".jpg", folder)
+        try {
+            val old = System.currentTimeMillis() - 48 * 60 * 60 * 1000L
+            assertTrue(stale.setLastModified(old))
+            assertTrue(pending.setLastModified(old))
+            val scanner = ReceiptScanner(application, SavedStateHandle(mapOf("receipt_camera_file" to pending.name)), this)
+            assertFalse(stale.exists())
+            assertTrue(pending.exists())
+            assertTrue(scanner.state.value.waitingForSource)
+            scanner.clear()
+            assertFalse(pending.exists())
+        } finally {
+            stale.delete()
+            pending.delete()
+        }
+    }
 
     private val resultOwner = object : ActivityResultRegistryOwner {
         override val activityResultRegistry = object : ActivityResultRegistry() {

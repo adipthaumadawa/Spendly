@@ -135,3 +135,12 @@ The resource audit compared all 619 translatable string and plural entries in th
 The new connected checks model a 320 dp shell and a 115% system font scale combined with the Large app setting. They use synthetic ledger entries and verify grouped Activity and Home unallocated-fund values, the delete dialog's localized pane title, the localized report date's one-line layout, Export placement, and keyboard focus and activation of the date control in all three languages. The suite retains prior chart descriptions, localized empty/error surfaces, keyboard submission and Reduce Motion checks. Physical-device TalkBack, Switch Access, external keyboards and OEM-specific rendering require manual testing.
 
 The final debug build passed and all 59 JVM tests passed. The initial full connected run passed all 55 existing tests. Its three new tests first matched the chart's repeated date as well as the date button. The follow-up narrowed the selector, exposed date-label overflow, and verified the full-width date label. The final focused run passed all three new cases with zero failures or skips after switching the test harness out of Android touch mode and injecting real Tab and Enter key events. No full connected rerun followed the final date-label adjustment. The Pixel 5 Android 16 emulator was shut down.
+
+## Milestone 9.4 security and privacy regression
+
+- Debug build and release manifest processing succeeded. The JVM suite reported 59 tests passed with zero failures or skips.
+- Debug lint reported 0 errors and 10 warnings. The categories were plural-resource candidates, ExifInterface suggestions, KTX suggestions, target API, and dependency version availability.
+- The merged release manifest was inspected for effective permissions, exported components, debuggability, and both backup configurations. Spendly's launcher is public and the AndroidX profile installer receiver requires DUMP. The reminder alias, app providers and other merged components are private. INTERNET and ACCESS_NETWORK_STATE are absent.
+- Added regressions for restored PIN retry restrictions, rejecting a canceled biometric prompt's late result during PIN fallback, stopping an export copy when access ends, and receipt cache cleanup that preserves a pending capture.
+- The full connected suite passed all 61 tests on one isolated Pixel 5 emulator running Android 16, using two Gradle workers. The emulator was shut down afterward.
+- The [security audit](SECURITY_AUDIT.md) lists the scope of synthetic test fixtures and the physical-device checks still outstanding.

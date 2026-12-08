@@ -121,3 +121,7 @@ Room v3 adds `garden_budget_days`. Migration 2→3 preserves existing tables and
 Ledger create retries use the existing draft ID. Exact replays return the existing ID. A replay with different persisted fields returns a conflict before changing categories or entries.
 
 A trusted reminder sets one pending navigation request. Activity saved state preserves the pending bit across recreation. The authenticated shell consumes it only after an active transaction draft, confirmation or other protected editor is clear. Multiple pending reminder taps coalesce into one Add Expense navigation.
+
+## Milestone 9.4 security boundaries
+
+PIN fallback cancels the concurrent system biometric prompt. Report export checks authorization at the provider boundary and immediately before each write chunk. It attempts partial-document cleanup if access changes. Receipt cache pruning revokes the same scoped grants as ordinary capture cleanup. Room remains at schema v3. See the [security audit](SECURITY_AUDIT.md) for threat assumptions and the encryption assessment.
