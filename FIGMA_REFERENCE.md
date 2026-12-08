@@ -144,3 +144,9 @@ Entries are direct frame links from the three locale sections. Shared Language s
 | references/09-settings.png | 2:08 | Language and accessibility controls |
 
 Demo amounts, name Dilan, balances and example goals are illustrative, not production defaults. The recording demonstrates a Rs.250 expense and balance changing from Rs.12,000 to Rs.11,750; it is not a live database or measured user-test outcome. The original 46-screen design was revised; do not use outdated screen exports when they conflict. Local images are selected screenshots, not a complete Figma export.
+
+## Milestone 9.2 Android mapping
+
+[VISUAL_AUDIT.md](VISUAL_AUDIT.md) maps all 96 entries above and records the matched Android viewport, representative renders, and intentional production adaptations. The additional report export overlays are `246:2884`, `246:3061`, and `246:3238`. The hidden English export overlay was inspected as a layer tree. Current Android supports PDF and CSV.
+
+The final verification re-read the FINAL PROTOTYPE canvas through Figma MCP and resolved all 284 node references in the 96 rows. It rechecked the Activity frame, Sinhala Daily report and Tamil goal detail. Tamil goal detail uses an explicit Noto Sans Tamil Bold heading override. The Android review preserves localized native inputs and system permissions instead of reproducing the prototype's static system surfaces.

@@ -75,7 +75,7 @@ internal fun ActivityScreen(
                         else MaterialTheme.typography.headlineSmall)
                     Surface({ focus.clearFocus(); onReports() }, shape = RoundedCornerShape(100), color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                        Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp),
+                        Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(painterResource(R.drawable.ic_report_folder), null, Modifier.size(20.dp))
                             Text(stringResource(R.string.reports), style = MaterialTheme.typography.labelMedium)
@@ -84,7 +84,7 @@ internal fun ActivityScreen(
                 }
                 OutlinedTextField(
                     query, { onSearch(it.take(120)) }, Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(R.string.search_activity)) },
+                    label = { Text(stringResource(R.string.search_activity)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_activity_search), null, Modifier.size(20.dp)) },
                     trailingIcon = if (query.isNotEmpty()) ({
                         TextButton(onClick = { onSearch("") }) {
@@ -94,7 +94,10 @@ internal fun ActivityScreen(
                     singleLine = true, shape = RoundedCornerShape(22.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+                        focusedLabelColor = MaterialTheme.colorScheme.onSurface,
+                        cursorColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
                 LazyRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

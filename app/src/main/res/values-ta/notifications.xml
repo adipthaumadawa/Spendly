@@ -29,7 +29,8 @@
     <string name="notice_high_contrast">உயர் நிற வேறுபாடு</string>
     <string name="notice_loading">ஏற்றுகிறது…</string>
     <string name="notice_type_amount">தொகையை உள்ளிடு</string>
-    <string name="notice_write_expense">செலவை எழுது</string>
+    <string name="notice_speak">பேசுங்கள்</string>
+    <string name="notice_write_expense">எழுதுங்கள்</string>
     <string name="notice_see_activity">என் செயல்பாடுகளைப் பார்</string>
     <string name="notice_spent_today">இன்றைய செலவு</string>
     <string name="notice_chart_summary">வகை வாரியான செலவு. மொத்தம் %1$s. வகை விவரங்கள் அடுத்து வருகின்றன.</string>

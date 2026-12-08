@@ -1,5 +1,6 @@
 package com.spendly.app.ui.screens.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.spendly.app.R
 import com.spendly.app.ui.components.*
+import com.spendly.app.ui.theme.LocalHighContrast
 import com.spendly.app.data.preferences.Period
 import com.spendly.app.domain.ledger.*
 import com.spendly.app.ui.screens.planning.*
@@ -81,15 +83,26 @@ internal fun HomeScreen(
             onHideAmounts(!hidden)
         }
         if (simple) {
-            SpendlyPrimaryButton(stringResource(R.string.notice_type_amount), onKeypad, Modifier.fillMaxWidth())
-            SpendlyPrimaryButton(stringResource(R.string.voice), onVoice, Modifier.fillMaxWidth())
-            SpendlyPrimaryButton(stringResource(R.string.notice_write_expense), onWrite, Modifier.fillMaxWidth())
-            SpendlyPrimaryButton(stringResource(R.string.scan), onScan, Modifier.fillMaxWidth())
-            OutlinedButton(onAddIncome, Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                shape = MaterialTheme.shapes.medium) {
-                Text(stringResource(R.string.add_income), color = MaterialTheme.colorScheme.onSurface)
+            SpendlyPrimaryButton(stringResource(R.string.notice_type_amount), onKeypad, Modifier.fillMaxWidth(), minHeight = 52.dp)
+            SpendlyPrimaryButton(stringResource(R.string.notice_speak), onVoice, Modifier.fillMaxWidth(), minHeight = 52.dp)
+            SpendlyPrimaryButton(stringResource(R.string.notice_write_expense), onWrite, Modifier.fillMaxWidth(), minHeight = 52.dp)
+            SpendlyPrimaryButton(stringResource(R.string.scan), onScan, Modifier.fillMaxWidth(), minHeight = 52.dp)
+            Button(
+                onClick = onAddIncome,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                shape = MaterialTheme.shapes.medium,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                border = if (LocalHighContrast.current) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
+                contentPadding = PaddingValues(12.dp)
+            ) {
+                Text(stringResource(R.string.add_income), style = MaterialTheme.typography.labelLarge)
             }
-            TextButton(onRecent) { Text(stringResource(R.string.notice_see_activity), color = MaterialTheme.colorScheme.onSurface) }
+            TextButton(onRecent, contentPadding = PaddingValues(vertical = 10.dp)) {
+                Text(stringResource(R.string.notice_see_activity), color = MaterialTheme.colorScheme.onSurface)
+            }
             return@SpendlyScreen
         }
         FlowRow(
@@ -181,20 +194,29 @@ private fun BalanceCard(
         } else if (!content.loaded) {
             SpendlyLoading()
         } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    when {
-                        hidden -> stringResource(R.string.hidden_amount)
-                        simple -> money(todaySpent)
-                        summary.balance != null -> money(summary.balance)
-                        else -> stringResource(R.string.balance_empty)
-                    },
-                    Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge
-                )
-                if (!simple) Image(painterResource(R.drawable.allowance_flower_neutral), null, Modifier.size(72.dp))
+            val amount = when {
+                hidden -> stringResource(R.string.hidden_amount)
+                simple -> money(todaySpent)
+                summary.balance != null -> money(summary.balance)
+                else -> stringResource(R.string.balance_empty)
+            }
+            val typography = MaterialTheme.typography
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val wide = (simple || hidden || summary.balance != null) &&
+                    !textFitsWidth(amount, typography.headlineLarge, maxWidth - if (simple) 0.dp else 84.dp)
+                if (wide) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GroupedAmountText(amount, typography.headlineLarge, Modifier.fillMaxWidth())
+                        if (!simple) Image(painterResource(R.drawable.allowance_flower_neutral), null,
+                            Modifier.align(Alignment.End).size(72.dp))
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(amount, Modifier.weight(1f), style = typography.headlineLarge)
+                        if (!simple) Image(painterResource(R.drawable.allowance_flower_neutral), null, Modifier.size(72.dp))
+                    }
+                }
             }
             if (!hidden) {
                 if (!simple && plans.loaded && !plans.readError) {

@@ -103,3 +103,27 @@ The connected suite passed all 45 tests with zero skips on one Pixel 5 Android 1
 Rebuilt debug and reran all 56 JVM tests with zero failures or skips. Debug lint passed with zero errors and 18 warnings after addressing 26 findings. The remaining findings are classified in [FUNCTIONAL_AUDIT.md](FUNCTIONAL_AUDIT.md). The reminder regression combines the real Compose authentication gate and a synthetic PIN with an injected pending request. The existing private-alias test separately verifies the notification intent trust boundary.
 
 The final `:app:connectedDebugAndroidTest` run passed all 46 tests with zero skips on one Pixel 5 Android 16 emulator. It verified the reminder regression, migrations from Room v1 and v2 to v3, conflict-safe transaction replay, and previous milestone flows. In the first run the reminder and both migrations passed, two existing security tests timed out, and ADB disconnected before the full run finished. After ADB recovered, the full rerun passed on the same emulator without code changes. The emulator was shut down afterward.
+
+## Milestone 9.2 visual verification
+
+The debug build passed. All 56 JVM tests passed with zero skips. Standalone debug lint passed with zero errors and 18 warnings, matching Milestone 9.1. Gradle used two workers. [VISUAL_AUDIT.md](VISUAL_AUDIT.md) links the actual before-and-after screenshot panels and matching Figma nodes.
+
+`VisualAuditTest` uses an in-memory Room database and a Compose test host. It checks Home, Add methods, Text, Simple Home, Profile and appearance changes. Screenshot capture is opt-in through the `spendlyVisualCapture=true` instrumentation argument. It writes only empty-fixture screenshots to the test app's cache. To reproduce the 390 × 844 dp viewport on a temporary emulator, use `wm size 780x1688` and `wm density 320`. Direct instrumentation of the two built debug APKs keeps the files available for `adb exec-out run-as com.spendly.app cat cache/visual-audit-<name>.png`. A Gradle connected run may uninstall the APKs before files can be copied. Leave the production secure-window flag enabled.
+
+At the resized screenshot viewport the first full run passed 45 of 47 tests. The two failures involved Text submission with the emulator keyboard. The category-learning timeout also reproduced with the baseline APK at that viewport. The focused screenshot test passed for both revisions. The full regression rerun used the same emulator at its standard dimensions.
+
+At the standard emulator dimensions the full suite passed all 47 connected tests with zero failures or skips, including the two text-entry cases and the new shell visual smoke test. The temporary emulator was shut down afterward. Follow-up manual checks include keyboard behavior across viewport and IME combinations, populated screens, locale variants, TalkBack and physical system bars.
+
+### Final verification continuation
+
+The combined debug, JVM, connected and debug lint command succeeded using `--no-daemon --max-workers=2 --no-parallel` on one Pixel 5 Android 16 emulator. Reports record 56 JVM and 52 connected tests with zero failures or skips. Lint has zero errors and 18 warnings. The five added tests verify the three locale flows, keyboard dismissal and non-saving clarification, and static Reduce Motion loading followed by injected failure. The locale flows also assert that an extreme transaction amount occupies one line in Activity at the tested text size.
+
+The original category-learning and natural-language ambiguity tests keep their assertions and run through their original visible Continue button. In the focused resized run after adding the keyboard action, both passed alongside the five new visual cases. The app's Continue and IME Done actions clear focus and invoke the same review path. This confirms the two prior failures did not recur in the resized rerun. It does not identify their historical root cause or qualify other IME configurations.
+
+The final APK passed the seven focused resized checks again after the wide-amount and focused-foreground fixes. The four new evidence sheets came from that run and use synthetic data only. The single emulator was shut down. The working tree contains only the uncommitted milestone sources, tests, documentation and screenshot evidence.
+
+### Final Home balance and report average checks
+
+The debug build passed. The JVM suite passed 59 tests, adding three cases for Western and Indian digit groups, a narrow no-break space grouping separator, signs, and decimal fractions. The focused connected suite passed all eight cases at standard emulator dimensions and debug lint reported zero errors and 18 warnings.
+
+At 390 dp with Large app text, the three broad localized cases passed and produced the matched before-and-after evidence. At 320 dp with Large app text and 115% system font scale, all three focused Home and Daily-report layout cases passed. The initial broad run at that narrow width failed the older unrelated Activity one-line amount assertion in English and Tamil. That assertion still runs at the standard viewport. The focused checks read actual Compose line boundaries, verify the complete formatted amount, check for layout overflow, and keep the translated report heading visible. The single emulator was shut down.

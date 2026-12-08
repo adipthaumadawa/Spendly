@@ -29,7 +29,8 @@
     <string name="notice_high_contrast">ඉහළ වර්ණ වෙනස</string>
     <string name="notice_loading">පූරණය වෙමින්…</string>
     <string name="notice_type_amount">මුදල ඇතුළත් කරන්න</string>
-    <string name="notice_write_expense">වියදම ලියන්න</string>
+    <string name="notice_speak">කතා කරන්න</string>
+    <string name="notice_write_expense">ලියන්න</string>
     <string name="notice_see_activity">මගේ ක්‍රියාකාරකම් බලන්න</string>
     <string name="notice_spent_today">අද වියදම</string>
     <string name="notice_chart_summary">කාණ්ඩ අනුව වියදම්. එකතුව %1$s. කාණ්ඩ විස්තර පහත දැක්වේ.</string>

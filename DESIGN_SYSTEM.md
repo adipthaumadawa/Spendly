@@ -65,3 +65,19 @@ Core frames listed in the reference document are 390 × 844. Values in the table
 | Authentication logos | Reference group `300:3308`. Sign-in examples Google `300:3333`, Apple `300:3354`, both 20 × 20. |
 
 Asset IDs locate original layers for later export. Android asset exports and animation timing were outside this documentation pass. When implementing, keep glyph geometry independent of native touch target size, use meaningful labels and selected semantics, and check text scaling and contrast on device.
+
+## Milestone 9.2 native refinements
+
+Simple Home uses 52 dp minimum entry and income actions with 16 dp corners and the 20 dp shared vertical rhythm. Standard Home retains 60 dp primary actions. The Simple income action uses the active surface and ink tokens. On the text-entry card the 150 dp minimum and 20 dp radius remain, with outlines on focus, error and High contrast. Profile language and text-size controls share available row width, with 48 dp minimum height and scalable text.
+
+Transparent scaffold content takes the active background foreground. Selected chips take the secondary foreground and High contrast adds a visible outline. Shared loading uses localized status text and, unless Reduce motion is enabled, a compact progress indicator. The splash lockup is 300 × 225 in node `92:2739`. The 180 × 135 measurement in the artwork table describes a different instance. See [VISUAL_AUDIT.md](VISUAL_AUDIT.md) for verified viewport and asset licensing notes.
+
+### Keyboard and Activity accessibility
+
+Sentence entry supports keyboard Done and the visible Continue button through the same parsing and review action. Both clear field focus. The activity requests IME resizing and Compose applies its existing IME insets to scrollable content. Activity search keeps its localized label while a query is present. The Reports action has a 48 dp minimum height.
+
+Opaque token checks give approximate contrast ratios of 9.85:1 for ink on the light gradient's darker stop, 8.31:1 on yellow, 8.21:1 on cyan, and 10.17:1 for dark-theme text on its lighter gradient stop. These checks cover the named text and backgrounds. Charts, disabled controls, artwork and physical display behavior require separate checks.
+
+Wide localized amounts in populated Home, Activity and the Daily report adapt when the measured text width exceeds the available space. Activity moves the intact value under the transaction details. The Home flower keeps its side placement when it fits and moves below when the amount needs the full row. The report total uses an existing smaller type role when needed. Text remains scalable and untruncated.
+
+Home's expanded balance and the stacked Daily-report average wrap at localized digit-group boundaries while keeping the original full amount in accessibility semantics. Home preserves its headline size, and decimal fractions stay intact on the same line as their final digit group. The Daily-report average label and value share one row only when their measured widths plus spacing fit. Otherwise the label and value use separate lines, with the amount aligned to the end.

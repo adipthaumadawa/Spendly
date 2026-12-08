@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -180,7 +181,12 @@ private fun ReportSummary(report: FinancialReport, onTransactions: (ReportMetric
             color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(8.dp)) {
             Column {
                 Text(stringResource(R.string.total_spent), style = MaterialTheme.typography.labelMedium)
-                Text(money(report.expenses), style = MaterialTheme.typography.headlineMedium)
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val amount = money(report.expenses)
+                    val typography = MaterialTheme.typography
+                    Text(amount, style = if (textFitsWidth(amount, typography.headlineMedium, maxWidth))
+                        typography.headlineMedium else typography.titleMedium)
+                }
             }
         }
         if (report.transactions.isEmpty()) Text(stringResource(R.string.no_report_transactions), style = MaterialTheme.typography.bodySmall)
@@ -209,7 +215,29 @@ private fun ReportSummary(report: FinancialReport, onTransactions: (ReportMetric
             SummaryLink(stringResource(R.string.total_income), money(report.income)) { onTransactions(ReportMetric.Income) }
             SummaryLink(stringResource(R.string.report_net), money(report.net)) { onTransactions(ReportMetric.Net) }
         }
-        LedgerValueRow(stringResource(R.string.average_daily_spending), money(report.averageDailySpending))
+        AverageSpendingRow(stringResource(R.string.average_daily_spending), money(report.averageDailySpending))
+    }
+}
+
+@Composable
+private fun AverageSpendingRow(label: String, amount: String) {
+    val typography = MaterialTheme.typography
+    val gap = 12.dp
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("report_average_spending")) {
+        val inline = measuredTextWidth(label, typography.labelMedium) +
+            measuredTextWidth(amount, typography.bodyMedium) + gap <= maxWidth
+        if (inline) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = typography.labelMedium)
+                Text(amount, style = typography.bodyMedium, textAlign = TextAlign.End)
+            }
+        } else {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(label, style = typography.labelMedium)
+                GroupedAmountText(amount, typography.bodyMedium, Modifier.fillMaxWidth(), TextAlign.End)
+            }
+        }
     }
 }
 

@@ -1,6 +1,19 @@
 package com.spendly.app.ui.screens.ledger
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.spendly.app.R
@@ -9,6 +22,7 @@ import com.spendly.app.domain.ledger.*
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -30,6 +44,51 @@ internal fun money(minor: BigInteger): String =
 
 @Composable
 internal fun money(minor: Long): String = money(BigInteger.valueOf(minor))
+
+/**
+ * Breaks a display-only amount after locale grouping separators, leaving the sign,
+ * currency prefix, and decimal fraction attached to their original groups.
+ */
+internal fun groupedAmountLines(amount: String, separator: Char, fits: (String) -> Boolean): List<String> {
+    val lines = mutableListOf<String>()
+    var lineStart = 0
+    var lastBreak = 0
+
+    for (end in 1..amount.length) {
+        val isGroupEnd = end < amount.length && amount[end - 1] == separator &&
+            end > 1 && amount[end - 2].isDigit() && amount[end].isDigit()
+        if (end != amount.length && !isGroupEnd) continue
+        if (lastBreak > lineStart && !fits(amount.substring(lineStart, end))) {
+            lines += amount.substring(lineStart, lastBreak)
+            lineStart = lastBreak
+        }
+        lastBreak = end
+    }
+    lines += amount.substring(lineStart)
+    return lines
+}
+
+@Composable
+internal fun GroupedAmountText(
+    amount: String, style: TextStyle, modifier: Modifier = Modifier, alignment: TextAlign = TextAlign.Start
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val grouping = DecimalFormatSymbols.getInstance(locale).groupingSeparator
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier) {
+        val width = with(density) { maxWidth.roundToPx() }
+        val fits: (String) -> Boolean = { measurer.measure(it, style, softWrap = false).size.width <= width }
+        val lines = if (fits(amount)) listOf(amount) else groupedAmountLines(amount, grouping, fits)
+        val layout = if (lines.all(fits)) Modifier.fillMaxWidth()
+            else Modifier.horizontalScroll(rememberScrollState())
+        Text(
+            lines.joinToString("\n"),
+            layout.semantics { text = AnnotatedString(amount) },
+            style = style, textAlign = alignment, softWrap = false
+        )
+    }
+}
 
 @Composable
 internal fun dateLabel(epochDay: Long, today: LocalDate): String {
