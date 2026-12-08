@@ -20,9 +20,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -130,21 +134,10 @@ internal fun FinancialReportScreen(
         }
         val canGoBack = period.shifted(report.window.start, -1) >= period.start(LocalDate.of(1900, 1, 1))
         val canGoForward = period.shifted(report.window.start, 1) <= content.day
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            PeriodArrow(false, canGoBack) { onShift(-1) }
-            Surface(onClick = { chooseDate = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(100),
-                color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 10.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-                    Text(periodLabel(period, report.window), textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelMedium)
-                }
-            }
-            PeriodArrow(true, canGoForward) { onShift(1) }
-            OutlinedButton(onExport, modifier = Modifier.heightIn(min = 44.dp)) {
-                Text(stringResource(R.string.export_action), color = MaterialTheme.colorScheme.onSurface)
-            }
-        }
+        ReportPeriodControls(
+            periodLabel(period, report.window), canGoBack, canGoForward,
+            { onShift(-1) }, { chooseDate = true }, { onShift(1) }, onExport
+        )
 
         ReportSummary(report, onTransactions)
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface,
@@ -162,6 +155,54 @@ internal fun FinancialReportScreen(
     if (chooseDate && report != null) LedgerDatePicker(
         report.selection.day, content.day, { chooseDate = false }, { onChooseDay(LocalDate.ofEpochDay(it)) }
     )
+}
+
+@Composable
+private fun ReportPeriodControls(
+    date: String, canGoBack: Boolean, canGoForward: Boolean,
+    previous: () -> Unit, chooseDate: () -> Unit, next: () -> Unit, export: () -> Unit
+) {
+    val exportLabel = stringResource(R.string.export_action)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = LocalDensity.current.fontScale >= 1.25f ||
+            measuredTextWidth(date, MaterialTheme.typography.labelMedium) +
+            measuredTextWidth(exportLabel, MaterialTheme.typography.labelLarge) + 184.dp > maxWidth
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ReportPeriodPicker(date, canGoBack, canGoForward, previous, chooseDate, next,
+                    Modifier.fillMaxWidth())
+                OutlinedButton(export, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(exportLabel, color = MaterialTheme.colorScheme.onSurface) }
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                ReportPeriodPicker(date, canGoBack, canGoForward, previous, chooseDate, next, Modifier.weight(1f))
+                OutlinedButton(export, Modifier.heightIn(min = 48.dp)) { Text(exportLabel, color = MaterialTheme.colorScheme.onSurface) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReportPeriodPicker(
+    date: String, canGoBack: Boolean, canGoForward: Boolean,
+    previous: () -> Unit, chooseDate: () -> Unit, next: () -> Unit, modifier: Modifier
+) {
+    val chooseDateLabel = stringResource(R.string.plan_choose_date)
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        PeriodArrow(false, canGoBack, previous)
+        Surface(chooseDate, Modifier.weight(1f).testTag("report_period_date").semantics {
+            role = Role.Button
+            onClick(label = chooseDateLabel, action = null)
+        }, shape = RoundedCornerShape(100), color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+            Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 10.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center) {
+                Text(date, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelMedium)
+            }
+        }
+        PeriodArrow(true, canGoForward, next)
+    }
 }
 
 @Composable
@@ -184,8 +225,8 @@ private fun ReportSummary(report: FinancialReport, onTransactions: (ReportMetric
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val amount = money(report.expenses)
                     val typography = MaterialTheme.typography
-                    Text(amount, style = if (textFitsWidth(amount, typography.headlineMedium, maxWidth))
-                        typography.headlineMedium else typography.titleMedium)
+                    GroupedAmountText(amount, if (textFitsWidth(amount, typography.headlineMedium, maxWidth))
+                        typography.headlineMedium else typography.titleMedium, Modifier.fillMaxWidth())
                 }
             }
         }
@@ -249,7 +290,7 @@ private fun SummaryLink(label: String, value: String, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.labelMedium)
-                Text(value, style = MaterialTheme.typography.bodyMedium)
+                GroupedAmountText(value, MaterialTheme.typography.bodyMedium, Modifier.fillMaxWidth())
             }
             Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(20.dp))
         }

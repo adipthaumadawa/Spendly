@@ -22,6 +22,7 @@
     <string name="plan_saved">මේ දක්වා ඉතිරිය</string>
     <string name="plan_total_target">මුළු ඉලක්කය %1$s</string>
     <string name="plan_unallocated">වෙන් නොකළ මුදල් · %1$s</string>
+    <string name="plan_unallocated_label">වෙන් නොකළ මුදල්</string>
     <string name="plan_active">සක්‍රිය ඉලක්ක</string>
     <string name="plan_completed">සම්පූර්ණ ඉලක්ක</string>
     <string name="plan_no_completed">තවම සම්පූර්ණ ඉලක්ක නැත.</string>

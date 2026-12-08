@@ -4,17 +4,26 @@ import android.app.Application
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Bitmap
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -50,6 +59,8 @@ import org.junit.Test
 import java.io.File
 import java.text.DecimalFormatSymbols
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.math.BigInteger
 import java.util.Locale
 
@@ -137,6 +148,65 @@ class VisualVerificationTest {
     @Test fun amountLayoutsEnglish() = verifyAmountLayouts(Language.English)
     @Test fun amountLayoutsSinhala() = verifyAmountLayouts(Language.Sinhala)
     @Test fun amountLayoutsTamil() = verifyAmountLayouts(Language.Tamil)
+
+    @Test fun accessibleNarrowEnglish() = verifyNarrowAccessibility(Language.English)
+    @Test fun accessibleNarrowSinhala() = verifyNarrowAccessibility(Language.Sinhala)
+    @Test fun accessibleNarrowTamil() = verifyNarrowAccessibility(Language.Tamil)
+
+    private fun verifyNarrowAccessibility(language: Language) {
+        seedVisualLedger()
+        val resources = launch(language, narrow = true)
+        val locale = Locale.forLanguageTag(language.tag)
+        fun label(id: Int) = resources.getString(id)
+        fun money(amount: String) = resources.getString(R.string.allowance_value, formatMinor(BigInteger(amount), locale))
+        awaitText(label(R.string.plan_unallocated_label))
+        assertGroupedText(hasText(money("864197532086294754")), money("864197532086294754"), locale)
+
+        compose.onNodeWithText(label(R.string.activity)).performClick()
+        awaitText(note)
+        val signed = resources.getString(R.string.expense_signed_amount, money("123456789012345678"))
+        assertGroupedText(hasText(signed), signed, locale)
+        tap(note)
+        tap(label(R.string.delete_amount))
+        val dialogTitle = label(R.string.delete_transaction)
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, dialogTitle)).assertIsDisplayed()
+        compose.onNodeWithText(label(R.string.cancel_setup)).performScrollTo().performClick()
+        compose.onNodeWithContentDescription(label(R.string.back)).performScrollTo().performClick()
+
+        compose.onNodeWithTag("activity_history").performScrollToIndex(0)
+        tap(label(R.string.reports))
+        tap(label(R.string.report_daily))
+        tap(label(R.string.current_period))
+        val date = LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+        val dateButton = compose.onNodeWithTag("report_period_date").assertIsDisplayed()
+            .assertHasClickAction().assertHeightIsAtLeast(48.dp)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNode(hasText(date) and hasAnyAncestor(hasTestTag("report_period_date")), useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { check(it(layouts)) }
+        assertEquals(1, layouts.single().lineCount)
+        check(!layouts.single().hasVisualOverflow) {
+            val result = layouts.single()
+            "Period date overflows: size=${result.size}, width=${result.didOverflowWidth}, height=${result.didOverflowHeight}"
+        }
+        val export = compose.onNodeWithText(label(R.string.export_action)).assertIsDisplayed()
+        check(export.fetchSemanticsNode().boundsInRoot.top >= dateButton.fetchSemanticsNode().boundsInRoot.bottom)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.setInTouchMode(false)
+        try {
+            for (step in 1..8) {
+                val semantics = dateButton.fetchSemanticsNode().config
+                if (semantics.contains(SemanticsProperties.Focused) && semantics[SemanticsProperties.Focused]) break
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_TAB)
+            }
+            dateButton.assertIsFocused()
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER)
+            compose.onNodeWithText(label(R.string.cancel_setup)).assertIsDisplayed().performClick()
+        } finally {
+            instrumentation.setInTouchMode(true)
+        }
+        assertEquals(2, runBlocking { ledger.records.first().size })
+    }
 
     private fun verifyAmountLayouts(language: Language) {
         seedVisualLedger()
@@ -245,7 +315,7 @@ class VisualVerificationTest {
         check(lines.dropLast(1).all { it.endsWith(separator) })
     }
 
-    private fun launch(language: Language): Resources {
+    private fun launch(language: Language, narrow: Boolean = false): Resources {
         runBlocking {
             preferences.move(SetupStep.Language, SetupStep.Complete)
             preferences.setLanguage(language, duringSetup = false)
@@ -259,7 +329,14 @@ class VisualVerificationTest {
             it.enableEdgeToEdge()
             it.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         }
-        compose.setContent { SpendlyRoot(preferenceModel, ledgerModel) }
+        compose.setContent {
+            if (narrow) {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, 1.15f)) {
+                    Box(Modifier.width(320.dp).fillMaxHeight()) { SpendlyRoot(preferenceModel, ledgerModel) }
+                }
+            } else SpendlyRoot(preferenceModel, ledgerModel)
+        }
         val config = Configuration(app.resources.configuration)
         config.setLocale(Locale.forLanguageTag(language.tag))
         return app.createConfigurationContext(config).resources

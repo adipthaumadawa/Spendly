@@ -22,6 +22,7 @@
     <string name="plan_saved">இதுவரை சேமித்தது</string>
     <string name="plan_total_target">மொத்த இலக்கு %1$s</string>
     <string name="plan_unallocated">ஒதுக்கப்படாத நிதி · %1$s</string>
+    <string name="plan_unallocated_label">ஒதுக்கப்படாத நிதி</string>
     <string name="plan_active">செயலில் உள்ள இலக்குகள்</string>
     <string name="plan_completed">முடிந்த இலக்குகள்</string>
     <string name="plan_no_completed">முடிந்த இலக்குகள் இன்னும் இல்லை.</string>
