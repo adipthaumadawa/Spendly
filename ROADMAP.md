@@ -112,3 +112,13 @@ Report, Budget and Savings entry points open the final prototype’s Export shee
 ## Milestone 9.1 functional audit
 
 [FUNCTIONAL_AUDIT.md](FUNCTIONAL_AUDIT.md) tracks M1–M8.6 coverage, defects and manual checks. This milestone records Garden budget policy from the upgrade date, protects transaction replay from conflicting input, and restores the Voice shortcut on Simple Home. Reminder taps now wait for authentication and draft completion. The audit also resolves actionable localization, state and resource lint findings. Subsequent milestones remain outside this audit.
+
+## Milestone 9.2 Figma visual consistency
+
+Audited all 96 documented frame and state entries against the final Figma prototype and mapped them to the native app. Polished the Simple Home action stack, text-entry field, Profile choices, shared theming and loading feedback. [VISUAL_AUDIT.md](VISUAL_AUDIT.md) records representative comparisons, retained production adaptations and remaining visual checks.
+
+The final verification adds populated and large-text locale checks, a keyboard submission regression, and a static loading/error probe. It also gives Activity search a persistent accessible name and brings its Reports target to 48 dp. Prototype-only destinations remain documented in the audit.
+
+Populated verification also corrected the layout of unusually wide financial values on Home, Activity and the report summary. Calculations and the locale formatter stay unchanged.
+
+The final two corrections preserve digit groups in the Home balance and adapt the Daily-report average to available width and translated label length. The existing finance logic remains unchanged.

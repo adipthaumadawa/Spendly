@@ -42,10 +42,10 @@ internal fun ProfileScreen(
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionHeading(stringResource(R.string.language_setting))
-            FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 3) {
                 Language.entries.forEach { lang ->
-                    ChoiceChip(stringResource(lang.label), state.language == lang, { onLanguage(lang) })
+                    ChoiceChip(stringResource(lang.label), state.language == lang, { onLanguage(lang) }, Modifier.weight(1f))
                 }
             }
         }
@@ -64,15 +64,15 @@ internal fun ProfileScreen(
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionHeading(stringResource(R.string.text_size))
-            FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 3) {
                 TextSize.entries.forEach { size ->
                     val label = when (size) {
                         TextSize.Small -> R.string.size_small
                         TextSize.Medium -> R.string.size_medium
                         TextSize.Large -> R.string.size_large
                     }
-                    ChoiceChip(stringResource(label), state.textSize == size, { onSize(size) })
+                    ChoiceChip(stringResource(label), state.textSize == size, { onSize(size) }, Modifier.weight(1f))
                 }
             }
             Text(stringResource(R.string.text_size_sample))

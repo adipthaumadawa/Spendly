@@ -1,6 +1,7 @@
 package com.spendly.app.ui.screens.onboarding
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.spendly.app.R
+import com.spendly.app.ui.theme.LocalHighContrast
 import com.spendly.app.ui.components.SpendlyPrimaryButton
 import com.spendly.app.ui.components.SpendlyScaffold
 import com.spendly.app.ui.theme.setupHeadingStyle
@@ -97,6 +99,8 @@ internal fun ChoiceChip(
     Surface(
         modifier = modifier,
         color = if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface,
+        contentColor = if (selected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
+        border = if (LocalHighContrast.current) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
         shape = RoundedCornerShape(50)
     ) {
         Box(

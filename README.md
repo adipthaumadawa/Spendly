@@ -85,3 +85,7 @@ Bundled font notices are in [app/src/main/assets/licenses](app/src/main/assets/l
 ## Functional audit
 
 [Milestone 9.1](FUNCTIONAL_AUDIT.md) documents requirement coverage, corrected defects and manual verification still needed. Garden scoring uses recorded overall budget limits from the upgrade date forward. Expense reminders wait for authentication and for active drafts to close.
+
+## Visual verification
+
+The [Milestone 9.2 visual audit](VISUAL_AUDIT.md) maps the final Figma screens to Android, shows comparisons captured from isolated emulator fixtures, and records remaining accessibility and device checks.

@@ -29,7 +29,8 @@
     <string name="notice_high_contrast">High contrast</string>
     <string name="notice_loading">Loading…</string>
     <string name="notice_type_amount">Type amount</string>
-    <string name="notice_write_expense">Write an expense</string>
+    <string name="notice_speak">Speak</string>
+    <string name="notice_write_expense">Write</string>
     <string name="notice_see_activity">See my activity</string>
     <string name="notice_spent_today">Spent today</string>
     <string name="notice_chart_summary">Spending by category. Total %1$s. Category details follow.</string>

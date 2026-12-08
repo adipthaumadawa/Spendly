@@ -65,19 +65,26 @@ internal fun TransactionRow(
     val category = recordCategory(record, categories)
     Surface(onDetail, Modifier.fillMaxWidth().heightIn(min = 68.dp),
         shape = shape, color = MaterialTheme.colorScheme.surface) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(transactionIcon(record)), null, Modifier.size(24.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(record.note.ifBlank { category }, style = MaterialTheme.typography.labelMedium)
-                Text(if (date == null) category else stringResource(R.string.transaction_subtitle, date, category),
-                    style = MaterialTheme.typography.bodySmall)
-                if (showKind) Text(
-                    stringResource(if (record.kind == TransactionKind.Income) R.string.income_kind else R.string.expense_kind),
-                    style = MaterialTheme.typography.bodySmall
-                )
+        val amount = signedAmount(record)
+        val amountStyle = MaterialTheme.typography.labelMedium
+        BoxWithConstraints(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            val inline = textFitsWidth(amount, amountStyle, (maxWidth - 44.dp) * (0.65f / 1.65f))
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(transactionIcon(record)), null, Modifier.size(24.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(record.note.ifBlank { category }, style = MaterialTheme.typography.labelMedium)
+                        Text(if (date == null) category else stringResource(R.string.transaction_subtitle, date, category),
+                            style = MaterialTheme.typography.bodySmall)
+                        if (showKind) Text(
+                            stringResource(if (record.kind == TransactionKind.Income) R.string.income_kind else R.string.expense_kind),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    if (inline) Text(amount, Modifier.weight(0.65f, fill = false), style = amountStyle)
+                }
+                if (!inline) Text(amount, Modifier.align(Alignment.End), style = amountStyle)
             }
-            Text(signedAmount(record), Modifier.weight(0.65f, fill = false), style = MaterialTheme.typography.labelMedium)
         }
     }
 }

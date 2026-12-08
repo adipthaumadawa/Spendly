@@ -145,7 +145,7 @@ class OnboardingTest {
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("Home").performClick()
         awaitText("Spent today")
-        click("Voice")
+        click("Speak")
         awaitText("Voice entry")
         compose.onNodeWithContentDescription("Back").performClick()
         click("Type amount")
