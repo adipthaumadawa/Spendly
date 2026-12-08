@@ -1,6 +1,8 @@
 package com.spendly.app.ui.screens.ledger
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -13,7 +15,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -83,7 +87,7 @@ internal fun TransactionRow(
                     }
                     if (inline) Text(amount, Modifier.weight(0.65f, fill = false), style = amountStyle)
                 }
-                if (!inline) Text(amount, Modifier.align(Alignment.End), style = amountStyle)
+                if (!inline) GroupedAmountText(amount, amountStyle, Modifier.fillMaxWidth(), TextAlign.End)
             }
         }
     }
@@ -148,8 +152,9 @@ internal fun DetailScreen(
     }
 
     if (confirmDelete && record != null) Dialog(onDismissRequest = { confirmDelete = false }) {
-        SpendlyCard {
-            SectionHeading(stringResource(R.string.delete_transaction))
+        val title = stringResource(R.string.delete_transaction)
+        SpendlyCard(Modifier.semantics { paneTitle = title }.verticalScroll(rememberScrollState())) {
+            SectionHeading(title)
             Text(stringResource(R.string.delete_transaction_hint))
             Surface({ confirmDelete = false }, Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {

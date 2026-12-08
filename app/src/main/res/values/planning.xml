@@ -22,6 +22,7 @@
     <string name="plan_saved">Saved so far</string>
     <string name="plan_total_target">Total target %1$s</string>
     <string name="plan_unallocated">Unallocated funds · %1$s</string>
+    <string name="plan_unallocated_label">Unallocated funds</string>
     <string name="plan_active">Active goals</string>
     <string name="plan_completed">Completed goals</string>
     <string name="plan_no_completed">No completed goals yet.</string>

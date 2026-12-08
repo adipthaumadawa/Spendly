@@ -221,8 +221,16 @@ private fun BalanceCard(
             if (!hidden) {
                 if (!simple && plans.loaded && !plans.readError) {
                     summary.balance?.let {
-                        Text(stringResource(R.string.plan_unallocated, money(it - plans.allocated)),
-                            style = MaterialTheme.typography.labelMedium)
+                        val funds = money(it - plans.allocated)
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val caption = stringResource(R.string.plan_unallocated, funds)
+                            val style = typography.labelMedium
+                            if (textFitsWidth(caption, style, maxWidth)) Text(caption, style = style)
+                            else Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(stringResource(R.string.plan_unallocated_label), style = style)
+                                GroupedAmountText(funds, style, Modifier.fillMaxWidth())
+                            }
+                        }
                     }
                 }
                 val allowance = summary.allowance

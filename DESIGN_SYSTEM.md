@@ -81,3 +81,9 @@ Opaque token checks give approximate contrast ratios of 9.85:1 for ink on the li
 Wide localized amounts in populated Home, Activity and the Daily report adapt when the measured text width exceeds the available space. Activity moves the intact value under the transaction details. The Home flower keeps its side placement when it fits and moves below when the amount needs the full row. The report total uses an existing smaller type role when needed. Text remains scalable and untruncated.
 
 Home's expanded balance and the stacked Daily-report average wrap at localized digit-group boundaries while keeping the original full amount in accessibility semantics. Home preserves its headline size, and decimal fractions stay intact on the same line as their final digit group. The Daily-report average label and value share one row only when their measured widths plus spacing fit. Otherwise the label and value use separate lines, with the amount aligned to the end.
+
+## Milestone 9.3 multilingual accessibility
+
+Report navigation keeps the previous, date and next controls in reading order. If the date and Export control would compete for space, or the effective font scale reaches 125%, Export moves to a separate row below. The date keeps a localized accessibility action, button role and 48 dp minimum height. Android's picker remains the date-selection surface.
+
+Wide Activity amounts, Home's unallocated funds, and report headline, income and net values use the existing digit-group wrapping. The Home caption normally stays inline and separates its label from the amount only when needed. The transaction delete dialog has a localized pane title and vertically scrollable content.

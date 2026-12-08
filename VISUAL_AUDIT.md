@@ -173,3 +173,9 @@ This retains the Home amount hierarchy, original flower and live finance data. T
 The [Home comparison](docs/visual-audit/final-home-balance.png) uses the same large synthetic balance before and after with the Large app setting. It also shows Tamil at 320 dp. The [Daily report comparison](docs/visual-audit/final-daily-reports.png) shows English, Sinhala and Tamil before and after at 390 dp with Large text. The [narrow report panels](docs/visual-audit/final-narrow-reports.png) show all three localized averages at 320 dp with Large app text and 115% system text. The tested headline and average retain complete digit groups. Other narrow-layout issues are visible in separate UI elements, particularly the report date pill, other report totals and the Home unallocated-funds caption. Those elements are outside these two corrections.
 
 The broad populated cases passed at the standard and 390 dp viewports. At 320 dp with increased system text, the initial broad run hit the existing Activity transaction one-line assertion in English and Tamil. All three amount-specific cases passed at that width without changing the existing assertion.
+
+## Milestone 9.3 follow-up
+
+The report date no longer shares a cramped row with Export at narrow widths and higher text scales. Activity amounts, Home unallocated funds and report headline, income and net readouts reuse digit-group wrapping. The scope preserves the final prototype's artwork, navigation hierarchy and recorded values. Long period ranges and translated content may still need more than one line. Extreme scales can require horizontal scrolling for a single amount group.
+
+The transaction delete confirmation retains its existing cancel and confirm actions and adds a localized pane title and scrollable contents. Compose semantics and keyboard input can verify this contract. Spoken announcements, switch access, physical keyboard navigation and real-device TalkBack traversal remain manual checks.
