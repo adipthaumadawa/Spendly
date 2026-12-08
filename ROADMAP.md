@@ -128,3 +128,7 @@ The final two corrections preserve digit groups in the Home balance and adapt th
 The 9.3 scope follows the requested acceptance criteria and the outstanding [visual audit](VISUAL_AUDIT.md) items. Verify resource completeness and representative financial screens in English, Sinhala and Tamil, including constrained layouts at larger text sizes, keyboard focus, accessible action labels, dialog semantics and existing chart descriptions. Preserve design assets and financial logic. Physical TalkBack and alternate input configurations remain part of device qualification.
 
 Report date controls now adapt to narrow widths, and wide Activity amounts, unallocated funds and report totals preserve their digit groups. The delete confirmation has a localized accessibility pane title and can scroll. See [TESTING.md](TESTING.md) for verification evidence.
+
+## Milestone 9.4 security and privacy audit
+
+Review authentication, Android components and backups, local data, receipt and speech entry, Penny, report exports, and data deletion. The [security audit](SECURITY_AUDIT.md) records corrections, verification and outstanding physical-device checks. Application-level Room encryption requires a separately qualified migration and key recovery design.

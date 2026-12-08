@@ -24,6 +24,21 @@ class ReportExportFilesTest {
     private val query = ExportQuery(ExportKind.Calendar, ReportPeriod.Daily, today)
 
     @Test
+    fun exportCopyStopsBeforeWritingAnotherChunkWhenAccessEnds() = runBlocking {
+        val input = java.io.ByteArrayInputStream(ByteArray(70_000) { 42 })
+        val output = java.io.ByteArrayOutputStream()
+        var checks = 0
+        val failure = runCatching {
+            copyAuthorizedReport(input, output) {
+                if (++checks == 2) throw kotlinx.coroutines.CancellationException("Synthetic lock")
+            }
+        }.exceptionOrNull()
+        assertTrue(failure is kotlinx.coroutines.CancellationException)
+        assertEquals(2, checks)
+        assertArrayEquals(ByteArray(32 * 1024) { 42 }, output.toByteArray())
+    }
+
+    @Test
     fun brandedPdfPaginatesAndRendersSinhalaAndTamilText() = runBlocking {
         for ((language, sample) in listOf("si" to "කෑම", "ta" to "உணவு")) {
             val localized = context.createConfigurationContext(Configuration(context.resources.configuration).apply {

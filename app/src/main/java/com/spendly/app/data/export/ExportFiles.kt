@@ -10,6 +10,8 @@ import com.spendly.app.domain.export.ExportFormat
 import com.spendly.app.domain.export.ExportReport
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -71,22 +73,27 @@ internal fun exportShareIntent(context: Context, file: File, format: ExportForma
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 }
 
-internal suspend fun writeExportDestination(context: Context, file: File, uri: Uri) {
+internal suspend fun writeExportDestination(
+    context: Context, file: File, uri: Uri, authorize: suspend () -> Unit
+) {
     require(isExportDocument(context, uri))
-    val job = currentCoroutineContext()
-    job.ensureActive()
-    context.contentResolver.openOutputStream(uri, "w")?.buffered()?.use { output ->
-        file.inputStream().buffered().use { input ->
-            val buffer = ByteArray(32 * 1024)
-            while (true) {
-                job.ensureActive()
-                val count = input.read(buffer)
-                if (count < 0) break
-                output.write(buffer, 0, count)
-            }
-        }
+    authorize()
+    context.contentResolver.openOutputStream(uri, "w")?.use { output ->
+        file.inputStream().buffered().use { input -> copyAuthorizedReport(input, output, authorize) }
     } ?: throw IOException("Document provider returned no output stream")
-    job.ensureActive()
+}
+
+internal suspend fun copyAuthorizedReport(input: InputStream, output: OutputStream, authorize: suspend () -> Unit) {
+    val job = currentCoroutineContext()
+    val buffer = ByteArray(32 * 1024)
+    while (true) {
+        job.ensureActive()
+        val count = input.read(buffer)
+        authorize()
+        job.ensureActive()
+        if (count < 0) break
+        output.write(buffer, 0, count)
+    }
 }
 
 internal fun isExportDocument(context: Context, uri: Uri): Boolean =

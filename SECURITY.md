@@ -33,3 +33,9 @@ Automated checks cover PIN setup and verification, timing policy, Keystore stora
 Export checks app access and the Hide amounts preference. Spendly keeps descriptions and notes out of the file unless explicitly included. Android’s document picker creates a destination. Returning from it does not write any report until the unlocked user taps Save. Sharing uses the Android Sharesheet after a separate confirmation. The report cache has a non-exported provider limited to that directory and uses temporary read grants. Unshared staging files are deleted on completion or cancellation. Shared files age out on subsequent launches or exports after 24 hours.
 
 Saved and shared copies can be read outside Spendly’s app lock. A user-selected document provider or recipient may store them elsewhere. Spendly sends no report to a network service automatically. An interrupted save attempts to remove the incomplete file through the destination provider. A provider may decline deletion or leave an empty placeholder, including after Android stops the process.
+
+## Milestone 9.4 audit
+
+PIN verification cancels any outstanding biometric prompt before fallback continues. Restored retry state still gates PIN entry. Stale receipt cleanup revokes the temporary camera URI grant before removing its file. Export saves recheck active access and the amount-visibility preference throughout the copy. A provider can retain bytes it already received.
+
+The [security audit](SECURITY_AUDIT.md) records the reviewed controls, storage-encryption assessment and device checks still outstanding.

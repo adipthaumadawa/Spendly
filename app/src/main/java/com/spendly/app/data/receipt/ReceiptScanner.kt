@@ -47,7 +47,7 @@ internal class ReceiptScanner(
     init {
         val current = pendingFile()
         val cutoff = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
-        folder.listFiles()?.filter { it != current && it.lastModified() < cutoff }?.forEach { it.delete() }
+        folder.listFiles()?.filter { it != current && it.lastModified() < cutoff }?.forEach(::deleteCameraFile)
     }
 
     fun prepareCamera(): Uri? {

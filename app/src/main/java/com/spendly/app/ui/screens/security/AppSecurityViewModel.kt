@@ -183,6 +183,7 @@ internal class AppSecurityViewModel(
 
     private fun verify(pin: CharArray, screen: SecurityScreen) {
         val current = config ?: run { pin.fill(' '); return }
+        cancelBiometric()
         var matches = false
         updateStorage(onAbort = { pin.fill(' ') }, save = {
             try {

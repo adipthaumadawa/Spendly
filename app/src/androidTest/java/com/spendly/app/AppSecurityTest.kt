@@ -184,7 +184,16 @@ class AppSecurityTest {
         assertEquals(SecurityNotice.BiometricChanged, await(model, SecurityScreen.Locked).notice)
         ui {
             model.biometric { _, _, reply -> reply(BiometricResult.Cancelled) }
+            lateinit var prompt: android.os.CancellationSignal
+            lateinit var reply: (BiometricResult) -> Unit
+            model.biometric { _, signal, callback ->
+                prompt = signal
+                reply = callback
+            }
             model.submit("2851".toCharArray())
+            assertTrue(prompt.isCanceled)
+            reply(BiometricResult.Authorized)
+            assertEquals(SecurityScreen.Locked, model.state.value.screen)
         }
         await(model, SecurityScreen.App)
         if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -195,14 +204,32 @@ class AppSecurityTest {
         }
     }
 
-    private fun newModel(store: SecurityStore): AppSecurityViewModel {
+    @Test
+    fun recreatedSecurityGateEnforcesPersistedPinDelay() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        val boot = android.provider.Settings.Global.getInt(app.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
+        val store = MemoryStore().apply {
+            config = SecurityConfig(PinVerifier.create("2851".toCharArray(), true),
+                attempts = PinAttempts(12, now, boot))
+        }
+        val model = newModel(store, SecurityScreen.Locked)
+        ui {
+            assertTrue(model.state.value.waitSeconds > 0)
+            model.submit("2851".toCharArray())
+            assertFalse(model.state.value.busy)
+            assertEquals(SecurityScreen.Locked, model.state.value.screen)
+        }
+        assertEquals(12, store.config?.attempts?.failures)
+    }
+
+    private fun newModel(store: SecurityStore, initial: SecurityScreen = SecurityScreen.App): AppSecurityViewModel {
         lateinit var model: AppSecurityViewModel
         ui {
             model = AppSecurityViewModel(app, store) {}
             viewModels.put(UUID.randomUUID().toString(), model)
             model.foreground()
         }
-        await(model, SecurityScreen.App)
+        await(model, initial)
         return model
     }
 
