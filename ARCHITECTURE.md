@@ -125,3 +125,7 @@ A trusted reminder sets one pending navigation request. Activity saved state pre
 ## Milestone 9.4 security boundaries
 
 PIN fallback cancels the concurrent system biometric prompt. Report export checks authorization at the provider boundary and immediately before each write chunk. It attempts partial-document cleanup if access changes. Receipt cache pruning revokes the same scoped grants as ordinary capture cleanup. Room remains at schema v3. See the [security audit](SECURITY_AUDIT.md) for threat assumptions and the encryption assessment.
+
+## Milestone 9.5 performance boundaries
+
+Budget notifications look up the affected expense and query only the qualifying weekly or monthly date window within a Room transaction. Ledger conversion and summarization run off the UI thread. Foreground security ticks run only while there is an active deadline. Full historical snapshots remain available to Activity, reports, Garden and Penny. See the [performance audit](PERFORMANCE_AUDIT.md) for measurements and trade-offs.

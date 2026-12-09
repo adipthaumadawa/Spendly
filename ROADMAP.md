@@ -132,3 +132,7 @@ Report date controls now adapt to narrow widths, and wide Activity amounts, unal
 ## Milestone 9.4 security and privacy audit
 
 Review authentication, Android components and backups, local data, receipt and speech entry, Penny, report exports, and data deletion. The [security audit](SECURITY_AUDIT.md) records corrections, verification and outstanding physical-device checks. Application-level Room encryption requires a separately qualified migration and key recovery design.
+
+## Milestone 9.5 performance, memory and battery optimization
+
+Scope budget-notification queries, move ledger summary work off the UI thread, cut unnecessary security timer callbacks and reduce repeated PDF work. See the [performance audit](PERFORMANCE_AUDIT.md) for measured results and open profiling work.

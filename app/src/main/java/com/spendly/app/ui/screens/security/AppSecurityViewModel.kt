@@ -87,13 +87,17 @@ internal class AppSecurityViewModel(
         lastInteraction = SystemClock.elapsedRealtime()
     }
 
+    internal val needsClockCheck: Boolean
+        get() = (config != null && authenticated) || _state.value.waitSeconds > 0 ||
+            _state.value.screen == SecurityScreen.DeleteConfirm
+
     fun tick() {
         val now = SystemClock.elapsedRealtime()
         val current = config
         if (current != null && authenticated && current.timeout.expired(lastInteraction, backgroundAt, now)) lock()
         if (_state.value.screen == SecurityScreen.DeleteConfirm && now >= deletionDeadline) cancel()
         val seconds = ((config?.attempts?.remaining(now) ?: 0) + 999) / 1000
-        _state.update { it.copy(waitSeconds = seconds.toInt()) }
+        if (_state.value.waitSeconds != seconds.toInt()) _state.update { it.copy(waitSeconds = seconds.toInt()) }
     }
 
     fun lock() {

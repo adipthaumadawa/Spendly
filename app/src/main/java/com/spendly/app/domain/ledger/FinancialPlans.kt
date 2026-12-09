@@ -24,16 +24,17 @@ internal data class BudgetProgress(val budget: Budget, val spent: BigInteger) {
     }
 }
 
+internal fun BudgetPeriod.startDay(today: LocalDate): Long = when (this) {
+    BudgetPeriod.Weekly -> ReportPeriod.Weekly
+    BudgetPeriod.Monthly -> ReportPeriod.Monthly
+}.start(today).toEpochDay()
+
 internal fun budgetProgress(
     budget: Budget,
     records: List<LedgerRecord>,
     today: LocalDate
 ): BudgetProgress {
-    val period = when (budget.period) {
-        BudgetPeriod.Weekly -> ReportPeriod.Weekly
-        BudgetPeriod.Monthly -> ReportPeriod.Monthly
-    }
-    val range = period.start(today).toEpochDay()..today.toEpochDay()
+    val range = budget.period.startDay(today)..today.toEpochDay()
     val spent = records.asSequence().filter {
         it.kind == TransactionKind.Expense && it.date in range &&
             (budget.categoryId == null || it.categoryId == budget.categoryId)

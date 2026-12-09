@@ -54,6 +54,7 @@ import com.spendly.app.ui.screens.security.SecurityScreen
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private const val PENDING_REMINDER = "pending-expense-reminder"
@@ -72,9 +73,11 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { pruneExportCache(applicationContext) }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    security.tick()
-                    delay(500)
+                security.state.collectLatest {
+                    while (security.needsClockCheck) {
+                        security.tick()
+                        delay(500)
+                    }
                 }
             }
         }

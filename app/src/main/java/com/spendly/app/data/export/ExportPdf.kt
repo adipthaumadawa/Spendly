@@ -14,6 +14,8 @@ import com.spendly.app.R
 import com.spendly.app.domain.export.ExportReport
 import java.io.OutputStream
 
+private val pdfWhitespace = Regex("[\r\n\t]+")
+
 private const val PAGE_WIDTH = 595
 private const val PAGE_HEIGHT = 842
 private const val SIDE = 42
@@ -62,7 +64,7 @@ private class ReportPages(
             typeface = if (strong) bold else font
             textLocale = labels.locale
         }
-        val normalized = text.replace(Regex("[\r\n\t]+"), " ")
+        val normalized = text.replace(pdfWhitespace, " ")
         return StaticLayout.Builder.obtain(normalized, 0, normalized.length, p, width.coerceAtLeast(1))
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setIncludePad(true)
@@ -115,11 +117,12 @@ private class ReportPages(
             if (count == 6 && i == count - 1) WIDTH - (WIDTH / 7) * 5 else WIDTH / if (count == 6) 7 else count
         }
         val headings = table.headings.mapIndexed { i, text -> layout(text, widths[i] - 14, 10f, true) }
-        val titleHeight = layout(table.title, WIDTH, 13f, true).height
+        val title = layout(table.title, WIDTH, 13f, true)
+        val titleHeight = title.height
         val headingHeight = headings.maxOf { it.height }
         if (y + titleHeight + headingHeight + 40 > BOTTOM) start()
         fun header() {
-            place(layout(table.title, WIDTH, 13f, true), SIDE, y)
+            place(title, SIDE, y)
             y += titleHeight + 4
             paint.color = 0xFFDDF4FA.toInt()
             canvas.drawRect(SIDE.toFloat(), y.toFloat(), (SIDE + widths.sum()).toFloat(),

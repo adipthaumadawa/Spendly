@@ -186,14 +186,18 @@ internal class PlanningRepository(private val database: LedgerDatabase) {
     suspend fun deleteGoal(id: String): PlanError? = if (dao.deleteGoal(id) == 0) PlanError.Conflict else null
 
     suspend fun warnings(expenseId: String, today: LocalDate): List<BudgetProgress> = database.withTransaction {
-        val records = database.ledger().snapshot().map(TransactionEntity::toRecord)
-        val expense = records.firstOrNull { it.id == expenseId && it.kind == TransactionKind.Expense }
+        val ledger = database.ledger()
+        val expense = ledger.find(expenseId)?.takeIf { it.kind == TransactionKind.Expense.name }
             ?: return@withTransaction emptyList()
-        dao.budgets().map(BudgetEntity::model).mapNotNull { budget ->
-            val start = if (budget.period == BudgetPeriod.Weekly) ReportPeriod.Weekly else ReportPeriod.Monthly
-            if (expense.date !in start.start(today).toEpochDay()..today.toEpochDay() ||
-                (budget.categoryId != null && budget.categoryId != expense.categoryId)
-            ) return@mapNotNull null
+        val end = today.toEpochDay()
+        val budgets = dao.budgets().map(BudgetEntity::model).filter { budget ->
+            expense.date in budget.period.startDay(today)..end &&
+                (budget.categoryId == null || budget.categoryId == expense.categoryId)
+        }
+        if (budgets.isEmpty()) return@withTransaction emptyList()
+        val start = budgets.minOf { it.period.startDay(today) }
+        val records = ledger.expensesInWindow(start, end).map(TransactionEntity::toRecord)
+        budgets.mapNotNull { budget ->
             budgetProgress(budget, records, today).takeUnless { it.status == BudgetStatus.OnTrack }
         }
     }

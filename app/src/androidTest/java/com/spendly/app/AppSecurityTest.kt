@@ -39,6 +39,23 @@ class AppSecurityTest {
     fun close() = instrumentation.runOnMainSync { viewModels.clear() }
 
     @Test
+    fun clockChecksRunOnlyWhenSecurityHasAnActiveDeadline() {
+        val model = newModel(MemoryStore())
+        ui {
+            assertFalse(model.needsClockCheck)
+            model.create()
+            model.submit("2851".toCharArray())
+            model.submit("2851".toCharArray())
+        }
+        await(model, SecurityScreen.App)
+        ui {
+            assertTrue(model.needsClockCheck)
+            model.lock()
+            assertFalse(model.needsClockCheck)
+        }
+    }
+
+    @Test
     fun keystoreProtectsVerifierAndPersistsSecurityPreferences() {
         val namespace = "test-security-${UUID.randomUUID()}"
         val store = AndroidSecurityStore(app, namespace)
