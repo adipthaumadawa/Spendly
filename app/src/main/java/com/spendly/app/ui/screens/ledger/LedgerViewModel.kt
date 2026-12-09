@@ -125,7 +125,7 @@ internal class LedgerViewModel(
             val choices = requestedCategories(prefs)
             LedgerContent(current, records, (categories + choices).distinctBy { it.id },
                 choices, ledgerSummary(records, prefs.allowance, current), loaded = true)
-        }.retryWhen { error, _ ->
+        }.flowOn(Dispatchers.Default).retryWhen { error, _ ->
             if (error !is Exception || error is CancellationException) return@retryWhen false
             loadError.value = true
             delay(1500)

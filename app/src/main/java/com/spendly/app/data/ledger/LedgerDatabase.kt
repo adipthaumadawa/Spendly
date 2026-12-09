@@ -42,6 +42,9 @@ internal interface LedgerDao {
     @Query("SELECT * FROM ledger_transactions ORDER BY date DESC, createdAt DESC, id DESC")
     suspend fun snapshot(): List<TransactionEntity>
 
+    @Query("SELECT * FROM ledger_transactions WHERE kind = 'Expense' AND date BETWEEN :start AND :end")
+    suspend fun expensesInWindow(start: Long, end: Long): List<TransactionEntity>
+
     @Query("SELECT EXISTS(SELECT 1 FROM ledger_categories WHERE id = :id)")
     suspend fun categoryExists(id: String): Boolean
 

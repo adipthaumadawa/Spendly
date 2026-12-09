@@ -4,7 +4,9 @@ import androidx.room.withTransaction
 import com.spendly.app.data.preferences.allowanceAmount
 import com.spendly.app.domain.ledger.*
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 internal interface LedgerRepository {
@@ -21,7 +23,7 @@ internal class RoomLedgerRepository(
 ) : LedgerRepository {
     val planning = PlanningRepository(database)
     private val dao = database.ledger()
-    override val records = dao.observeTransactions().map { list -> list.map(TransactionEntity::toRecord) }
+    override val records = dao.observeTransactions().map { list -> list.map(TransactionEntity::toRecord) }.flowOn(Dispatchers.Default)
     override val categories = dao.observeCategories().map { rows -> rows.map { LedgerCategory(it.id, it.customName) } }
 
     override suspend fun ensureCategories(categories: List<LedgerCategory>) {

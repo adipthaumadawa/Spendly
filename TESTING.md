@@ -144,3 +144,11 @@ The final debug build passed and all 59 JVM tests passed. The initial full conne
 - Added regressions for restored PIN retry restrictions, rejecting a canceled biometric prompt's late result during PIN fallback, stopping an export copy when access ends, and receipt cache cleanup that preserves a pending capture.
 - The full connected suite passed all 61 tests on one isolated Pixel 5 emulator running Android 16, using two Gradle workers. The emulator was shut down afterward.
 - The [security audit](SECURITY_AUDIT.md) lists the scope of synthetic test fixtures and the physical-device checks still outstanding.
+
+## Milestone 9.5 performance regression
+
+- Debug and unsigned release assembly passed with two Gradle workers. All 59 JVM tests passed. Debug lint reported 0 errors and 10 warnings.
+- Synthetic Room fixtures compare scoped budget notifications with the previous full-history calculation. They exercise weekly/category and monthly/overall limits, historical and future transactions, and non-expense records. Timings are recorded for comparison and are independent of pass/fail assertions.
+- The security timer regression covers idle foreground state without a PIN and return to idle after the lock. Existing PIN retry, biometric fallback, protected export and deletion coverage remains in the suite.
+- See the [performance audit](PERFORMANCE_AUDIT.md) for APK sizes, emulator measurement conditions and remaining device checks.
+- The full connected suite passed all 63 tests with zero failures or skips on a single isolated Pixel 5 Android 16 emulator. The emulator was shut down after verification. The initial connected invocation stopped during test compilation because the Room fixture did not implement Kotlin's required closeable type. The fixture was corrected to close in a `finally` block, and the complete suite then passed.

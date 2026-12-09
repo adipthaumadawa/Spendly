@@ -93,3 +93,5 @@ The [Milestone 9.2 visual audit](VISUAL_AUDIT.md) maps the final Figma screens t
 Milestone 9.3 verifies the English, Sinhala and Tamil resource sets and improves report date navigation, wide financial readouts and delete-dialog accessibility. The [testing notes](TESTING.md) describe emulator coverage and the physical-device checks still outstanding.
 
 Milestone 9.4 reviews the authentication and privacy boundaries, strengthens export and receipt cleanup, and verifies the release component configuration. The [security audit](SECURITY_AUDIT.md) documents the protections and outstanding device checks.
+
+Milestone 9.5 scopes budget-notification queries, moves ledger work off the UI thread, and reduces unnecessary security timer callbacks and PDF layout work. The [performance audit](PERFORMANCE_AUDIT.md) records the synthetic measurements and physical-device checks still outstanding.
