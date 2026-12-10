@@ -152,3 +152,7 @@ The final debug build passed and all 59 JVM tests passed. The initial full conne
 - The security timer regression covers idle foreground state without a PIN and return to idle after the lock. Existing PIN retry, biometric fallback, protected export and deletion coverage remains in the suite.
 - See the [performance audit](PERFORMANCE_AUDIT.md) for APK sizes, emulator measurement conditions and remaining device checks.
 - The full connected suite passed all 63 tests with zero failures or skips on a single isolated Pixel 5 Android 16 emulator. The emulator was shut down after verification. The initial connected invocation stopped during test compilation because the Room fixture did not implement Kotlin's required closeable type. The fixture was corrected to close in a `finally` block, and the complete suite then passed.
+
+## Milestone 9.6 CI verification
+
+Android CI runs debug and unsigned release assembly, JVM tests, and debug lint. The opt-in connected job runs the full Android suite on an isolated emulator. See [CI_CD.md](CI_CD.md) for hosted results and how to retrieve reports.

@@ -136,3 +136,7 @@ Review authentication, Android components and backups, local data, receipt and s
 ## Milestone 9.5 performance, memory and battery optimization
 
 Scope budget-notification queries, move ledger summary work off the UI thread, cut unnecessary security timer callbacks and reduce repeated PDF work. See the [performance audit](PERFORMANCE_AUDIT.md) for measured results and open profiling work.
+
+## Milestone 9.6 automated continuous integration
+
+Verify pull requests and `main` using Android CI. Provide opt-in connected testing on a standard hosted emulator and keep build artifacts private and short-lived. See [CI_CD.md](CI_CD.md) for checks, billing constraints and branch-protection availability.
