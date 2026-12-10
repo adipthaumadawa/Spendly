@@ -1,0 +1,51 @@
+# Android continuous integration
+
+[Android CI runs](https://github.com/adipthaumadawa/Spendly/actions/workflows/android-ci.yml) verify Spendly on standard GitHub-hosted Ubuntu 24.04 x64 runners. The build uses Temurin JDK 21, Gradle Wrapper 9.4.1, AGP 9.2.1, Kotlin 2.2.10, Android SDK Platform 37.0 and Build Tools 36.0.0. The SDK script installs missing packages using the runner SDK. [Runner image inventory](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md) · [AGP compatibility](https://developer.android.com/build/releases/agp-9-2-0-release-notes).
+
+## Triggers and jobs
+
+| Trigger | Build, JVM tests and lint | Connected Android tests |
+| --- | --- | --- |
+| PR into `main` on open, synchronize or reopen | Yes | Same-repository PRs with the `android-connected` label |
+| Apply `android-connected` to an open PR into `main` | Yes, superseding the earlier run | Yes for a same-repository PR |
+| Push to `main` | Yes | Omitted |
+| Run workflow manually | Yes | Enable the `connected` input |
+
+The build checks the Gradle wrapper JAR, assembles a debug APK, runs the entire JVM suite and debug lint, and assembles an unsigned release. The separate connected job checks for KVM, starts one API 36 Google APIs x86_64 Pixel 5 emulator with two cores and 2 GiB of RAM, runs the entire connected suite, and shuts down the emulator on exit. It reports boot failure after four minutes. The hosted runner is also disposable. Manual dispatch is available once GitHub registers the workflow. [Workflow triggers](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows) · [Gradle setup and wrapper validation](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md).
+
+## Reports, security and storage
+
+- `spendly-debug-apk` contains the installable debug APK after the build job succeeds. No release upload or distribution is configured.
+- `android-build-reports` contains unit test HTML and XML and debug lint reports. `android-connected-reports` contains connected test HTML and XML and available emulator process diagnostics. The run page carries job logs. Uploaded artifacts expire after five days and are accessible through the private repository's permissions.
+- The workflow uses `contents: read`, leaves checkout credentials out of Git configuration, and pins upstream actions by full commit SHA. The PR workflow uses the ordinary unprivileged PR event. No repository secret, signing credential, private database, receipt image, or device filesystem dump is passed to a job or artifact. The connected suite uses synthetic fixtures.
+- Gradle caches are writable on `main` for the build job and read-only on PRs and for the connected job. No paid runner label or external service is configured. Superseded runs are canceled per event and ref, with unrelated label events isolated. The build and emulator jobs stop after 20 and 25 minutes respectively. Neither uses more than two Gradle workers. [GitHub artifact action](https://github.com/actions/upload-artifact).
+
+## Billing and branch protection
+
+The repository API confirmed a private repository with Actions enabled. The authenticated CLI could not read account-level usage or budgets. GitHub's current published Free tier includes 500 MB of Actions artifact storage and $12 per month of included compute shared with eligible products. Actual usage and the hard-stop setting are account-wide billing details. Check Billing and licensing before dispatching extra emulator runs. CI introduces no billing-plan, budget, or access changes. [Included usage](https://docs.github.com/en/billing/reference/product-usage-included) · [Spending controls](https://docs.github.com/en/billing/how-tos/set-up-budgets).
+
+The protection API returned HTTP 403 with an upgrade requirement for this private repository. Continue PR-based development and inspect successful runs before merging. When the plan supports protection, require the **Build, JVM tests and lint** check and prohibit force-pushes and branch deletion. Keep the connected check opt-in unless its trigger policy is revised. No branch protection or access rules were changed. [Private repository branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule).
+
+## Troubleshooting
+
+1. Inspect the failing job before retrying. For SDK failures, confirm that the runner can install `platforms;android-37.0` and that the runner SDK's licenses are available.
+2. For connected boot failures, inspect the emulator log for KVM or image errors. Ensure the runner presents a writable `/dev/kvm` and the API 36 Google APIs x86_64 image. A boot failure leaves the job failed.
+3. For a test or lint failure, use the uploaded reports and job logs. Reproduce locally against the same commit and run the full connected suite after fixing a regression.
+4. Run `actionlint` from the repository root when editing the workflow. Use `bash -n` on each helper. Review upstream release notes before updating pinned SHAs.
+
+## Verification
+
+Local validation passed with actionlint 1.7.12, Bash syntax checks for both scripts, the installed SDK check and the two-worker debug assembly. The application code and dependencies did not change. Hosted verification is recorded below. The emulator suite remains skipped. Milestone 9.5's local results remain documented separately in [TESTING.md](TESTING.md).
+
+## Hosted verification for PR #10
+
+Run [48512429713](https://github.com/adipthaumadawa/Spendly/actions/runs/48512429713) completed successfully for commit `53688fa1df0bdd537832cbac3ebacdb8f9e55a92` on a standard Ubuntu 24.04 hosted runner. The build job ran from 09:14:07Z to 09:24:28Z, approximately 10 minutes 21 seconds. Gradle reported the requested task group successful in 10 minutes 7 seconds.
+
+- Gradle Wrapper validation passed and checked the repository wrapper JAR against the configured validation.
+- Debug APK and unsigned release APK assembly passed.
+- All 59 JVM unit tests completed successfully. The uploaded unit test XML is retained in the build reports artifact.
+- Android lint completed successfully.
+- The debug APK artifact and build reports artifact both uploaded successfully. GitHub reported archive sizes of 61,504,737 bytes and 67,708 bytes. They expire after five days on 15 December 2026.
+- The hosted emulator job was skipped by configuration. Connected Android tests have not been verified on GitHub Actions.
+
+The CI check is tied to the feature commit above. Later documentation-only commits require a corresponding updated PR check before merge.

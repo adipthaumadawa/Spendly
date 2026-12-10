@@ -152,3 +152,13 @@ The final debug build passed and all 59 JVM tests passed. The initial full conne
 - The security timer regression covers idle foreground state without a PIN and return to idle after the lock. Existing PIN retry, biometric fallback, protected export and deletion coverage remains in the suite.
 - See the [performance audit](PERFORMANCE_AUDIT.md) for APK sizes, emulator measurement conditions and remaining device checks.
 - The full connected suite passed all 63 tests with zero failures or skips on a single isolated Pixel 5 Android 16 emulator. The emulator was shut down after verification. The initial connected invocation stopped during test compilation because the Room fixture did not implement Kotlin's required closeable type. The fixture was corrected to close in a `finally` block, and the complete suite then passed.
+
+## Milestone 9.6 CI verification
+
+Android CI runs debug and unsigned release assembly, JVM tests, and debug lint. The opt-in connected job runs the full Android suite on an isolated emulator. See [CI_CD.md](CI_CD.md) for hosted results and how to retrieve reports.
+
+## Milestone 9.6 hosted verification
+
+GitHub Actions run [48512429713](https://github.com/adipthaumadawa/Spendly/actions/runs/48512429713) passed for feature commit `53688fa1df0bdd537832cbac3ebacdb8f9e55a92`. Gradle wrapper validation, debug and unsigned release assembly, all 59 JVM unit tests, and Android lint all completed successfully. The hosted build task group reported success after 10 minutes 7 seconds. See the run's `android-build-reports` artifact for the authoritative JVM test XML and lint report.
+
+The `spendly-debug-apk` and `android-build-reports` artifacts uploaded successfully and expire after five days. The connected Android emulator job was skipped as configured. It was not dispatched for this verification.

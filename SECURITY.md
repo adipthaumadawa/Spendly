@@ -39,3 +39,7 @@ Saved and shared copies can be read outside Spendly’s app lock. A user-selecte
 PIN verification cancels any outstanding biometric prompt before fallback continues. Restored retry state still gates PIN entry. Stale receipt cleanup revokes the temporary camera URI grant before removing its file. Export saves recheck active access and the amount-visibility preference throughout the copy. A provider can retain bytes it already received.
 
 The [security audit](SECURITY_AUDIT.md) records the reviewed controls, storage-encryption assessment and device checks still outstanding.
+
+## GitHub Actions
+
+The CI workflows use read-only repository permissions, pinned action commits and checkout without persisted credentials. Artifacts are limited to debug builds, test and lint reports, and emulator process diagnostics from synthetic runs. CI uses unsigned release builds and receives no production signing keys. See [CI_CD.md](CI_CD.md).
