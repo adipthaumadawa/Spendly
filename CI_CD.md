@@ -35,4 +35,17 @@ The protection API returned HTTP 403 with an upgrade requirement for this privat
 
 ## Verification
 
-Local validation passed with actionlint 1.7.12, Bash syntax checks for both scripts, the installed SDK check and the two-worker debug assembly. The application code and dependencies did not change. Fresh JVM, lint and connected results must come from the hosted workflow. Hosted execution is pending confirmation of the account's included allowance or hard spending stop. Milestone 9.5's local results remain documented separately in [TESTING.md](TESTING.md).
+Local validation passed with actionlint 1.7.12, Bash syntax checks for both scripts, the installed SDK check and the two-worker debug assembly. The application code and dependencies did not change. Hosted verification is recorded below. The emulator suite remains skipped. Milestone 9.5's local results remain documented separately in [TESTING.md](TESTING.md).
+
+## Hosted verification for PR #10
+
+Run [48512429713](https://github.com/adipthaumadawa/Spendly/actions/runs/48512429713) completed successfully for commit `53688fa1df0bdd537832cbac3ebacdb8f9e55a92` on a standard Ubuntu 24.04 hosted runner. The build job ran from 09:14:07Z to 09:24:28Z, approximately 10 minutes 21 seconds. Gradle reported the requested task group successful in 10 minutes 7 seconds.
+
+- Gradle Wrapper validation passed and checked the repository wrapper JAR against the configured validation.
+- Debug APK and unsigned release APK assembly passed.
+- All 59 JVM unit tests completed successfully. The uploaded unit test XML is retained in the build reports artifact.
+- Android lint completed successfully.
+- The debug APK artifact and build reports artifact both uploaded successfully. GitHub reported archive sizes of 61,504,737 bytes and 67,708 bytes. They expire after five days on 15 December 2026.
+- The hosted emulator job was skipped by configuration. Connected Android tests have not been verified on GitHub Actions.
+
+The CI check is tied to the feature commit above. Later documentation-only commits require a corresponding updated PR check before merge.

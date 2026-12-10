@@ -140,3 +140,7 @@ Scope budget-notification queries, move ledger summary work off the UI thread, c
 ## Milestone 9.6 automated continuous integration
 
 Verify pull requests and `main` using Android CI. Provide opt-in connected testing on a standard hosted emulator and keep build artifacts private and short-lived. See [CI_CD.md](CI_CD.md) for checks, billing constraints and branch-protection availability.
+
+## Milestone 9.6 hosted verification
+
+The first hosted PR verification passed wrapper validation, debug and unsigned release assembly, JVM unit tests, and Android lint. The full hosted emulator suite remains opt-in and was skipped for PR #10. See [CI_CD.md](CI_CD.md) and [TESTING.md](TESTING.md) for the run link, artifact details and test report.
