@@ -143,4 +143,8 @@ Verify pull requests and `main` using Android CI. Provide opt-in connected testi
 
 ## Milestone 9.6 hosted verification
 
-The first hosted PR verification passed wrapper validation, debug and unsigned release assembly, JVM unit tests, and Android lint. The full hosted emulator suite remains opt-in and was skipped for PR #10. See [CI_CD.md](CI_CD.md) and [TESTING.md](TESTING.md) for the run link, artifact details and test report.
+Hosted runs 48512429713 and 48516836502 passed wrapper validation, debug and unsigned release assembly, all 59 JVM tests, and lint (0 errors). The final hosted lint report had 20 warnings; the same-source local offline report had 10, with the difference limited to dependency/version availability metadata. The full hosted emulator suite remained opt-in and was skipped for PR #10. PR #10 merged as `02c281254121db869011e4c08edf0d0ef319d759`. See [CI_CD.md](CI_CD.md) and [TESTING.md](TESTING.md) for evidence and limitations.
+
+## Milestone 9.7.1 — Physical device testing preparation
+
+Prepared [PHYSICAL_DEVICE_TESTING.md](PHYSICAL_DEVICE_TESTING.md) and [USABILITY_TEST_PLAN.md](USABILITY_TEST_PLAN.md). On HONOR JDY-LX2 / Android 16, the complete connected suite passed **63/63** with no failures or skips (10m27s). The run includes the test synchronization, IME dismissal, and activity cleanup corrections. Instrumentation compilation and final-tree lint pass; the latest debug assembly and 59 JVM tests passed before final test-only edits. Spendly remained installed and cold-launched after testing. Milestone 9.7.1 is ready for final review; physical camera/OCR, live speech, biometric hardware prompts, real notification delivery, assistive technologies, battery behavior, and human usability remain unverified. See `TESTING.md` and `PHYSICAL_DEVICE_TESTING.md` for evidence.

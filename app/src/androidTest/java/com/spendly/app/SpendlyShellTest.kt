@@ -5,6 +5,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
@@ -136,16 +137,30 @@ class SpendlyShellTest {
         val sentence = compose.onNodeWithText("Expense description")
         sentence.performScrollTo().performTextInput("Bus fare 80 and 90")
         click("Continue")
+        try {
+            compose.waitUntil(10_000) { model.textIssue.value != null }
+        } catch (failure: ComposeTimeoutException) {
+            throw AssertionError(
+                "Natural expense clarification did not update. " +
+                    "Draft='${model.expenseText.value}', issue=${model.textIssue.value}, " +
+                    "semantics=${compose.onRoot().printToString()}", failure
+            )
+        }
+        assertEquals(ExpenseTextIssue.MultipleAmounts, model.textIssue.value)
         compose.onNodeWithText("I found more than one number", substring = true).performScrollTo().assertIsDisplayed()
         assertTrue(runBlocking { repository.records.first() }.isEmpty())
 
         sentence.performScrollTo().performTextReplacement("பஸ் கட்டணம் 80")
+        // The physical IME occasionally consumes the subsequent review action after replacement.
+        closeSoftKeyboard()
         click("Continue")
         awaitText("Review expense")
         compose.onNodeWithText("Transport").performScrollTo().assertIsNotSelected()
         assertTrue(runBlocking { repository.records.first() }.isEmpty())
         click("Edit amount")
+        awaitText("New Expense")
         compose.onNodeWithText("Amount · LKR").performScrollTo().performTextReplacement("81.25")
+        closeSoftKeyboard()
         click("Continue")
         awaitText("Review expense")
         click("Suggested category: Transport · Use suggestion")
@@ -305,6 +320,10 @@ class SpendlyShellTest {
     }
 
     private fun awaitText(text: String) {
-        compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().size == 1 }
+        try {
+            compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().size == 1 }
+        } catch (failure: ComposeTimeoutException) {
+            throw AssertionError("Timed out waiting for '$text'. Semantics: ${compose.onRoot().printToString()}", failure)
+        }
     }
 }

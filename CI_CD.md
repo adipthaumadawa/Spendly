@@ -39,13 +39,26 @@ Local validation passed with actionlint 1.7.12, Bash syntax checks for both scri
 
 ## Hosted verification for PR #10
 
-Run [48512429713](https://github.com/adipthaumadawa/Spendly/actions/runs/48512429713) completed successfully for commit `53688fa1df0bdd537832cbac3ebacdb8f9e55a92` on a standard Ubuntu 24.04 hosted runner. The build job ran from 09:14:07Z to 09:24:28Z, approximately 10 minutes 21 seconds. Gradle reported the requested task group successful in 10 minutes 7 seconds.
+Run [48512429713](https://github.com/adipthaumadawa/Spendly/actions/runs/48512429713) completed successfully for commit `53688fa1df0bdd537832cbac3ebacdb8f9e55a92` on a standard Ubuntu 24.04 hosted runner. The build job ran about 10 minutes 21 seconds. Gradle reported the requested task group successful in 10 minutes 7 seconds.
 
 - Gradle Wrapper validation passed and checked the repository wrapper JAR against the configured validation.
 - Debug APK and unsigned release APK assembly passed.
 - All 59 JVM unit tests completed successfully. The uploaded unit test XML is retained in the build reports artifact.
-- Android lint completed successfully.
-- The debug APK artifact and build reports artifact both uploaded successfully. GitHub reported archive sizes of 61,504,737 bytes and 67,708 bytes. They expire after five days on 15 December 2026.
+- Android lint completed with 0 errors and 18 warnings.
+- The debug APK artifact and build reports artifact both uploaded successfully. GitHub reported archive sizes of 61,504,737 bytes and 67,708 bytes. They expire after five days.
 - The hosted emulator job was skipped by configuration. Connected Android tests have not been verified on GitHub Actions.
 
-The CI check is tied to the feature commit above. Later documentation-only commits require a corresponding updated PR check before merge.
+The documentation-only follow-up commit `0a62e1036d1240db3b6e1bb10f01985bb40bf152` was also verified by [run 48516836502](https://github.com/adipthaumadawa/Spendly/actions/runs/48516836502), and PR #10 merged at `02c281254121db869011e4c08edf0d0ef319d759`.
+
+- The same Ubuntu 24.04 build job passed Gradle Wrapper validation, debug and unsigned release assembly, all 59 JVM tests (0 failures, errors, or skips), and Android lint. The job ran 9 minutes 51 seconds; the workflow ran about 9 minutes 56 seconds.
+- The uploaded reports artifact confirms 59 JVM tests and 0 errors. Hosted lint reported 0 errors and 20 warnings.
+- `spendly-debug-apk` (61,504,737 bytes) and `android-build-reports` (67,740 bytes) uploaded successfully with five-day retention. The reports artifact includes unit test XML/HTML and lint text/XML/HTML.
+- The connected Android tests job was skipped by configuration. No hosted emulator suite was dispatched; hosted connected coverage remains unverified.
+
+### Lint warning count comparison
+
+Local lint on the same application source snapshot was run offline with two workers. It completed with 0 errors and 10 warnings: four `PluralsCandidate`, two `UseKtx`, two `ExifInterface`, one `OldTargetApi`, and one `NewerVersionAvailable`. The hosted lint artifact reports those same 10 findings plus two `AndroidGradlePluginVersion` and eight `GradleDependency` findings. These additional findings are dependency/version availability checks, consistent with hosted lint having fresh online version metadata while the local comparison ran offline against cached metadata. They are reported rather than suppressed; dependency upgrades were not part of this CI milestone. This accounts for the different counts without indicating ten additional source-code defects.
+
+## Milestone 9.7.1 physical-device verification
+
+The hosted emulator job remains opt-in and was skipped for PR #10; CI has not verified connected Android tests. Separately, local instrumentation on the authorized HONOR JDY-LX2 / Android 16 API 36 passed 63/63 tests with zero failures or skips in the Milestone 9.7.1 run. This physical-device result is documented in [PHYSICAL_DEVICE_TESTING.md](PHYSICAL_DEVICE_TESTING.md) and [TESTING.md](TESTING.md); it is not a hosted Actions result. Manual camera/OCR, live speech, biometric hardware prompts, actual notifications, assistive-technology checks, and human usability sessions remain unperformed.

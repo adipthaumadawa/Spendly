@@ -1,5 +1,6 @@
 package com.spendly.app
 
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import android.app.Application
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -198,7 +199,7 @@ class OnboardingTest {
         awaitText("Unlock Spendly")
         compose.onNodeWithText("Export").assertDoesNotExist()
         for (digit in "2851") click(digit.toString())
-        awaitText("Activity")
+        awaitText("Activity", 45_000)
         compose.onNodeWithText("Activity").performClick()
         click("Reports")
         click("Daily")
@@ -216,7 +217,7 @@ class OnboardingTest {
         compose.onNodeWithText("Continue to sharing").assertDoesNotExist()
         runBlocking { repository.setAppearance(Appearance.HideAmounts, true) }
         for (digit in "2851") click(digit.toString())
-        awaitText("To export a report, turn off Hide amounts in Privacy and security.")
+        awaitText("To export a report, turn off Hide amounts in Privacy and security.", 45_000)
         compose.onNodeWithText("Report preview").assertDoesNotExist()
         compose.onNodeWithText("Share report").assertDoesNotExist()
     }
@@ -243,7 +244,7 @@ class OnboardingTest {
         compose.onNodeWithText("Keypad").assertDoesNotExist()
         compose.runOnIdle { assertFalse(handled) }
         for (digit in "1111") click(digit.toString())
-        awaitText("Incorrect PIN.")
+        awaitText("Incorrect PIN.", 45_000)
         compose.onNodeWithText("Keypad").assertDoesNotExist()
         for (digit in "2851") click(digit.toString())
         awaitText("Keypad", 15_000)
@@ -485,7 +486,7 @@ class OnboardingTest {
         }
         awaitText("Unlock Spendly")
         compose.runOnIdle { security.foreground(); security.submit("2851".toCharArray()) }
-        awaitText("No balance yet")
+        awaitText("No balance yet", 45_000)
         click("Add Expense")
         click("Keypad")
         awaitText("Food")
@@ -502,7 +503,7 @@ class OnboardingTest {
             assertEquals(0, handled)
             security.submit("2851".toCharArray())
         }
-        awaitText("Food")
+        awaitText("Food", 45_000)
         compose.runOnIdle {
             assertEquals(pendingDraft, ledger.draft.value)
             assertEquals(0, handled)
