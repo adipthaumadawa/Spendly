@@ -7,7 +7,6 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
-import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.spendly.app.data.preferences.OPEN_ADD
 import com.spendly.app.data.preferences.isTrustedReminderEntry
@@ -90,11 +89,13 @@ class AppSecurityTest {
         val manifest = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS)
         assertEquals(0, checkNotNull(manifest.applicationInfo).flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
         assertFalse(manifest.requestedPermissions.orEmpty().contains("android.permission.INTERNET"))
-        ActivityScenario.launch<MainActivity>(entry).use { scenario ->
-            scenario.onActivity { activity ->
-                assertEquals(entry.component, activity.intent.component)
-                assertTrue(activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0)
-            }
+        val activity = instrumentation.startActivitySync(entry.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        try {
+            assertEquals(entry.component, activity.intent.component)
+            assertTrue(activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0)
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+            instrumentation.waitForIdleSync()
         }
     }
 
@@ -252,6 +253,8 @@ class AppSecurityTest {
 
     private fun ui(block: () -> Unit) = instrumentation.runOnMainSync(block)
     private fun await(model: AppSecurityViewModel, screen: SecurityScreen): SecurityUi = runBlocking {
-        withTimeout(15_000) { model.state.first { it.screen == screen && !it.busy } }
+        // Device PIN verification uses 600,000 PBKDF2 iterations. Wait for the state transition
+        // rather than assuming emulator-speed crypto on a physical handset.
+        withTimeout(45_000) { model.state.first { it.screen == screen && !it.busy } }
     }
 }

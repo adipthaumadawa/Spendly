@@ -98,4 +98,8 @@ Milestone 9.5 scopes budget-notification queries, moves ledger work off the UI t
 
 ## Continuous integration
 
-GitHub Actions verifies debug and unsigned release builds, JVM tests and Android lint. The full Android emulator suite is available on demand. See [CI_CD.md](CI_CD.md) for triggers, artifact access and verification results.
+GitHub Actions verifies debug and unsigned release builds, JVM tests and Android lint. The hosted Android emulator suite is opt-in and was not run for the last CI workflow. Separately, the full connected suite passed on a physical HONOR device; manual hardware checks and human usability sessions remain outstanding. See [CI_CD.md](CI_CD.md), [PHYSICAL_DEVICE_TESTING.md](PHYSICAL_DEVICE_TESTING.md), and [USABILITY_TEST_PLAN.md](USABILITY_TEST_PLAN.md).
+
+### Physical-device verification status
+
+On HONOR JDY-LX2 / Android 16, the complete connected suite passed **63/63 tests** with zero failures or skips (Gradle duration 10m27s). Spendly remained installed and cold-launched after testing. The final-tree instrumentation code compiled and lint passed with 0 errors and 10 warnings; the latest debug build and 59 JVM test result preceded the final test-only edits. Physical camera, live speech, biometric hardware prompts, notification delivery, TalkBack/Switch Access, and human usability checks remain outstanding. Details are in [PHYSICAL_DEVICE_TESTING.md](PHYSICAL_DEVICE_TESTING.md) and [TESTING.md](TESTING.md).
