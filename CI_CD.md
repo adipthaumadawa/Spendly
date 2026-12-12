@@ -62,3 +62,13 @@ Local lint on the same application source snapshot was run offline with two work
 ## Milestone 9.7.1 physical-device verification
 
 The hosted emulator job remains opt-in and was skipped for PR #10; CI has not verified connected Android tests. Separately, local instrumentation on the authorized HONOR JDY-LX2 / Android 16 API 36 passed 63/63 tests with zero failures or skips in the Milestone 9.7.1 run. This physical-device result is documented in [PHYSICAL_DEVICE_TESTING.md](PHYSICAL_DEVICE_TESTING.md) and [TESTING.md](TESTING.md); it is not a hosted Actions result. Manual camera/OCR, live speech, biometric hardware prompts, actual notifications, assistive-technology checks, and human usability sessions remain unperformed.
+
+## Hosted verification for PR #13 — Milestone 9.7.3
+
+Run [48999528907](https://github.com/adipthaumadawa/Spendly/actions/runs/48999528907) completed successfully for commit `66456f1c3e0a4e1001e38f601097d749794d9cc1` on the standard Ubuntu 24.04 runner. The build/JVM/lint job took about **6 minutes 30 seconds**.
+
+- Wrapper/build setup, debug APK, unsigned release APK, JVM tests and Android lint all passed.
+- The uploaded XML reports confirm **66 JVM tests, 0 failures, 0 errors, 0 skipped**.
+- Hosted lint reported **0 errors and 20 warnings**. Local lint on this machine reported **0 errors and 19 warnings**; the hosted report adds the wrapper's Gradle-version-availability warning (`AndroidGradlePluginVersion`) because its version metadata is online/current. The other findings correspond to the same source/resource/dependency warnings. No warnings were suppressed.
+- `spendly-debug-apk` uploaded at **61,521,121 bytes**; `android-build-reports` uploaded at **68,258 bytes**. Both use the workflow's five-day retention. I inspected the report artifact from a temporary directory outside the repository.
+- The connected Android job was skipped by the opt-in workflow policy. This hosted run does not resolve the **57/69** latest physical connected-suite result; see [TESTING.md](TESTING.md) and [ACCESSIBILITY_USABILITY_AUDIT.md](ACCESSIBILITY_USABILITY_AUDIT.md).
