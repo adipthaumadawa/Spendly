@@ -22,9 +22,9 @@ internal class PreferencesViewModel(
     private val onPreferencesChanged: (PreferencesState) -> Unit
 ) : AndroidViewModel(application) {
     constructor(application: Application) : this(
-        application, SpendlyPreferences(application), { state, preserve ->
+        application, SpendlyPreferences(application), { state, _ ->
             ensureNotificationChannels(application, state.language)
-            scheduleReminder(application, state, preserve)
+            scheduleReminder(application, state)
             if (!state.notificationsEnabled || !state.budgetAlerts) clearBudgetNotice(application)
         }, {}
     )

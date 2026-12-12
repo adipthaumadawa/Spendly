@@ -61,6 +61,10 @@ Returning immediately from Home reported `UNKNOWN` with zero `TotalTime` for bot
 
 Use mixed-order measurements on representative devices for first draw and usable first frame with an existing populated database. Profile scrolling and search frame timing, historical financial calculations, peak memory and PDF/CSV duration with dense report windows. Repeat with on-device OCR, real camera and microphone providers and a large receipt, then check cancellation and background recovery. Use device traces and battery statistics to quantify any change in wakeups or energy. This milestone did not measure physical-device performance or battery consumption.
 
+### M9.7.2 HONOR point-in-time sample
+
+On HONOR JDY-LX2 / Android 16 API 36 (720 × 1612, 320 dpi), with app data preserved, ADB `am start -W` after force-stop measured 2,295 ms `TotalTime` for a cold process launch. Returning the backgrounded task reported 207 ms `WaitTime` and `LaunchState: UNKNOWN` without `TotalTime`; this is only a task foregrounding sample, not a warm-start metric. A single `dumpsys meminfo` snapshot reported 114,811 KiB PSS and 196,632 KiB RSS. A single `top` sample after launch reported 0.0% app CPU. The device showed 30% battery and charging, 37.0 °C battery temperature, thermal status 0, and 44.7 °C CPU temperature. No baseline comparison, large synthetic history, export/OCR timing, sustained thermal sample, or battery-use interval was collected. This sample is descriptive only and does not supersede the emulator measurements above.
+
 ## Verification
 
 Debug and unsigned release build passed. All 59 JVM tests and all 63 connected tests passed. Debug lint reported 0 errors and 10 warnings. Connected coverage includes v1/v2 to v3 migrations, finance and reporting accuracy, application security, multilingual layouts, receipt and voice entry, Penny, PDF and CSV, notifications and reminders. Tasks ran with at most two Gradle workers and one emulator, which was shut down afterward.
