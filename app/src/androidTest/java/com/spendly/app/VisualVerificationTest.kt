@@ -153,6 +153,51 @@ class VisualVerificationTest {
     @Test fun accessibleNarrowSinhala() = verifyNarrowAccessibility(Language.Sinhala)
     @Test fun accessibleNarrowTamil() = verifyNarrowAccessibility(Language.Tamil)
 
+    @Test fun receiptControlsAreLocalizedAndReachableInEnglish() =
+        verifyReceiptControls(Language.English)
+
+    @Test fun receiptControlsAreLocalizedAndReachableInSinhala() =
+        verifyReceiptControls(Language.Sinhala)
+
+    @Test fun receiptControlsAreLocalizedAndReachableInTamil() =
+        verifyReceiptControls(Language.Tamil)
+
+    @Test fun voiceControlsAreLocalizedAndReachableInEnglish() = verifyVoiceControls(Language.English)
+    @Test fun voiceControlsAreLocalizedAndReachableInSinhala() = verifyVoiceControls(Language.Sinhala)
+    @Test fun voiceControlsAreLocalizedAndReachableInTamil() = verifyVoiceControls(Language.Tamil)
+
+    private fun verifyReceiptControls(language: Language) {
+        val resources = launch(language)
+        fun label(id: Int) = resources.getString(id)
+
+        awaitText(label(R.string.home))
+        compose.onNodeWithContentDescription(label(R.string.add)).performClick()
+        tap(label(R.string.scan))
+        val cameraLabel = label(R.string.receipt_camera)
+        val camera = compose.onNodeWithContentDescription(cameraLabel)
+            .assertIsDisplayed().assertHasClickAction()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        assertEquals(Role.Button, camera.fetchSemanticsNode().config[SemanticsProperties.Role])
+        val manual = compose.onNodeWithText(label(R.string.receipt_manual))
+            .performScrollTo().assertIsDisplayed().assertHasClickAction().assertHeightIsAtLeast(48.dp)
+        assertEquals(Role.Button, manual.fetchSemanticsNode().config[SemanticsProperties.Role])
+    }
+
+    private fun verifyVoiceControls(language: Language) {
+        val resources = launch(language)
+        fun label(id: Int) = resources.getString(id)
+        awaitText(label(R.string.home))
+        compose.onNodeWithContentDescription(label(R.string.add)).performClick()
+        tap(label(R.string.voice))
+        val microphone = compose.onNodeWithContentDescription(label(R.string.voice_start))
+            .assertIsDisplayed().assertHasClickAction()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        assertEquals(Role.Button, microphone.fetchSemanticsNode().config[SemanticsProperties.Role])
+        val textFallback = compose.onNodeWithText(label(R.string.voice_use_text))
+            .performScrollTo().assertIsDisplayed().assertHasClickAction().assertHeightIsAtLeast(48.dp)
+        assertEquals(Role.Button, textFallback.fetchSemanticsNode().config[SemanticsProperties.Role])
+    }
+
     private fun verifyNarrowAccessibility(language: Language) {
         seedVisualLedger()
         val resources = launch(language, narrow = true)

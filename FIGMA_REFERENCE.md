@@ -12,6 +12,10 @@ The editable `FINAL PROTOTYPE` page (`92:2219`) is the primary visual reference 
 - Activity has Reports to Folders, detail navigation, category filters, clear/reset search controls and a hidden search keyboard layer. Goals links to Budget, Streak, new goal, active goal details and completed goal details, with Created and Completed state controls. Profile includes language, text size and comfort controls and routes to Privacy, Notifications, Reminders, Help, Companion and Streak settings. Home has a separate Simple layout with Type amount, Speak, Write and Scan shortcuts.
 - The inventory includes authentication, permissions, assistant responses, streaks, and success/error frames. These are prototype states. Use the roadmap and requirements for implementation scope. Sample amounts, people, goals, notifications and save confirmations are illustrative.
 
+## M9.7.3 accessibility and usability cross-check
+
+Read-only review for the accessibility audit used the route frames listed in [ACCESSIBILITY_USABILITY_AUDIT.md](ACCESSIBILITY_USABILITY_AUDIT.md), including the English/Sinhala/Tamil main sections and Home, entry, report, Profile, Privacy and notification settings. The review treated interactions and sample values as prototype guidance, not production data. The prototype's Help, Tutorial, Support, and some account-oriented destinations are not represented as functional native routes; see the audit for the production-scope distinction. No Figma layer, artwork, text, or prototype connection was edited.
+
 ## Milestone 1 comparison before refinements
 
 This is a source-level Compose comparison against the Figma layers and the default English Home render. A running Android screenshot and device interaction pass were outside this audit.

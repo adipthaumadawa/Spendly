@@ -136,6 +136,7 @@ class SpendlyShellTest {
         click("Text")
         val sentence = compose.onNodeWithText("Expense description")
         sentence.performScrollTo().performTextInput("Bus fare 80 and 90")
+        closeSoftKeyboard()
         click("Continue")
         try {
             compose.waitUntil(10_000) { model.textIssue.value != null }

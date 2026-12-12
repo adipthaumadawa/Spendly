@@ -4,9 +4,11 @@
 
 This is a preparation guide for moderated usability sessions with Spendly. No participants have been recruited or observed and no usability outcomes, task times, satisfaction results, or SUS scores exist yet. Use [PHYSICAL_DEVICE_TESTING.md](PHYSICAL_DEVICE_TESTING.md) for the device checklist and [TESTING.md](TESTING.md) for automated verification. This plan is not a substitute for any institutional review or applicable research approval that may be required.
 
-Automated physical-device instrumentation is not a participant usability study. On 2026-12-10, the HONOR JDY-LX2 connected suite completed with 57/63 passing and six failures; see the physical-device report for exact cases. No manual participant task completion, satisfaction, SUS, camera, speech, biometric, notification, TalkBack, or Switch Access observations were collected.
+Automated physical-device instrumentation is not a participant usability study. The HONOR JDY-LX2 / Android 16 API 36 later completed the full connected suite at 63/63 with no failures or skips (M9.7.1); focused M9.7.2 classes also passed as recorded in `MANUAL_HARDWARE_TEST_REPORT.md`. These are software/instrumentation results, not participant outcomes.
 
-The 2026-12-11 test synchronization follow-up is awaiting device verification because ADB lists no connected phone. It provides no new participant observations or usability outcomes.
+On 2026-12-12, the owner reported selected TalkBack observations: Home focus order seemed clear; Add Expense fields and buttons were announced clearly; Reports chart and empty-state meaning were understandable. TalkBack was disabled afterward. These limited owner observations do not establish application-wide TalkBack conformance. ADB did not find Switch Access installed. Other tests, including participant task completion, satisfaction, SUS, and moderated usability sessions, have no results yet.
+
+M9.7.3 automated verification on the same HONOR device passed six localized receipt/voice semantic checks and three previously affected focused UI cases. The subsequent full 69-test run was **57 passed / 12 failed / 0 skipped**; failures report absent Compose hierarchies during waits, and no per-test logcat was collected. This is an unresolved instrumentation/device lifecycle issue, not participant usability evidence. See `ACCESSIBILITY_USABILITY_AUDIT.md` and `TESTING.md`.
 
 ## Session setup
 
@@ -53,6 +55,10 @@ All amounts and descriptions below are fictional test values. Adjust the languag
 | T12 | “Find the accessibility setting that makes text easier to read, and choose a larger size.” | Setting discovery, text readability and layout behavior. |
 | T13 | “Find the reminder settings and tell me what you expect a reminder to do.” | Preference clarity, notification permission expectations. Do not wait for a scheduled notification within the session unless separately planned. |
 | T14 | “Return to Home, leave the app, and reopen it. Tell me what you expect to still be there.” | Navigation, background restoration, expectation vs actual persistence. |
+| T15 | “Using only your screen reader, find and review a fictional expense, then explain the report chart and return to Home.” | Names/roles, traversal, chart summary, modal focus and focus return. Do not read or record actual financial information. |
+| T16 | “Use a keyboard or switch scanning to open Add Expense and reach the manual entry fallback.” | Focus order, activation affordance, scan grouping and target reachability. Run only with the participant’s preferred input method. |
+| T17 | “Choose a synthetic daily report, save a local PDF and CSV, and cancel the Android Sharesheet.” | Picker understanding, file success feedback, chooser cancellation, privacy expectations. Use only an isolated synthetic profile and local destinations. |
+| T18 | “With a disposable test profile locked and a fictional unsaved expense draft open, tap a scheduled Spendly reminder.” | Lock-before-content, request queuing, preservation of draft, return path after authentication. Never use the participant’s real financial account. |
 
 The facilitator may omit any permission-, biometric-, notification-, deletion-, or export-related task if the device/profile is not isolated or the participant does not agree. Never delete the participant's own data. A no-spend check-in or streak is optional; avoid wording that shames a missed day.
 
@@ -133,4 +139,4 @@ Close by explaining that prototype/design decisions may change and that Spendly 
 
 Use the observation form in this document or file a project issue with anonymized reproduction steps, build, device/API, locale, font scale, navigation/input mode, expected/actual behavior, severity, and evidence stripped of private data. Attach only synthetic screenshots/receipts from an isolated test profile, after checking that they contain no notifications, account details, serials, or other identifiers.
 
-Report actual participant count and sessions, task outcomes, SUS response count and scoring method, accessibility accommodations, missing/skipped tasks, and limitations. Keep unrun tasks marked “not run.” Do not invent participants, task times, quotes, SUS scores, completion rates, or observations. No usability data is available at preparation time.
+Report actual participant count and sessions, task outcomes, SUS response count and scoring method, accessibility accommodations, missing/skipped tasks, and limitations. Keep unrun tasks marked “not run.” Do not invent participants, task times, quotes, SUS scores, completion rates, or observations. No recruited-participant usability data is available; the limited owner TalkBack observations above must remain separate.

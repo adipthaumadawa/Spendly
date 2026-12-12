@@ -24,7 +24,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.spendly.app.R
@@ -79,7 +81,7 @@ internal fun ReceiptScanScreen(
                 } catch (_: SecurityException) {
                     scanner.sourceFailed(ReceiptScanError.Access)
                 }
-            }, enabled = ready, modifier = Modifier.size(64.dp), color = MaterialTheme.colorScheme.secondary,
+            }, enabled = ready, modifier = Modifier.size(64.dp).semantics { role = Role.Button }, color = MaterialTheme.colorScheme.secondary,
                 contentColor = MaterialTheme.colorScheme.onSecondary, shape = CircleShape) {
                 Box(contentAlignment = Alignment.Center) {
                     Image(painterResource(R.drawable.receipt_camera), cameraLabel, Modifier.size(32.dp))
@@ -101,7 +103,7 @@ internal fun ReceiptScanScreen(
                     scanner.sourceFailed(ReceiptScanError.Access)
                 }
             }
-        }, enabled = ready, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
+        }, enabled = ready, modifier = Modifier.fillMaxWidth().semantics { role = Role.Button }, shape = MaterialTheme.shapes.medium) {
             Box(Modifier.heightIn(min = 52.dp).padding(12.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(if (state.preview == null) R.string.receipt_gallery else R.string.receipt_replace))
             }

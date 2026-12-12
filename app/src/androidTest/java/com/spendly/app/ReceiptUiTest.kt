@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
@@ -146,6 +147,7 @@ class ReceiptUiTest {
         compose.onNodeWithText("Merchant or note (optional)").performScrollTo().performTextReplacement("Verified cafe")
         click("Edit amount")
         compose.onNodeWithText("Amount · LKR").performScrollTo().performTextReplacement("251.25")
+        closeSoftKeyboard()
         click("Continue")
         awaitText("Review expense")
         assertTrue(runBlocking { repository.records.first().isEmpty() })
