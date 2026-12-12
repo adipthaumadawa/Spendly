@@ -12,6 +12,17 @@ internal data class ReceiptInterpretation(
     val date: LocalDate?
 )
 
+/** A line recognized by ML Kit, with image-space bounds when the recognizer provides them. */
+internal data class ReceiptOcrLine(
+    val text: String,
+    val left: Int? = null,
+    val top: Int? = null,
+    val right: Int? = null,
+    val bottom: Int? = null
+) {
+    val hasBounds: Boolean get() = left != null && top != null && right != null && bottom != null
+}
+
 internal const val UNKNOWN_RECEIPT_DATE = Long.MIN_VALUE
 
 private val totalLabel = Regex(
@@ -31,16 +42,16 @@ private val nonMerchantHeader = Regex(
     RegexOption.IGNORE_CASE
 )
 
-internal fun interpretReceipt(text: String, today: LocalDate): ReceiptInterpretation {
+internal fun interpretReceipt(
+    text: String,
+    today: LocalDate,
+    ocrLines: List<ReceiptOcrLine>? = null
+): ReceiptInterpretation {
     val lines = text.lineSequence().map { line ->
         line.trim().replace(Regex("""[\t\p{Z}]+"""), " ")
     }.filter(String::isNotEmpty).take(400).toList()
-    val merchant = lines.take(5).takeWhile { !dateLabel.containsMatchIn(it) && dateToken.find(it)?.range?.first != 0 }
-        .firstOrNull { line ->
-            line.length in 3..100 && line.count(Char::isLetter) >= 3 &&
-                line.none(Char::isDigit) && !nonMerchantHeader.containsMatchIn(line) &&
-                !totalLabel.containsMatchIn(line)
-        }
+    val structuredLines = ocrLines.orEmpty().map { it.copy(text = it.text.trim().replace(Regex("""[\t\p{Z}]+"""), " ")) }
+    val merchant = extractMerchant(lines, structuredLines, hasOcrLines = ocrLines != null)
     val dates = lines.filter { dateLabel.containsMatchIn(it) || dateToken.find(it)?.range?.first == 0 }
         .flatMap { line -> dateToken.findAll(line).map { receiptDate(it, today) }.toList() }.distinct()
     val date = dates.singleOrNull()
@@ -55,8 +66,27 @@ internal fun interpretReceipt(text: String, today: LocalDate): ReceiptInterpreta
         val label = totalLabel.find(line) ?: return@forEachIndexed
         val tail = line.substring(label.range.last + 1).trimStart(' ', ':', '=')
         if (qualifier.containsMatchIn(tail)) return@forEachIndexed
-        val value = tail.ifBlank { lines.getOrNull(index + 1).orEmpty() }
-        val numbers = receiptAmounts(value)
+        val sameLineNumbers = receiptAmounts(tail)
+        val numbers = if (sameLineNumbers.isNotEmpty()) {
+            sameLineNumbers
+        } else {
+            val structuredLabel = structuredLines.firstOrNull {
+                it.text == line && it.hasBounds && totalLabel.containsMatchIn(it.text)
+            }
+            val associated = structuredLabel?.let { labelLine ->
+                structuredLines.asSequence()
+                    .filter { it !== labelLine && it.hasBounds && labelLine.hasBounds }
+                    .filter { isAmountOnly(it.text) && isToRightOnSameRow(labelLine, it) }
+                    .flatMap { receiptAmounts(it.text).asSequence() }
+                    .distinct()
+                    .toList()
+            }
+            when {
+                !associated.isNullOrEmpty() -> associated
+                structuredLabel != null -> emptyList()
+                else -> receiptAmounts(tail.ifBlank { lines.getOrNull(index + 1).orEmpty() })
+            }
+        }
         if (numbers.isEmpty()) invalid = true
         else candidates.addAll(numbers)
     }
@@ -67,6 +97,58 @@ internal fun interpretReceipt(text: String, today: LocalDate): ReceiptInterpreta
         else -> null
     }
     return ReceiptInterpretation(candidates.toList(), issue, merchant, date)
+}
+
+private fun extractMerchant(
+    lines: List<String>,
+    structuredLines: List<ReceiptOcrLine>,
+    hasOcrLines: Boolean
+): String? {
+    val positioned = structuredLines.filter { it.hasBounds }
+    if (positioned.isNotEmpty()) {
+        return positioned.sortedWith(compareBy<ReceiptOcrLine> { it.top }.thenBy { it.left })
+            .firstOrNull { candidate ->
+                isMerchantText(candidate.text) && positioned.none { amount ->
+                    isAmountOnly(amount.text) && isToRightOnSameRow(candidate, amount)
+                }
+            }?.text
+    }
+
+    // Production OCR always supplies line objects. Without bounds, do not promote a possibly
+    // separated product label to merchant; a missing suggestion can be corrected in Review.
+    if (hasOcrLines) return null
+    return lines.take(5).takeWhile { !dateLabel.containsMatchIn(it) && dateToken.find(it)?.range?.first != 0 }
+        .firstOrNull(::isMerchantText)
+}
+
+private fun isMerchantText(line: String): Boolean =
+    line.length in 3..100 && line.count(Char::isLetter) >= 3 &&
+        line.none(Char::isDigit) && !nonMerchantHeader.containsMatchIn(line) &&
+        !totalLabel.containsMatchIn(line) && !qualifier.containsMatchIn(line)
+
+private fun isAmountOnly(text: String): Boolean {
+    val cleaned = localCurrency.replace(text.replace('₨', ' '), " ").trim()
+    return cleaned.isNotEmpty() && receiptAmounts(text).isNotEmpty() &&
+        cleaned.split(' ').all { token ->
+            val ascii = token.map { it.digitToIntOrNull()?.digitToChar() ?: it }.joinToString("")
+            parseLkrNumber(if (ascii.endsWith("/-") && '.' !in ascii) ascii.removeSuffix("/-") else ascii) != null
+        }
+}
+
+private fun isToRightOnSameRow(label: ReceiptOcrLine, amount: ReceiptOcrLine): Boolean {
+    label.left ?: return false
+    val labelTop = label.top ?: return false
+    val labelRight = label.right ?: return false
+    val labelBottom = label.bottom ?: return false
+    val amountLeft = amount.left ?: return false
+    val amountTop = amount.top ?: return false
+    val amountBottom = amount.bottom ?: return false
+    val labelHeight = (labelBottom - labelTop).coerceAtLeast(1)
+    val amountHeight = (amountBottom - amountTop).coerceAtLeast(1)
+    val centerDistance = kotlin.math.abs((labelTop + labelBottom) - (amountTop + amountBottom))
+    val rowTolerance = maxOf(labelHeight, amountHeight) * 2
+    val horizontalTolerance = maxOf(labelHeight, amountHeight) / 2
+    return amountLeft >= labelRight - horizontalTolerance && centerDistance <= rowTolerance
 }
 
 private fun receiptAmounts(value: String): List<Long> {

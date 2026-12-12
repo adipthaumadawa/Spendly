@@ -141,6 +141,7 @@ class ReceiptUiTest {
         click("Review receipt expense")
         awaitText("Review expense")
         assertTrue(runBlocking { repository.records.first().isEmpty() })
+        assertEquals("SAMPLE CAFE", model.draft.value?.note)
         click("Suggested category: Food · Use suggestion")
         compose.onNodeWithText("Merchant or note (optional)").performScrollTo().performTextReplacement("Verified cafe")
         click("Edit amount")

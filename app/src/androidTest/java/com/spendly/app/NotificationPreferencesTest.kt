@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
@@ -24,6 +25,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NotificationPreferencesTest {
+    private fun activeReminderCount(): Int {
+        val descriptor = InstrumentationRegistry.getInstrumentation().uiAutomation
+            .executeShellCommand("dumpsys alarm")
+        val dump = ParcelFileDescriptor.AutoCloseInputStream(descriptor).bufferedReader().use { it.readText() }
+        // Exclude removal history: PendingIntent tokens can remain there after an alarm is canceled.
+        val active = dump.substringAfter("pending alarms:", "").substringBefore("Removal history:")
+        return active.windowed(DAILY_REMINDER.length).count { it == DAILY_REMINDER }
+    }
+
     @Test
     fun androidAlarmIdentityIsReusedAndNotificationUsesTheSelectedLanguage() {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -51,10 +61,18 @@ class NotificationPreferencesTest {
             }
             scheduleReminder(context, enabled)
             val first = checkNotNull(alarm())
+            assertEquals(1, activeReminderCount())
             scheduleReminder(context, enabled.copy(reminderMinute = 35))
             assertEquals(first, alarm())
-            scheduleReminder(context, enabled, preserveExisting = true)
+            assertEquals(1, activeReminderCount())
+            // Cancel only the alarm, leaving the PendingIntent token behind as can happen
+            // after external cancellation. Startup reconciliation must schedule it again.
+            context.getSystemService(android.app.AlarmManager::class.java).cancel(first)
+            assertNotNull(alarm())
+            assertEquals(0, activeReminderCount())
+            scheduleReminder(context, enabled)
             assertEquals(first, alarm())
+            assertEquals(1, activeReminderCount())
             postNotice(context, Language.Tamil, NoticeKind.Daily)
             val deadline = android.os.SystemClock.elapsedRealtime() + 4_000
             while (manager.activeNotifications.none { it.id == 1 } &&

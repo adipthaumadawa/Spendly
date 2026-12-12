@@ -16,21 +16,26 @@ import kotlinx.coroutines.launch
 internal const val OPEN_ADD = "com.spendly.app.OPEN_ADD"
 internal const val DAILY_REMINDER = "com.spendly.app.DAILY_REMINDER"
 
-internal fun scheduleReminder(context: Context, preferences: PreferencesState, preserveExisting: Boolean = false) {
+internal fun scheduleReminder(context: Context, preferences: PreferencesState) {
     val alarms = context.getSystemService(AlarmManager::class.java)
     val intent = Intent(context, ReminderReceiver::class.java).setAction(DAILY_REMINDER)
     val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
-    val previous = PendingIntent.getBroadcast(context, 0, intent, flags or PendingIntent.FLAG_NO_CREATE)
-    // Cancel the reusable PendingIntent left by earlier versions when upgrading.
-    PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE)
-        ?.let { alarms.cancel(it); it.cancel() }
+    val existing = PendingIntent.getBroadcast(context, 0, intent,
+        flags or PendingIntent.FLAG_NO_CREATE)
+    val legacy = PendingIntent.getBroadcast(context, 0, intent,
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE)
     if (!preferences.reminderEnabled || !notificationAvailable(context, preferences, NoticeKind.Daily)) {
-        previous?.let { alarms.cancel(it); it.cancel() }
+        listOfNotNull(existing, legacy).distinct().forEach { alarms.cancel(it); it.cancel() }
         context.getSystemService(android.app.NotificationManager::class.java).cancel(1)
         return
     }
-    if (preserveExisting && previous != null) return
-    val pending = previous ?: PendingIntent.getBroadcast(context, 0, intent, flags)
+    // Reconcile on every preference collection/foreground refresh. A PendingIntent can
+    // outlive a cancelled alarm, so always call set even when the token already exists.
+    if (legacy != null && legacy != existing) {
+        alarms.cancel(legacy)
+        legacy.cancel()
+    }
+    val pending = existing ?: PendingIntent.getBroadcast(context, 0, intent, flags)
     val next = nextReminder(ZonedDateTime.now(), LocalTime.of(preferences.reminderHour, preferences.reminderMinute))
     alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toInstant().toEpochMilli(), pending)
 }

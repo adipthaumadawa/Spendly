@@ -10,6 +10,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.spendly.app.domain.ledger.ReceiptInterpretation
+import com.spendly.app.domain.ledger.ReceiptOcrLine
 import com.spendly.app.domain.ledger.interpretReceipt
 import java.io.File
 import java.io.IOException
@@ -143,12 +144,12 @@ internal class ReceiptScanner(
         _state.value = ReceiptScanState(preview = bitmap, busy = true)
         work = scope.launch {
             try {
-                val text = withContext(Dispatchers.Default) { recognizeReceiptText(bitmap) }
-                if (text.isBlank()) {
+                val recognized = withContext(Dispatchers.Default) { recognizeReceiptText(bitmap) }
+                if (recognized.text.isBlank()) {
                     _state.value = ReceiptScanState(preview = bitmap, error = ReceiptScanError.Unreadable)
                 } else {
-                    val result = interpretReceipt(text, today)
-                    _state.value = ReceiptScanState(preview = bitmap, recognizedText = text, result = result,
+                    val result = interpretReceipt(recognized.text, today, recognized.lines)
+                    _state.value = ReceiptScanState(preview = bitmap, recognizedText = recognized.text, result = result,
                         chosenTotal = result.totals.singleOrNull().takeIf { result.totalIssue == null })
                 }
             } catch (error: Exception) {
@@ -198,12 +199,24 @@ internal class ReceiptScanner(
     }
 }
 
-private suspend fun recognizeReceiptText(bitmap: Bitmap): String = suspendCancellableCoroutine { continuation ->
+private data class RecognizedReceiptText(val text: String, val lines: List<ReceiptOcrLine>)
+
+private suspend fun recognizeReceiptText(bitmap: Bitmap): RecognizedReceiptText = suspendCancellableCoroutine { continuation ->
     val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     try {
         recognizer.process(InputImage.fromBitmap(bitmap, 0)).addOnCompleteListener { task ->
             try {
-                if (task.isSuccessful) continuation.resume(task.result.text)
+                if (task.isSuccessful) {
+                    val result = task.result
+                    val lines = result.textBlocks.flatMap { block ->
+                        block.lines.map { line ->
+                            val bounds = line.boundingBox
+                            if (bounds == null) ReceiptOcrLine(line.text)
+                            else ReceiptOcrLine(line.text, bounds.left, bounds.top, bounds.right, bounds.bottom)
+                        }
+                    }
+                    continuation.resume(RecognizedReceiptText(result.text, lines))
+                }
                 else continuation.resumeWithException(task.exception ?: IOException("Receipt recognition failed"))
             } finally {
                 recognizer.close()

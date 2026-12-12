@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-This document records Milestone 9.7.1 automated physical-device verification on the HONOR JDY-LX2 and remaining manual work. The latest full connected suite passed 63/63 tests on the phone, and the debug installation remained installed and launched successfully afterward. No human usability session or permission-sensitive physical feature test has been performed. The current test install is retained by the connected-test configuration.
+This document records Milestone 9.7.1 automated physical-device verification and ongoing Milestone 9.7.2 hardware/functionality checks on the HONOR JDY-LX2. The full 63/63 connected suite passed during 9.7.1. Subsequent focused 9.7.2 connected classes passed 3/3 receipt UI tests, 2/2 reminder tests and 5/5 export tests. Physical camera/OCR, app authentication, reminder delivery, offline paths, locale smoke checks, selected TalkBack routes, PDF and empty CSV export have also been observed as described below. Some tests remain blocked or inconclusive; no human usability session has been run. The current test install is retained by the connected-test configuration.
 
 Use synthetic financial entries only. The owner explicitly authorized a fresh installation for this test session because Spendly was already absent after the earlier instrumentation run. No `pm clear`, factory reset, or unrelated-data deletion was performed. For future participant testing, use an isolated test profile/device and do not replace a production installation. The app has no production signing credentials in this workflow; the available APK is debug signed.
 
@@ -185,3 +185,83 @@ The device was subsequently reconnected and authorized; the following section su
 - Latest instrumentation source compiled and final-tree Android lint passed with 0 errors and 10 warnings. Debug assembly and 59 JVM tests passed before the final test-only edits; production application source remained unchanged.
 
 Outstanding: obtain a reliable per-test device log capture; isolate cryptographic PIN timing if needed; and perform camera/OCR, live speech, enrolled-biometric, actual notification, TalkBack/Switch Access and participant usability checks. Human-testing guidance remains in `USABILITY_TEST_PLAN.md`.
+
+## Milestone 9.7.2 progress — synthetic receipt OCR — 2026-12-11
+
+### Device and install
+
+- Reconnected HONOR JDY-LX2, Android 16/API 36, 720 × 1612. ADB authorization is `device`. The Ubuntu user is in `plugdev` and the active USB node has a user ACL. The device serial is intentionally omitted.
+- Existing `com.spendly.app` version 1.0 (versionCode 1, min SDK 24, target SDK 36) was installed before the OCR fix. The rebuilt debug APK was verified as the Android debug-signed package and installed with `adb install -r`; installation succeeded without uninstalling or clearing app data. Spendly cold-launched successfully afterward (ActivityManager `TotalTime` 2,303 ms). This is a single launch observation, not a benchmark.
+
+### Camera and receipt OCR
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Open camera from receipt entry | Pass, owner observation | Android camera preview opened; no Spendly camera permission prompt appeared. The implementation uses `TakePicture` with a temporary FileProvider URI grant and does not declare `CAMERA`; this is consistent with delegating camera access to the camera app. The app's CAMERA AppOp remained `ignore`. |
+| Cancel camera capture | Pass, owner observation + app-cache check | Owner cancelled in the camera app and returned to Spendly without a preview; no save was attempted. A subsequent app-owned `cache/receipt-camera` listing was empty. |
+| Capture synthetic receipt and display preview | Pass, owner observation | Capture returned to Spendly and the preview was readable. No real receipt or personal data was used. |
+| Rotate receipt preview | Pass, owner observation | With the synthetic receipt preview open, the owner rotated between portrait and landscape; the preview remained visible and usable, with no reported clipping or crash. |
+| Retake then cancel | Pass, owner observation + app-cache check | Retake reopened the camera. After Back, the previous receipt preview remained visible and the app-owned receipt cache was empty. Keeping the previous preview when replacement capture is cancelled avoids discarding the existing usable result. |
+| OCR text recognition before correction | Pass, owner observation | Merchant, item names, labels and numeric amounts were visible in recognized text. |
+| Automatic total before correction | **Fail** | The expected LKR 340.00 was not extracted; Spendly showed “No labelled total was found. Take a clearer photo or enter the total manually.” No amount was saved. |
+| Automatic total after correction | Pass, owner observation | On the rebuilt app, OCR showed merchant `TEST MART` and total LKR 340.00 with no OCR error or ambiguity warning. No transaction was saved. |
+| Temporary camera image cleanup | Pass, technical check | After recognition and again after camera cancellation, `run-as com.spendly.app ls -A cache/receipt-camera` returned no files. |
+
+### Defect and correction
+
+Finding **M9.7.2-R1 (Medium)**: ML Kit's flattened `result.text` was passed to a parser that associated a total label only with text on the same line or the next text line. This failed on the observed receipt because the label and right-hand amount column were separated in recognized output. The receipt was safely left unresolved rather than assigned a guessed amount.
+
+OCR now passes ML Kit line text and bounding boxes to the pure receipt interpreter. For a separated total, it associates numeric-only lines only when the amount is to the right of a recognized total label and on the same visual row. Multiple aligned values remain ambiguous; distant values are not used. Existing same-line/adjacent-line handling remains for OCR results without usable geometry. Manual correction and explicit transaction confirmation are unchanged.
+
+### Verification
+
+- `:app:testDebugUnitTest --tests com.spendly.app.domain.ledger.ReceiptInterpretationTest --offline --no-daemon --no-parallel --max-workers=2`: **11 tests, 0 failures, 0 errors, 0 skipped**.
+- `:app:assembleDebug --offline --no-daemon --no-parallel --max-workers=2`: **BUILD SUCCESSFUL**.
+- Full JVM suite after the correction: **64 tests, 0 failures, 0 errors, 0 skipped**. Android lint completed successfully with **0 errors and 10 warnings**.
+- Updated APK install and application launch succeeded on the HONOR device. The physical two-column receipt retest passed from the owner's observation. No screenshot, camera image, OCR transcript, or device log was retained in the repository.
+
+Still not tested at this point in the receipt correction follow-up: denial behavior inside the system camera app, additional synthetic ambiguity/currency receipts on device, speech recognition, biometric hardware, notifications, external report viewers, accessibility hardware, performance sampling, and human usability. Later hardware results are recorded in the sections below.
+
+### Voice permission and device model check
+
+The owner observed the Android microphone permission prompt only after tapping the voice microphone and granted the one-time permission. ADB showed `RECORD_AUDIO` granted with foreground app-op. The app then displayed: “The offline speech model or this language is not installed. Check your device speech settings or use text.” Android recognition services are present, but this does not prove an offline model for the active language is installed. No speech phrase was spoken. Voice recognition remains blocked/unverified for the active language; the owner tapped Use text and confirmed manual text entry opened without saving an expense.
+
+### PIN protection on hardware
+
+The owner confirmed PIN protection was disabled before testing, then created a temporary Spendly-only PIN without disclosing it. Lock now followed by the correct PIN unlocked the app. One and two incorrect PIN attempts were rejected without delay; the third was rejected and an approximately five-second wait was enforced. The correct temporary PIN unlocked Spendly after the wait. The owner reported biometric setup and unlock succeeded through Android's system prompt. Cancelling the biometric prompt left the app locked; the PIN fallback then unlocked it. The selected inactivity timeout was one minute; after about 70 seconds in the background, returning from Recents showed the lock screen before app content. ADB force-stopped and relaunched Spendly without clearing data, and the owner reported the lock screen appeared before financial content. The owner then restored the original PIN-off/biometrics-off setting. No PIN or biometric information was recorded. Notification-tap entry while locked remains untested.
+
+### Daily reminder delivery — 2026-12-12
+
+The owner confirmed Android notification permission, the Spendly master switch, daily reminder preference, and the daily channel were enabled. The saved reminder time was originally 8:00 PM. For a controlled check, it was temporarily changed to 9:25 AM, toggled off/on, then saved at 9:35 AM. ADB showed one active `RTC_WAKEUP` alarm targeted at 9:35 Asia/Colombo. ADB observed the posted daily notification at 9:35:27. The owner found it in the notification shade and saw an app-icon badge, but no heads-up banner. Delivery and notification-shade presence passed; banner presentation was not observed. The owner attempted to tap it for the locked-route test, but reported it had disappeared before the tap. No navigation/authentication result was observed; that test is blocked. The owner restored the original enabled 8:00 PM preference, and ADB confirmed one active alarm for 2026-12-12 20:00 Asia/Colombo.
+
+The connected notification regression now tests a stale PendingIntent after its AlarmManager entry is canceled. Final focused class result: **2/2 passed**. A first implementation attempt failed its stable PendingIntent identity assertion; the correction now reuses the existing token and reschedules it. After test cleanup, a cold app launch restored one active 20:00 alarm. The test runner reported it could not retrieve logcat for either test; test outcomes came from instrumentation reports.
+
+### Offline core paths — 2026-12-12
+
+With Wi-Fi off and ADB-confirmed `Active default network: none`, the owner tested text expense parsing offline. “Offline test bus fare 80” produced LKR 80.00 and recommended Transport without selecting it. The owner explicitly selected Transport, supplied the unique note `OFFLINE M9.7.2 TEST`, checked today's date, and saved once. After a data-preserving app process restart, the exact synthetic expense appeared in Activity and was then deleted. Reports, Budget, and Savings screens opened without a network error or crash. Penny answered “How much did I spend this month?” offline; the owner observed it created no transaction. Add Income saved directly from its editable form, without a separate second review screen; the owner found and deleted the unique `OFFLINE INCOME DRAFT TEST` income. Mobile data was restored to enabled, Wi-Fi remained off, airplane mode remained off, and ADB confirmed an active default network. The added income was not characterized as a defect: source flow routes income directly from the editable form to save.
+
+### Locale rendering check — 2026-12-12
+
+The original Spendly language was English. The owner temporarily switched to Sinhala and Tamil, checked Home and Add Expense, and reported labels rendered without missing glyphs or clipping. The owner restored English and confirmed it returned. This was an owner observation on these screens only; dialogs, long translations, reports, and every route were not verified visually in this pass.
+
+### Large text smoke check — 2026-12-12
+
+The owner reported Home and Add Expense remained readable without clipping or overlap after changing Spendly's in-app text-size preference from its original Small setting to Large, then restored Small. This checks only those two screens. ADB reported Android system `font_scale=1.0`; increased system font scaling and other routes remain unverified.
+
+ADB first reported TalkBack disabled; after the owner enabled it, ADB confirmed the TalkBack service registered. The owner swiped through Home and reported focus order seemed clear, then checked Add Expense and reported its fields and buttons were announced clearly. On Reports, the owner reported the chart/empty-state meaning was announced clearly. Other routes remain unverified. TalkBack was restored to off, confirmed by ADB. ADB package inventory contained no Switch Access service; Switch Access remains untested/unavailable in the current device setup.
+
+### PDF export — 2026-12-12
+
+The first WPS format error was for a zero-byte picker placeholder; the owner had not yet tapped Spendly's separate **Save to selected file** action. On the completed save to top-level local Downloads, the owner observed **Report saved**. ADB retrieved `Spendly-calendar-2026-12-12.pdf` only to `/tmp` for structural inspection: 91,979 bytes, PDF 1.4, one A4 page; `qpdf --check` found no syntax or stream-encoding errors, and `pdfinfo` parsed it. The owner opened this verified file in WPS successfully. No report contents were displayed to the assistant or shared. CSV output, Sharesheet, cancellation, and hidden-amount restrictions remain unverified.
+
+The owner then explicitly selected CSV and completed Spendly's **Save to selected file** action to top-level local Downloads. ADB retrieved the named file only to `/tmp`; it was 69 bytes, UTF-8 with BOM and CRLF, and parsed as one five-column header row for an empty calendar report. The owner opened it in WPS and reported it appeared as a table. A focused `ReportExportFilesTest` run later passed **5/5** on the HONOR, including synthetic CSV formula-neutralization, PDF pagination/multilingual text, SAF deferred-write and interruption coverage. Gradle could not retrieve logcat for 0/5 test cases.
+
+For the populated CSV follow-up, the owner reported **Report saved** and that Files lists `Spendly-populated-2026-12-12.csv` at 110 bytes in the on-device Downloads root. ADB and the local Downloads document picker did not locate that exact file. A read-only database probe found no transaction matching the expected unique LKR 1.23 test marker, so it is not established that the intended synthetic row was included in the report. The file was not opened in WPS; physical row and formula-literal handling remain **inconclusive**. Do not treat this as a confirmed export defect. No report was shared. Automated formula-neutralization coverage passed in the focused connected export test class, but does not validate this inaccessible file.
+
+### Merchant-to-review correction follow-up — 2026-12-11
+
+The owner subsequently reported that the Review form contained `Tea` instead of the expected `TEST MART`, while LKR 340.00 remained correct. No transaction had yet been saved at that point. The Figma Review frame (92:2621) has `Note (optional)` rather than a distinct merchant field. Spendly's receipt-specific `Merchant or note (optional)` label and prefill of an extracted merchant into that editable note are intentional; the false `Tea` merchant was not.
+
+The merchant parser previously selected the first plausible line in flattened OCR text. It now prefers the highest plausible positioned header line and rejects a candidate that shares a visual row with a numeric price. If line bounds are missing, it leaves the merchant suggestion empty. Regression cases prove `TEST MART` wins over a flattened leading `Tea` item and that a priced item alone is not promoted.
+
+Post-fix verification: focused receipt parser tests **13/13 passed**; complete JVM suite **66/66 passed**; `ReceiptUiTest` **3/3 passed** on the HONOR, including merchant-to-review-note mapping; lint **0 errors / 10 warnings**; debug APK assembly, `adb install -r`, and cold launch passed. This focused integration run is not a full 63-test connected regression run. The owner retested physical OCR on the rebuilt APK and observed **TEST MART, LKR 340.00, no warning**, then confirmed the editable Review form shows **TEST MART** and **LKR 340.00**. The synthetic receipt had no date; Spendly required a date and the owner manually selected today. The owner explicitly saved the uniquely marked synthetic LKR 340.00 expense and confirmed its deletion afterward. The owner also cancelled a subsequent camera capture and returned without a preview; the app receipt cache was empty afterward.
