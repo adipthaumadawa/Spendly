@@ -32,7 +32,7 @@ The two-worker offline verification command completed successfully:
 ./gradlew :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:lintDebug --no-daemon --max-workers=2 --no-parallel --console=plain --offline
 ```
 
-Debug APK size was 61,805,588 bytes; unsigned release APK size was 55,718,809 bytes. Both are generated local build outputs and are excluded from Git. Full physical connected Android testing passed 70/70 on HONOR JDY-LX2 / Android 16 API 36. The latest hosted workflow result is recorded in `CI_CD.md` after PR execution; hosted emulator tests remain opt-in.
+Debug APK size was 61,805,588 bytes; unsigned release APK size was 55,718,809 bytes. Both are generated local build outputs and are excluded from Git. Full physical connected Android testing passed 70/70 on HONOR JDY-LX2 / Android 16 API 36. Hosted PR #14 run 49071317973 passed wrapper validation, debug/unsigned-release builds, 66 JVM tests and lint (0 errors / 18 warnings); its debug APK and test/lint report artifacts uploaded successfully with five-day retention. Hosted connected emulator tests remained skipped by policy. Details are in `CI_CD.md`.
 
 ## Release blockers before stable 1.0
 

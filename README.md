@@ -98,7 +98,7 @@ Milestone 9.5 scopes budget-notification queries, moves ledger work off the UI t
 
 ## Continuous integration
 
-GitHub Actions verifies debug and unsigned release builds, JVM tests and Android lint. Hosted CI for M9.7.3 passed debug/release, 66 JVM tests, and lint; hosted connected testing remains opt-in. The M9.7.4 local full connected suite passed 70/70 on the physical HONOR; hosted CI for the final-regression branch is pending PR checks. Manual device and human usability checks remain outstanding. See [CI_CD.md](CI_CD.md), [PHYSICAL_DEVICE_TESTING.md](PHYSICAL_DEVICE_TESTING.md), and [USABILITY_TEST_PLAN.md](USABILITY_TEST_PLAN.md).
+GitHub Actions verifies debug and unsigned release builds, JVM tests and Android lint. Hosted run 49071317973 for Milestone 9.7.4 passed build, 66 JVM tests and lint (0 errors / 18 warnings); hosted connected testing was skipped by the opt-in policy. The local full connected suite passed 70/70 on the physical HONOR. Manual device and human usability checks remain outstanding. See [CI_CD.md](CI_CD.md), [PHYSICAL_DEVICE_TESTING.md](PHYSICAL_DEVICE_TESTING.md), and [USABILITY_TEST_PLAN.md](USABILITY_TEST_PLAN.md).
 
 ### Physical-device verification status
 

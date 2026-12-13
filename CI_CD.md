@@ -75,6 +75,14 @@ Run [48999528907](https://github.com/adipthaumadawa/Spendly/actions/runs/4899952
 - `spendly-debug-apk` uploaded at **61,521,121 bytes**; `android-build-reports` uploaded at **68,258 bytes**. Both use the workflow's five-day retention. I inspected the report artifact from a temporary directory outside the repository.
 - The connected Android job was skipped by the opt-in workflow policy. The subsequent local physical connected rerun passed **69/69**; see [TESTING.md](TESTING.md) and [ACCESSIBILITY_USABILITY_AUDIT.md](ACCESSIBILITY_USABILITY_AUDIT.md).
 
-## Milestone 9.7.4 local regression verification
+## Milestone 9.7.4 verification — PR #14
 
-On 2026-12-13, local two-worker offline verification passed debug and unsigned release APK builds, **66/66 JVM tests**, and lint (**0 errors / 17 warnings**). The full HONOR physical connected suite passed **70/70**; the opt-in hosted connected suite was not dispatched. The final local lint report no longer contains the two PDF Canvas `UseKtx` findings after replacing manual save/restore with scoped AndroidX extensions. Current hosted verification for the final-regression feature branch is pending PR execution and will be recorded here after it completes. No emulator was launched and no CI billing configuration was changed.
+Hosted run [49071317973](https://github.com/adipthaumadawa/Spendly/actions/runs/49071317973) completed successfully for commit `5b8016a7df107e2fc02b511ba217f03d365d038f` on Ubuntu 24.04. The workflow took about **8 minutes 6 seconds**; the build/JVM/lint job took **8 minutes 3 seconds**.
+
+- Gradle wrapper validation, debug APK, unsigned release APK, JVM tests and Android lint all passed.
+- The uploaded XML test reports contain **66 JVM tests, 0 failures, 0 errors and 0 skipped**.
+- Hosted lint reported **0 errors / 18 warnings**. The inspected lint report lists platform Exif API suggestions, the target SDK suggestion, available newer Gradle/AGP/dependency/plugin versions and four plural-resource candidates. The corresponding local offline run reported **0 errors / 17 warnings**. The one-count difference is in version-availability diagnostics produced with runner metadata; neither run reported an error, and no warning was suppressed or dependency upgraded.
+- `spendly-debug-apk` uploaded at **61,521,121 bytes** and `android-build-reports` at **66,081 bytes**. Both expire after five days. The reports archive contains 16 XML files: 15 JVM test suites plus lint XML; their JVM totals were independently parsed as 66/0/0/0.
+- The connected Android job was **skipped by the opt-in policy**. The separate local HONOR JDY-LX2 / Android 16 API 36 connected run passed **70/70**; this is not hosted emulator verification.
+
+Local two-worker offline verification passed debug and unsigned release APK builds, 66/66 JVM tests and lint (0 errors / 17 warnings). The PDF Canvas `UseKtx` findings were addressed with scoped AndroidX helpers. No emulator was launched and no CI billing configuration was changed.

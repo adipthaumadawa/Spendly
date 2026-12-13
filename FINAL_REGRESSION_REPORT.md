@@ -66,7 +66,9 @@ The 100-, 2,000-, and 12,000-row synthetic `PerformanceRegressionTest` passed, c
 | Focused formerly failing `VisualVerificationTest` | 1/1 passed before destination-wait correction; covered by final 70/70 after correction |
 | `PerformanceRegressionTest` | 1/1 passed after the full suite; synthetic workload assertions passed |
 
-The standalone lint warnings are two Android platform-vs-AndroidX Exif suggestions, one target SDK suggestion, four plural-resource candidates, and dependency/plugin version-availability suggestions. The two `UseKtx` warnings were fixed. Target SDK 36 and current tested dependency versions were retained; dependency upgrades were not justified by this audit. No warning was suppressed. Hosted CI for this feature branch is pending in `CI_CD.md` until the PR workflow completes.
+The standalone lint warnings are two Android platform-vs-AndroidX Exif suggestions, one target SDK suggestion, four plural-resource candidates, and dependency/plugin version-availability suggestions. The two `UseKtx` warnings were fixed. Target SDK 36 and current tested dependency versions were retained; dependency upgrades were not justified by this audit. No warning was suppressed. Hosted verification is recorded below and in `CI_CD.md`.
+
+Hosted run [49071317973](https://github.com/adipthaumadawa/Spendly/actions/runs/49071317973) passed for commit `5b8016a7df107e2fc02b511ba217f03d365d038f`: wrapper validation, debug and unsigned release assembly, **66/66 JVM tests**, lint (**0 errors / 18 warnings**), and artifact uploads. The workflow took about 8m06s; the build job took 8m03s. The reports artifact was 66,081 bytes and its XML contains 66 JVM tests with zero failures/errors/skips; the debug APK artifact was 61,521,121 bytes. Hosted connected testing was skipped by the opt-in policy. Local offline lint reported 17 warnings; hosted metadata reported one additional version-availability warning. No warning suppression or dependency upgrade was made.
 
 ## Release readiness and remaining human checks
 
