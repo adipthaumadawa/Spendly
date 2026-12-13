@@ -8,7 +8,7 @@ Automated physical-device instrumentation is not a participant usability study. 
 
 On 2026-12-12, the owner reported selected TalkBack observations: Home focus order seemed clear; Add Expense fields and buttons were announced clearly; Reports chart and empty-state meaning were understandable. TalkBack was disabled afterward. These limited owner observations do not establish application-wide TalkBack conformance. ADB did not find Switch Access installed. Other tests, including participant task completion, satisfaction, SUS, and moderated usability sessions, have no results yet.
 
-M9.7.3 automated verification on the same HONOR device passed six localized receipt/voice semantic checks and three previously affected focused UI cases. The subsequent full 69-test run was **57 passed / 12 failed / 0 skipped**; failures report absent Compose hierarchies during waits, and no per-test logcat was collected. This is an unresolved instrumentation/device lifecycle issue, not participant usability evidence. See `ACCESSIBILITY_USABILITY_AUDIT.md` and `TESTING.md`.
+M9.7.3 automated verification on the same HONOR device passed six localized receipt/voice semantic checks, the 13-test onboarding class (13/13), and the previously affected receipt case (1/1). An initial full run had 12 absent-hierarchy failures and no per-test logcat; the subsequent full suite passed **69/69, 0 failures, 0 skipped**. The original trigger remains unconfirmed. These are instrumentation results, not participant usability evidence. See `ACCESSIBILITY_USABILITY_AUDIT.md` and `TESTING.md`.
 
 ## Session setup
 
