@@ -257,16 +257,22 @@ class VisualVerificationTest {
         seedVisualLedger()
         val resources = launch(language)
         val locale = Locale.forLanguageTag(language.tag)
+        fun label(id: Int) = resources.getString(id)
         val balance = resources.getString(R.string.allowance_value,
             formatMinor(BigInteger("864197532086419754"), locale))
         awaitText(balance)
         assertGroupedText(hasText(balance), balance, locale)
         capture("populated-home-${language.tag}")
 
-        compose.onNodeWithText(resources.getString(R.string.activity)).performClick()
-        tap(resources.getString(R.string.reports))
-        tap(resources.getString(R.string.report_daily))
-        tap(resources.getString(R.string.current_period))
+        compose.onNodeWithText(label(R.string.activity)).performClick()
+        awaitText(note)
+        tap(label(R.string.reports))
+        awaitText(label(R.string.report_folders))
+        awaitText(label(R.string.report_folder_help))
+        tap(label(R.string.report_daily))
+        awaitText(label(R.string.current_period))
+        tap(label(R.string.current_period))
+        awaitText(label(R.string.average_daily_spending))
         assertReportAverage(resources, language)
     }
 

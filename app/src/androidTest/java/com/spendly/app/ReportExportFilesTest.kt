@@ -130,6 +130,45 @@ class ReportExportFilesTest {
     }
 
     @Test
+    fun populatedCsvFileContainsSyntheticRowsExactAmountsAndOptionalFormulaSafeNotes() = runBlocking {
+        val records = listOf(
+            LedgerRecord("synthetic-expense", TransactionKind.Expense, 12_525, today.toEpochDay(),
+                "preset:food", null, "Synthetic lunch", PaymentMethod.Cash, EntrySource.Keypad, 1, 1),
+            LedgerRecord("synthetic-income", TransactionKind.Income, 30_000, today.toEpochDay(),
+                null, IncomeSource.Salary, "Synthetic salary", null, EntrySource.Keypad, 2, 2),
+            LedgerRecord("synthetic-formula-note", TransactionKind.Expense, 500, today.toEpochDay(),
+                "preset:food", null, "\t=2+2", PaymentMethod.Cash, EntrySource.Keypad, 3, 3)
+        )
+        val report = prepareExport(query, today, records, PlanningContent(loaded = true))!!
+        assertEquals(java.math.BigInteger("13025"), report.totals!!.expenses)
+        assertEquals(java.math.BigInteger("30000"), report.totals.income)
+        assertEquals(3, report.ledgerRows.size)
+        val localized = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
+            setLocale(Locale.ENGLISH)
+        })
+        val labels = ExportLabels(localized, emptyList())
+        val included = generateExport(context, report, labels, ExportFormat.Csv, true) {}
+        val excluded = generateExport(context, report, labels, ExportFormat.Csv, false) {}
+        try {
+            val withNotes = included.readBytes().toString(Charsets.UTF_8)
+            val withoutNotes = excluded.readBytes().toString(Charsets.UTF_8)
+            assertTrue(withNotes.startsWith("\uFEFF"))
+            assertTrue(withNotes.contains("Synthetic lunch"))
+            assertTrue(withNotes.contains("Synthetic salary"))
+            assertTrue(withNotes.contains(",125.25,"))
+            assertTrue(withNotes.contains(",300.00,"))
+            assertTrue(withNotes.contains(",5.00,"))
+            assertTrue(withNotes.contains("\"'\t=2+2\""))
+            assertFalse(withoutNotes.contains("Synthetic lunch"))
+            assertFalse(withoutNotes.contains("=2+2"))
+            assertEquals(4, withNotes.split("\r\n").count { it.isNotEmpty() })
+        } finally {
+            included.delete()
+            excluded.delete()
+        }
+    }
+
+    @Test
     fun savingsCsvKeepsGoalTotalsOutOfTheTransferAmountColumn() {
         val goal = GoalProgress(SavingsGoal("goal", "Synthetic goal", 10000, null), listOf(
             SavingsTransfer("one", "goal", 2500, today.toEpochDay()),
