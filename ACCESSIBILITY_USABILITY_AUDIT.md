@@ -89,3 +89,7 @@ Android TalkBack was off and system font scale 1.0 at audit inspection. Connecte
 - [ ] Moderated participant usability sessions only after consent/materials are reviewed; record anonymized facts and no real financial data. Use `USABILITY_TEST_PLAN.md`.
 
 Hosted PR #13 CI run 48999528907 passed debug and unsigned release builds, **66/66 JVM tests**, and lint (**0 errors / 20 warnings**); the connected emulator job was skipped by policy. The debug APK artifact was 61,521,121 bytes and build/test/lint reports were 68,258 bytes; both used five-day retention. The documentation follow-up commit was also verified by run 49001455793. Hosted lint adds one Gradle-wrapper version-availability warning relative to local lint (**19**). No warnings were suppressed. The later local physical rerun passed 69/69 as recorded above.
+
+### Final regression follow-up — 2026-12-13
+
+The Milestone 9.7.4 full physical suite passed **70/70**. The one additional test exercises generated populated CSV, so the accessibility-specific cases and their assertions remain unchanged. The earlier intermittent `VisualVerificationTest.amountLayoutsEnglish` no-hierarchy failure passed individually; its route now waits for each report destination before the next action. The physical TalkBack observations and absent Switch Access service status have not changed: full route traversal, system font scale changes, Switch Access, and participant usability remain pending. See `FINAL_REGRESSION_REPORT.md` for the current suite result and remaining checklist.

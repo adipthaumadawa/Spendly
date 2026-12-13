@@ -9,6 +9,8 @@ import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withTranslation
 import androidx.core.content.res.ResourcesCompat
 import com.spendly.app.R
 import com.spendly.app.domain.export.ExportReport
@@ -72,10 +74,9 @@ private class ReportPages(
     }
 
     private fun place(layout: StaticLayout, x: Int, top: Int) {
-        val saved = canvas.save()
-        canvas.translate(x.toFloat(), top.toFloat())
-        layout.draw(canvas)
-        canvas.restoreToCount(saved)
+        canvas.withTranslation(x.toFloat(), top.toFloat()) {
+            layout.draw(canvas)
+        }
     }
 
     private fun start() {
@@ -168,10 +169,10 @@ private class ReportPages(
                 val visible = cut - offset
                 var x = SIDE
                 for ((i, cell) in cells.withIndex()) {
-                    val saved = canvas.save()
-                    canvas.clipRect(x.toFloat(), (y + 5).toFloat(), (x + widths[i]).toFloat(), (y + 5 + visible).toFloat())
-                    place(cell, x + 7, y + 5 - offset)
-                    canvas.restoreToCount(saved)
+                    canvas.withClip(x.toFloat(), (y + 5).toFloat(),
+                        (x + widths[i]).toFloat(), (y + 5 + visible).toFloat()) {
+                        place(cell, x + 7, y + 5 - offset)
+                    }
                     x += widths[i]
                 }
                 offset = cut

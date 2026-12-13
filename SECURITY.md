@@ -40,6 +40,10 @@ PIN verification cancels any outstanding biometric prompt before fallback contin
 
 The [security audit](SECURITY_AUDIT.md) records the reviewed controls, storage-encryption assessment and device checks still outstanding.
 
+## Milestone 9.7.4 final regression review
+
+The final audit rechecked the exported manifest and existing tests for lock-gated reminder routing, amount-hidden export denial, private provider scope, read-only URI grants, explicit SAF save, CSV formula neutralization, and data deletion. No new security bypass was reproduced; this audit changed no authentication, permission, manifest, Room or data-retention behavior. `Dependabot` alerts are disabled for the repository, and the authenticated API did not permit an alert listing, so this audit does not claim a current automated vulnerability scan. Room remains unencrypted at the application level. Public release remains gated on owner review of storage protection, export disclosure, release signing, dependency advisories, and asset rights; see `RELEASE_READINESS.md`.
+
 ## GitHub Actions
 
 The CI workflows use read-only repository permissions, pinned action commits and checkout without persisted credentials. Artifacts are limited to debug builds, test and lint reports, and emulator process diagnostics from synthetic runs. CI uses unsigned release builds and receives no production signing keys. See [CI_CD.md](CI_CD.md).
