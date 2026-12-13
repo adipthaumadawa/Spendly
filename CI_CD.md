@@ -59,6 +59,18 @@ The documentation-only follow-up commit `0a62e1036d1240db3b6e1bb10f01985bb40bf15
 
 Local lint on the same application source snapshot was run offline with two workers. It completed with 0 errors and 10 warnings: four `PluralsCandidate`, two `UseKtx`, two `ExifInterface`, one `OldTargetApi`, and one `NewerVersionAvailable`. The hosted lint artifact reports those same 10 findings plus two `AndroidGradlePluginVersion` and eight `GradleDependency` findings. These additional findings are dependency/version availability checks, consistent with hosted lint having fresh online version metadata while the local comparison ran offline against cached metadata. They are reported rather than suppressed; dependency upgrades were not part of this CI milestone. This accounts for the different counts without indicating ten additional source-code defects.
 
+The later M9.7.3 local lint run reported 19 warnings on the unchanged build/dependency configuration: nine source/API/plural/KT extension findings and ten version-availability findings (AGP, dependencies, Kotlin plugin). The earlier offline count of 10 comprised those same nine source findings plus one Kotlin plugin version finding; refreshed metadata exposed nine additional AGP/dependency versions. This is not evidence of nine new application defects. The hosted M9.7.3 report had 20 warnings, adding one wrapper-version availability check. No warnings were suppressed.
+
 ## Milestone 9.7.1 physical-device verification
 
 The hosted emulator job remains opt-in and was skipped for PR #10; CI has not verified connected Android tests. Separately, local instrumentation on the authorized HONOR JDY-LX2 / Android 16 API 36 passed 63/63 tests with zero failures or skips in the Milestone 9.7.1 run. This physical-device result is documented in [PHYSICAL_DEVICE_TESTING.md](PHYSICAL_DEVICE_TESTING.md) and [TESTING.md](TESTING.md); it is not a hosted Actions result. Manual camera/OCR, live speech, biometric hardware prompts, actual notifications, assistive-technology checks, and human usability sessions remain unperformed.
+
+## Hosted verification for PR #13 — Milestone 9.7.3
+
+Run [48999528907](https://github.com/adipthaumadawa/Spendly/actions/runs/48999528907) completed successfully for commit `66456f1c3e0a4e1001e38f601097d749794d9cc1` on the standard Ubuntu 24.04 runner. The build/JVM/lint job took about **6 minutes 30 seconds**.
+
+- Wrapper/build setup, debug APK, unsigned release APK, JVM tests and Android lint all passed.
+- The uploaded XML reports confirm **66 JVM tests, 0 failures, 0 errors, 0 skipped**.
+- Hosted lint reported **0 errors and 20 warnings**. Local lint on this machine reported **0 errors and 19 warnings**; the hosted report adds the wrapper's Gradle-version-availability warning (`AndroidGradlePluginVersion`) because its version metadata is online/current. The other findings correspond to the same source/resource/dependency warnings. No warnings were suppressed.
+- `spendly-debug-apk` uploaded at **61,521,121 bytes**; `android-build-reports` uploaded at **68,258 bytes**. Both use the workflow's five-day retention. I inspected the report artifact from a temporary directory outside the repository.
+- The connected Android job was skipped by the opt-in workflow policy. The subsequent local physical connected rerun passed **69/69**; see [TESTING.md](TESTING.md) and [ACCESSIBILITY_USABILITY_AUDIT.md](ACCESSIBILITY_USABILITY_AUDIT.md).

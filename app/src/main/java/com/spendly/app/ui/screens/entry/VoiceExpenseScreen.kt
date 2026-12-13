@@ -227,7 +227,8 @@ internal fun VoiceExpenseScreen(
             SpendlyPrimaryButton(stringResource(R.string.continue_entry), review, Modifier.fillMaxWidth(),
                 enabled = transcript.isNotBlank(), minHeight = 52.dp)
         }
-        Surface(onClick = textInstead, enabled = !active, modifier = Modifier.fillMaxWidth(),
+        Surface(onClick = textInstead, enabled = !active,
+            modifier = Modifier.fillMaxWidth().semantics { role = Role.Button },
             shape = MaterialTheme.shapes.medium) {
             Box(Modifier.heightIn(min = 52.dp).padding(14.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.voice_use_text), textAlign = TextAlign.Center)

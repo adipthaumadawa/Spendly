@@ -455,7 +455,18 @@ class OnboardingTest {
         click("Add Expense")
         click("Text")
         compose.onNodeWithText("Expense description").performScrollTo().performTextInput("Bus fare $amount")
+        closeSoftKeyboard()
         click("Continue")
+        val reviewOpened = runCatching {
+            compose.waitUntil(6_000) {
+                compose.onAllNodesWithText("Review expense").fetchSemanticsNodes().size == 1
+            }
+        }.isSuccess
+        val draftAtFailure = runBlocking { ledger.draft.first() }
+        val operationAtFailure = ledger.operation.value
+        assertTrue("Review did not open after confirming the synthetic text draft. " +
+            "draft=$draftAtFailure, operation=$operationAtFailure, issue=${ledger.textIssue.value}\n" +
+            compose.onRoot().printToString(), reviewOpened)
         awaitText("Review expense")
     }
 

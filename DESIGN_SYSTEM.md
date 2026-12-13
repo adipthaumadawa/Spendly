@@ -72,6 +72,8 @@ Simple Home uses 52 dp minimum entry and income actions with 16 dp corners and t
 
 Transparent scaffold content takes the active background foreground. Selected chips take the secondary foreground and High contrast adds a visible outline. Shared loading uses localized status text and, unless Reduce motion is enabled, a compact progress indicator. The splash lockup is 300 × 225 in node `92:2739`. The 180 × 135 measurement in the artwork table describes a different instance. See [VISUAL_AUDIT.md](VISUAL_AUDIT.md) for verified viewport and asset licensing notes.
 
+Interactive receipt and voice controls keep visual scale separate from assistive semantics. Camera action is 64 dp, voice microphone is 96 dp, entry method cards are at least 88 dp high, and primary/manual actions use at least 48 dp. Clickable manual-entry and voice text-fallback surfaces expose a button role in addition to their localized visible label. Keep these hit regions at or above 48 dp when changing visual density.
+
 ### Keyboard and Activity accessibility
 
 Sentence entry supports keyboard Done and the visible Continue button through the same parsing and review action. Both clear field focus. The activity requests IME resizing and Compose applies its existing IME insets to scrollable content. Activity search keeps its localized label while a query is present. The Reports action has a 48 dp minimum height.
