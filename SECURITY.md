@@ -2,7 +2,7 @@
 
 ## Reporting a security concern
 
-Contact **spendly85@gmail.com** with a concise description and steps to reproduce. Do not include financial records, credentials, signing files, PINs, or unredacted logs. Please avoid posting unpatched vulnerability details in a public issue. No response-time commitment is made. This is the contact supplied by the project owner; it does not imply a staffed security response service.
+Contact **spendly85@gmail.com** with a concise description and steps to reproduce. The repository owner coordinates privacy requests and security reports on behalf of Spendly Group 07. Email correspondence, including the sender address, message and attachments, is handled by authorized team members and stored/processed through Gmail under [Google's Privacy Policy](https://policies.google.com/privacy). Do not include financial records, credentials, signing files, PINs, or unredacted logs. Please avoid posting unpatched vulnerability details in a public issue. No response-time commitment is made; this contact does not imply a staffed security response service.
 
 ## Application access
 

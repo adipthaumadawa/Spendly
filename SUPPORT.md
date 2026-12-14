@@ -1,6 +1,8 @@
 # Support and issue reporting — public-release draft
 
-Contact **spendly85@gmail.com** for support, privacy, or security questions. General issue reporting is through the official [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues) after the repository becomes public. No service-hours or response-time promise is made.
+Contact **spendly85@gmail.com** for direct support, privacy, or security questions. General issue reporting is through the official [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues) after the repository becomes public. The repository owner coordinates privacy requests for Spendly Group 07. No service-hours or response-time promise is made.
+
+Email sent to this Gmail address includes your sender address, message, and any attachments. The authorized team members handling the request may read it; Google provides the email service and handles its storage and processing under [Google's Privacy Policy](https://policies.google.com/privacy) and [Gmail privacy information](https://support.google.com/mail/answer/10434152). No fixed retention period for support correspondence has been established. The team uses messages only to respond, follow up where needed, and handle security or privacy concerns, subject to applicable obligations.
 
 Do not post vulnerability details publicly before a fix is available. The repository remains private until launch gates are complete, so the issue tracker is not yet available to external users.
 
@@ -13,6 +15,6 @@ Do not post vulnerability details publicly before a fix is available. The reposi
 
 ## What not to include
 
-Do not upload financial records, exported PDF/CSV reports, receipts, audio recordings, PINs, passwords, signing files, authentication tokens, or unredacted device logs. If a report appears to expose a security vulnerability, do not post exploit details publicly; use the security contact above.
+Do not upload financial records, exported PDF/CSV reports, receipts, audio recordings, PINs, passwords, signing files, authentication tokens, or unredacted device logs by email or issue. Do not include names, balances, transaction details, notification contents, device IDs, or other personal information in screenshots. If a report appears to expose a security vulnerability, do not post exploit details publicly; use the security contact above.
 
 The project has no published response-time commitment. Please keep reports factual and avoid attaching personal or financial information.
