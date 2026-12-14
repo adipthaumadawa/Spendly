@@ -16,7 +16,7 @@ Spendly began with the HCI work and original prototype by Spendly Group 07. The 
 
 ## Before publication
 
-Attach only the verified production-signed APK named `Spendly-v0.9.7.4-beta.apk` and its SHA-256 checksum/certificate fingerprint. Add final supported-Android/device notes, approved privacy-policy and support URLs, HCI group acknowledgement details, and applicable third-party notices. Do not publish this draft until owner identity/contact, Drive permissions, historical CI artifacts, signing, and final publication confirmation are complete.
+Attach only the verified production-signed APK named `Spendly-v0.9.7.4-beta.apk` and its SHA-256 checksum/certificate fingerprint. Add final supported-Android/device notes, the approved Privacy Policy URL, and applicable third-party notices. Do not publish this draft until publisher identity, policy approval, signing, historical author-email exposure decision, and final package review are complete. The owner reports approval of public group-level credit and original team assets; participant research remains excluded.
 
 ## Known limitations
 

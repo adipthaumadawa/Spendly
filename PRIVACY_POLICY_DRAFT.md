@@ -1,15 +1,15 @@
 # Spendly Privacy Policy — draft for owner/legal review
 
-**Not approved for publication.** Draft prepared 2026-12-14 from the current source and security documentation. Confirm every statement against the exact release binary and decide the data-controller identity, applicable jurisdictions, contact route, and effective date before publication. This is not legal advice.
+**Not approved for publication.** Draft prepared 2026-12-14 from the current source and security documentation. Confirm every statement against the exact release binary, identify the legal data controller, review applicable jurisdictions, and approve the final text before publication. Set the effective date to the actual publication date. This is not legal advice and has not received legal review.
 
-Publisher identity, privacy/support contact, effective date, group acknowledgement detail, Drive-permission remediation, and signed-package confirmation are consolidated in [`OWNER_RELEASE_CHECKLIST.md`](OWNER_RELEASE_CHECKLIST.md). This draft must remain unpublished until the privacy items are completed and reviewed.
+The remaining publisher identity, final policy approval, release signing, and package review are consolidated in [`OWNER_RELEASE_CHECKLIST.md`](OWNER_RELEASE_CHECKLIST.md). The owner supplied `adipthaumadawa@gmail.com` for privacy and security inquiries and selected GitHub Issues for general support. The research Drive locations were rechecked on 2026-12-14 and showed no anonymous public access. This draft must remain unpublished until the remaining privacy items are completed and reviewed.
 
-## Publisher and contact — unresolved
+## Publisher and contact — partially confirmed
 
-- App publisher/legal data controller: **to be supplied by the owner**.
-- Privacy contact: **to be supplied by the owner**. Do not invent or infer an email address or postal address.
-- Effective date: **to be set at approval**.
-- The repository is currently private; its GitHub Issues page is not a public support route.
+- App publisher/legal data controller: **owner confirmation required**. Do not infer a legal identity from the GitHub account or group name.
+- Privacy and security contact supplied by the owner: [adipthaumadawa@gmail.com](mailto:adipthaumadawa@gmail.com).
+- General support: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), available to the public only after repository visibility is changed.
+- Effective date: **set to the actual date this policy is published**; no publication date is claimed by this draft.
 
 ## Information Spendly stores
 
@@ -41,12 +41,12 @@ The reviewed source manifest has no Internet permission and the declared app dep
 
 ## Children, jurisdiction, and rights
 
-The intended audience is described in project materials as young adults, but no age-gating or jurisdiction-specific legal review is documented here. The owner must determine applicable age, consumer, privacy, and data-subject requirements before release. No rights request or privacy inquiry contact has been supplied.
+The intended audience is described in project materials as young adults, but no age-gating or jurisdiction-specific legal review is documented here. The owner must determine applicable age, consumer, privacy, and data-subject requirements before release. Privacy inquiries may be sent to the contact above; no response-time commitment is stated.
 
 ## Approval checklist
 
-- [ ] Identify the legal publisher/data controller and privacy contact.
+- [ ] Confirm the legal publisher/data controller and review the policy text.
 - [ ] Confirm local data, backup, deletion, cache, OCR, speech-provider and export behavior in the final release binary.
 - [ ] Review ML Kit, Android speech provider, Play Store, and applicable jurisdiction requirements.
-- [ ] Set effective date and publish the approved policy at a stable public URL.
+- [ ] Set the effective date to the actual publication date and publish the approved policy at a stable public URL.
 - [ ] Ensure Play listing and in-app disclosures match this policy.

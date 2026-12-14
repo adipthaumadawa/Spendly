@@ -1,8 +1,8 @@
 # Support and issue reporting — public-release draft
 
-The repository is currently private, so external users cannot yet use its issue tracker. No support email, service-hours commitment, or response-time promise has been provided; this document does not invent one.
+General support is through the official [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues) after the repository becomes public. No service-hours or response-time promise is made.
 
-After the owner enables public issue reporting, users should report reproducible software defects through the official Spendly GitHub Issues page: <https://github.com/adipthaumadawa/Spendly/issues>. This URL is not an active public support channel while the repository remains private.
+For privacy or security concerns, contact [adipthaumadawa@gmail.com](mailto:adipthaumadawa@gmail.com). Do not post vulnerability details publicly before a fix is available. The repository remains private until launch gates are complete, so the issue tracker is not yet available to external users.
 
 ## What to include in a report
 
@@ -13,6 +13,6 @@ After the owner enables public issue reporting, users should report reproducible
 
 ## What not to include
 
-Do not upload financial records, exported PDF/CSV reports, receipts, audio recordings, PINs, passwords, signing files, authentication tokens, or unredacted device logs. If a report appears to expose a security vulnerability, do not post exploit details publicly; the owner must publish a verified private security contact before inviting confidential reports.
+Do not upload financial records, exported PDF/CSV reports, receipts, audio recordings, PINs, passwords, signing files, authentication tokens, or unredacted device logs. If a report appears to expose a security vulnerability, do not post exploit details publicly; use the security contact above.
 
-Before a public release, the owner should review issue templates, privacy implications, moderation and response expectations, and a security-reporting contact.
+The project has no published response-time commitment. Please keep reports factual and avoid attaching personal or financial information.

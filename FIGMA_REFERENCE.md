@@ -2,7 +2,7 @@
 
 The editable `FINAL PROTOTYPE` page (`92:2219`) is the primary visual reference for native Kotlin and Jetpack Compose. The Figma MCP audit read the page inventory, text styles, layer properties, and reactions on core frames, and rendered the default English Home. The three locale sections are `MAIN LANGUAGE - En` (`92:8714`), `SINHALA LANGUAGE` (`92:22646`), and `TAMIL LANGUAGE` (`92:16213`). Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for measured values. [Editable page](https://www.figma.com/design/xMtRoNWCKQ6DOx6sLYTPcR/Untitled?node-id=92-2219)
 
-The original design is identified by Figma file key `xMtRoNWCKQ6DOx6sLYTPcR`; node IDs below and throughout `DESIGN_SYSTEM.md` map the reviewed frames. Internal Google Drive report/reference links are intentionally omitted from the current documentation because their sharing permissions require owner remediation; prior commit history is preserved. The team-approved design assets are included in the app as described in `ASSET_RIGHTS_INVENTORY.md`. This document does not include participant data or confidential research.
+The original design is identified by Figma file key `xMtRoNWCKQ6DOx6sLYTPcR`; node IDs below and throughout `DESIGN_SYSTEM.md` map the reviewed frames. Internal Google Drive report/reference links are omitted from current documentation; historical commits are preserved. On 2026-12-14, metadata for the four previously flagged research locations showed no anonymous public access. The team-approved design assets are included in the app as described in `ASSET_RIGHTS_INVENTORY.md`. This document does not include participant data or confidential research.
 
 ## Verified prototype navigation and states
 

@@ -2,7 +2,7 @@
 
 ## Original HCI project
 
-Spendly originated as the work of **Spendly Group 07**, the human-computer interaction team credited in the project submission materials. The group developed the product concept, HCI research, and original Figma prototype. The team-level credit is recorded here without inventing member names or an author order. The owner should provide the members' preferred public names and ordering before final release credits are published.
+Spendly originated as the work of **Spendly Group 07**, the human-computer interaction team credited in the project submission materials. The group developed the product concept, HCI research, and original Figma prototype. The owner approved this group-level acknowledgement for the beta; individual names and ordering are not asserted.
 
 ## Android application
 

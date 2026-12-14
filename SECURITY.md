@@ -1,5 +1,9 @@
 # Spendly security
 
+## Reporting a security concern
+
+Contact **adipthaumadawa@gmail.com** with a concise description and steps to reproduce. Do not include financial records, credentials, signing files, PINs, or unredacted logs. Please avoid posting unpatched vulnerability details in a public issue. No response-time commitment is made. This is the contact supplied by the project owner; it does not imply a staffed security response service.
+
 ## Application access
 
 App lock is optional and off by default. After app lock is enabled, cold launches require authentication with the four-digit PIN or configured biometrics. The app can lock as soon as it leaves the foreground or after 30 seconds, one minute, or five minutes of inactivity. Settings that change the PIN, timeout, biometric enrollment, or disable app lock require a fresh PIN. Successful biometric unlock opens the app but does not authorize those changes. Locking clears Penny’s in-memory conversation.
@@ -38,11 +42,11 @@ Saved and shared copies can be read outside Spendly’s app lock. A user-selecte
 
 PIN verification cancels any outstanding biometric prompt before fallback continues. Restored retry state still gates PIN entry. Stale receipt cleanup revokes the temporary camera URI grant before removing its file. Export saves recheck active access and the amount-visibility preference throughout the copy. A provider can retain bytes it already received.
 
-The [security audit](SECURITY_AUDIT.md) records the reviewed controls, storage-encryption assessment and device checks still outstanding.
+The [security audit](SECURITY_AUDIT.md) records the reviewed controls, storage-encryption assessment and device checks still outstanding. Privacy and security inquiries use the owner-supplied address above; general support is through [GitHub Issues](https://github.com/adipthaumadawa/Spendly/issues) once the repository is public.
 
 ## Milestone 9.7.4 final regression review
 
-The final audit rechecked the exported manifest and existing tests for lock-gated reminder routing, amount-hidden export denial, private provider scope, read-only URI grants, explicit SAF save, CSV formula neutralization, and data deletion. No new security bypass was reproduced; this audit changed no authentication, permission, manifest, Room or data-retention behavior. `Dependabot` alerts are disabled for the repository, and the authenticated API did not permit an alert listing, so this audit does not claim a current automated vulnerability scan. Room remains unencrypted at the application level. Public release remains gated on owner review of storage protection, export disclosure, release signing, dependency advisories, and asset rights; see `RELEASE_READINESS.md`.
+The final audit rechecked the exported manifest and existing tests for lock-gated reminder routing, amount-hidden export denial, private provider scope, read-only URI grants, explicit SAF save, CSV formula neutralization, and data deletion. No new security bypass was reproduced; this audit changed no authentication, permission, manifest, Room or data-retention behavior. `Dependabot` alerts are disabled for the repository, and the authenticated API did not permit an alert listing, so this audit does not claim a current automated vulnerability scan. Room remains unencrypted at the application level. Before public launch, review the storage and export disclosures, verify the signed package, and decide the public visibility of preserved author metadata; the Drive access review and team asset approval are documented in the release records.
 
 ## GitHub Actions
 
