@@ -4,4 +4,4 @@ The project owner confirmed on 2026-12-14 that the relevant team rights holders 
 
 Original Spendly/Figma art and screenshots have separate team-approved redistribution for the public repository and signed GitHub-release APK. Third-party material remains under its own upstream terms; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-The repository remains private and no public release has been made. Publisher/privacy contact details, review of the historical research links, artifact cleanup, and the signed package remain release gates.
+The repository remains private and no public release has been made. Publisher/privacy contact details, review of the historical research links, and the signed package remain release gates. Historical CI debug APK artifacts were cleared on 2026-12-14; verify zero remain immediately before repository publication.
