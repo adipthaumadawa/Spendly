@@ -39,7 +39,7 @@ The baseline debug APK measured 61,805,588 bytes and the unsigned release APK 55
 
 1. Production signing ownership and secure key custody must be decided by the owner; no key or signing credential was generated or supplied. The environment-backed Gradle path is prepared but has not signed an artifact.
 2. Generate and verify the release AAB/APK, signature, versioning, mapping file policy, minification and install/upgrade behavior on supported Android versions.
-3. Establish redistribution terms for original Figma illustrations and verify all third-party asset/font licenses for public distribution.
+3. The team has approved public redistribution of original Spendly designs, branding, artwork, and approved application screenshots; this approval is recorded in `ASSET_RIGHTS_INVENTORY.md`. Preserve that scope, and verify all separate third-party asset/font licenses and notices for public distribution.
 4. Complete public-facing privacy, data handling, support and deletion disclosures; accurately state that Room is not encrypted and no automatic cloud sync exists.
 5. Complete notice/terms packaging from the runtime inventory and obtain review of ML Kit and Android platform terms. The scoped OSV query is not a complete supply-chain audit; exact toolchain findings and mitigations are documented in `THIRD_PARTY_NOTICES.md`.
 6. Decide whether the remaining non-critical hardware, speech, broad accessibility and moderated usability work is acceptable to defer from this beta. The known cases are recorded below and in future roadmap items; do not describe them as passed.
