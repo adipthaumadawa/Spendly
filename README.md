@@ -2,6 +2,8 @@
 
 Spendly is an offline-first Android expense tracker for Sri Lankan young adults. It helps users record income and expenses in Sri Lankan rupees, understand spending patterns, and plan budgets and savings. The app supports English, Sinhala, and Tamil.
 
+> **Release status:** `v0.9.7.4 Beta` is the prepared target, not a published or downloadable build. This existing GitHub repository remains private. Team approval covers the original Spendly designs, branding, and approved screenshots; the signed APK and public repository have not been released. See [Release readiness](RELEASE_READINESS.md) and [owner actions](OWNER_RELEASE_CHECKLIST.md).
+
 ## Features
 
 - Record income and expenses, review details before saving, and search, filter, edit, or delete transactions.
@@ -35,15 +37,29 @@ Use **Add Expense → Voice** to start, stop, or retry a recording. The micropho
 
 The interface supports English, Sinhala, and Tamil. Speech recognition depends on the device and its installed models. The Pixel 5 Android 16 test emulator reported installed English (en-US) and no installed or downloadable Sinhala or Tamil models. Live microphone capture, remote recognition, and physical-device language coverage remain unverified. Use text entry if recognition is unavailable. If a transcript spells out an amount, enter it with digits before continuing or use manual entry.
 
+## Screenshots
+
+These captures come from isolated Compose screenshot fixtures using synthetic financial records and test-only in-memory storage; they contain no user ledger data. The owner reports team approval for publishing these app screenshots and original Spendly artwork. They contain no participant research materials.
+
+| Screen | Preview |
+| --- | --- |
+| Home with a large synthetic LKR balance | ![Home balance screenshot using an isolated synthetic fixture](docs/visual-audit/final-home-balance.png) |
+| Daily reports | ![Daily report screenshots using synthetic data](docs/visual-audit/final-daily-reports.png) |
+| Populated screens in English, Sinhala, and Tamil | ![Populated locale screenshots using synthetic data](docs/visual-audit/populated-locales.png) |
+
 ## Technology and architecture
 
 Spendly is a single-module Kotlin Android app built with Jetpack Compose and Material 3. Compose screens receive state from ViewModels. Repositories connect the UI to Room for the ledger and financial plans, and Preferences DataStore stores user settings. Domain code handles financial calculations, reports, and parsing. Monetary amounts use integer LKR minor units. Google ML Kit provides bundled on-device receipt OCR.
 
 See [Architecture](ARCHITECTURE.md) for data flow, schema, and offline behavior.
 
-## Build and run
+## Download and install
 
-1. Clone this private repository using an account with access.
+There is currently no public release download. Do not install an unsigned release artifact or a debug APK as a public beta. Once a signed beta is approved, this section will link to its GitHub Release and document the package version, supported Android range, SHA-256 checksum, and Android's install flow. See [Installation](INSTALLATION.md) for the prepared draft.
+
+## Build and run (developers)
+
+1. Clone this private repository using an account with access. Public source access is not enabled.
 2. Open the repository root in Android Studio. Use JDK 21 and install Android SDK 37. The Gradle wrapper supplies Gradle 9.4.1.
 3. Sync Gradle, then run the `app` configuration on an emulator or device running Android 7.0 (API 24) or later.
 
@@ -76,11 +92,15 @@ See [Roadmap](ROADMAP.md) for milestone details and [Testing](TESTING.md) for ve
 
 ## Contributions and AI use
 
-The repository is maintained under the `adipthaumadawa` GitHub account. Git history records commit attribution. The Android implementation follows the Spendly Figma prototype. Prototype and artwork credits depend on their original authorship and permissions.
+The repository and its existing commit history are maintained under the `adipthaumadawa` GitHub account. [Contributor acknowledgements](CONTRIBUTORS.md) credit Spendly Group 07 for the original HCI concept, research, and Figma prototype without inventing individual names. Existing Git author records are preserved.
 
-OpenAI Codex assisted with implementation, tests, and documentation. The app uses local rules, bundled OCR, and Android speech recognition. It does not call a generative AI service.
+Contribution and bug-reporting steps are in [CONTRIBUTING.md](CONTRIBUTING.md) and [SUPPORT.md](SUPPORT.md). The repository is currently private, and no separate privacy/support contact has been supplied; public contribution and issue handling must wait until the owner completes [the release checklist](OWNER_RELEASE_CHECKLIST.md).
 
-Bundled font notices are in [app/src/main/assets/licenses](app/src/main/assets/licenses). The Figma-derived artwork has no documented redistribution license in this repository.
+OpenAI Codex assisted with implementation, tests, and documentation under the project owner's direction. It is disclosed as an AI development tool, not as a human contributor or rights holder. The app uses local rules, bundled OCR, and Android speech recognition; it does not call a generative AI service.
+
+## Privacy and licensing
+
+The root [MIT license](LICENSE) applies only to the eligible source paths in [SOURCE_LICENSE_SCOPE.md](SOURCE_LICENSE_SCOPE.md), as approved by the project owner. It does not license design assets, screenshots, fonts, or dependencies. Team-owned Spendly artwork and the approved app screenshots have separate owner-approved public redistribution; participant information and confidential research are excluded. Third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), the [runtime metadata inventory](DEPENDENCY_LICENSE_INVENTORY.csv), and the app's [bundled font notices](app/src/main/assets/licenses/). The [Privacy Policy](PRIVACY_POLICY_DRAFT.md) remains a draft pending publisher/contact details and owner/legal review. The repository is not yet public; see [release readiness](RELEASE_READINESS.md) and [the owner checklist](OWNER_RELEASE_CHECKLIST.md).
 
 ## Functional audit
 
@@ -104,4 +124,4 @@ GitHub Actions verifies debug and unsigned release builds, JVM tests and Android
 
 On HONOR JDY-LX2 / Android 16, Milestone 9.7.4's complete connected suite passed **70/70 tests** with zero failures or skips (8m26s). This is a physical-device instrumentation result, not a hosted emulator run. The JVM suite passed **66/66**, debug and unsigned release builds passed, and local lint reported **0 errors / 17 warnings**. See [FINAL_REGRESSION_REPORT.md](FINAL_REGRESSION_REPORT.md) for exact conditions and [RELEASE_READINESS.md](RELEASE_READINESS.md) for release blockers.
 
-Milestone 9.7.2 physical checks are recorded in [MANUAL_HARDWARE_TEST_REPORT.md](MANUAL_HARDWARE_TEST_REPORT.md). Milestone 9.7.3 added localized accessibility semantics and recorded the earlier missing-hierarchy failures and their unreproduced trigger. Milestone 9.7.4's complete HONOR run passed 70/70. Its generated-file CSV test verifies multiple synthetic rows, exact amounts and formula-safe notes; the previously reported physical populated CSV remains inconclusive because that file could not be retrieved. Locked reminder tap, broad TalkBack/Switch Access, system font scaling, fluent-language review and participant usability remain pending. See [ACCESSIBILITY_USABILITY_AUDIT.md](ACCESSIBILITY_USABILITY_AUDIT.md), [FINAL_REGRESSION_REPORT.md](FINAL_REGRESSION_REPORT.md), and [USABILITY_TEST_PLAN.md](USABILITY_TEST_PLAN.md).
+Milestone 9.7.2 physical checks are recorded in [MANUAL_HARDWARE_TEST_REPORT.md](MANUAL_HARDWARE_TEST_REPORT.md). Milestone 9.7.3 added localized accessibility semantics and recorded the earlier missing-hierarchy failures and their unreproduced trigger. Milestone 9.7.4's complete HONOR run passed 70/70. On 2026-12-13, owner-observed physical checks verified a populated synthetic CSV and literal formula-like note, note exclusion, Sharesheet cancellation, a locked reminder tap preserving an active draft, reminder alarm restoration after reboot and a same-offset timezone change, largest Android text on Home/Report, representative TalkBack dialog focus, Light/Dark and High contrast, hidden-amount export blocking, and Sinhala/Tamil wording on representative screens. Full-app TalkBack, Switch Access (not installed on the HONOR), physical keyboard/D-pad, different-offset/DST and OEM battery effects, live speech support, professional translation/pronunciation review and participant usability remain outstanding. See [ACCESSIBILITY_USABILITY_AUDIT.md](ACCESSIBILITY_USABILITY_AUDIT.md), [FINAL_REGRESSION_REPORT.md](FINAL_REGRESSION_REPORT.md), [RELEASE_READINESS.md](RELEASE_READINESS.md), and [USABILITY_TEST_PLAN.md](USABILITY_TEST_PLAN.md).

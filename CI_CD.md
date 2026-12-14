@@ -15,10 +15,12 @@ The build checks the Gradle wrapper JAR, assembles a debug APK, runs the entire 
 
 ## Reports, security and storage
 
-- `spendly-debug-apk` contains the installable debug APK after the build job succeeds. No release upload or distribution is configured.
-- `android-build-reports` contains unit test HTML and XML and debug lint reports. `android-connected-reports` contains connected test HTML and XML and available emulator process diagnostics. The run page carries job logs. Uploaded artifacts expire after five days and are accessible through the private repository's permissions.
+- The public-release preparation removes the debug APK upload step. New workflow runs do not publish or retain an installable debug APK artifact. Historical runs still have `spendly-debug-apk` artifacts until their five-day retention expires; review and expire/delete them before changing repository visibility.
+- `android-build-reports` contains unit test HTML/XML and debug lint reports. `android-connected-reports` contains connected test HTML/XML and available emulator diagnostics. These are synthetic test outputs with five-day retention; inspect their contents before any repository visibility change. GitHub workflow artifacts are available to readers of the repository, so old artifacts must not be assumed private after public visibility is enabled.
 - The workflow uses `contents: read`, leaves checkout credentials out of Git configuration, and pins upstream actions by full commit SHA. The PR workflow uses the ordinary unprivileged PR event. No repository secret, signing credential, private database, receipt image, or device filesystem dump is passed to a job or artifact. The connected suite uses synthetic fixtures.
 - Gradle caches are writable on `main` for the build job and read-only on PRs and for the connected job. No paid runner label or external service is configured. Superseded runs are canceled per event and ref, with unrelated label events isolated. The build and emulator jobs stop after 20 and 25 minutes respectively. Neither uses more than two Gradle workers. [GitHub artifact action](https://github.com/actions/upload-artifact).
+
+The release-preparation branch changes artifact policy so CI keeps short-lived test/lint reports but no longer uploads debug APKs. Previously completed run records in this document still reflect the artifact contents and sizes at their recorded execution dates; they were not rewritten. The owner should clear remaining `spendly-debug-apk` artifacts before making the existing repository public. No production key or signed app package is provided to CI.
 
 ## Billing and branch protection
 
