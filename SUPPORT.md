@@ -1,8 +1,8 @@
 # Support and issue reporting — public-release draft
 
-General support is through the official [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues) after the repository becomes public. No service-hours or response-time promise is made.
+Contact **spendly85@gmail.com** for support, privacy, or security questions. General issue reporting is through the official [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues) after the repository becomes public. No service-hours or response-time promise is made.
 
-For privacy or security concerns, contact [adipthaumadawa@gmail.com](mailto:adipthaumadawa@gmail.com). Do not post vulnerability details publicly before a fix is available. The repository remains private until launch gates are complete, so the issue tracker is not yet available to external users.
+Do not post vulnerability details publicly before a fix is available. The repository remains private until launch gates are complete, so the issue tracker is not yet available to external users.
 
 ## What to include in a report
 

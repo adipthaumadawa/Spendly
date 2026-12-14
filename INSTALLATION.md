@@ -10,7 +10,7 @@ After the owner resolves the release gates, approves the final package, and publ
 2. Verify its published SHA-256 checksum and signing-certificate fingerprint against the release page.
 3. Open the downloaded APK on an Android device and follow Android's one-time prompt to allow installation from that source, if needed.
 4. Review the package name (`com.spendly.app`) and version in Android's installer before confirming.
-5. If Android reports a signature mismatch with an existing Spendly installation, stop. Do not uninstall or clear data to work around it; ask for help through the [Spendly issue tracker](https://github.com/adipthaumadawa/Spendly/issues) after it is public. Privacy or security questions can be sent to [adipthaumadawa@gmail.com](mailto:adipthaumadawa@gmail.com).
+5. If Android reports a signature mismatch with an existing Spendly installation, stop. Do not uninstall or clear data to work around it; ask for help through the [Spendly issue tracker](https://github.com/adipthaumadawa/Spendly/issues) after it is public or email [spendly85@gmail.com](mailto:spendly85@gmail.com).
 
 The final release must document its tested Android versions, file size, version code, signature fingerprint, and known limitations before these instructions are activated.
 

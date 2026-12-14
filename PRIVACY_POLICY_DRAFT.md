@@ -2,13 +2,15 @@
 
 **Not approved for publication.** Draft prepared 2026-12-14 from the current source and security documentation. Confirm every statement against the exact release binary, identify the legal data controller, review applicable jurisdictions, and approve the final text before publication. Set the effective date to the actual publication date. This is not legal advice and has not received legal review.
 
-The remaining publisher identity, final policy approval, release signing, and package review are consolidated in [`OWNER_RELEASE_CHECKLIST.md`](OWNER_RELEASE_CHECKLIST.md). The owner supplied `adipthaumadawa@gmail.com` for privacy and security inquiries and selected GitHub Issues for general support. The research Drive locations were rechecked on 2026-12-14 and showed no anonymous public access. This draft must remain unpublished until the remaining privacy items are completed and reviewed.
+The remaining publisher responsibility and legal-identity confirmation, final policy approval, release signing, and package review are consolidated in [`OWNER_RELEASE_CHECKLIST.md`](OWNER_RELEASE_CHECKLIST.md). The owner supplied `spendly85@gmail.com` for support, privacy and security inquiries, with GitHub Issues as the issue-reporting route after publication. The research Drive locations were rechecked on 2026-12-14 and showed no anonymous public access. This draft must remain unpublished until the remaining privacy items are completed and reviewed.
 
-## Publisher and contact — partially confirmed
+## Proposed publisher and contact — confirmation required
 
-- App publisher/legal data controller: **owner confirmation required**. Do not infer a legal identity from the GitHub account or group name.
-- Privacy and security contact supplied by the owner: [adipthaumadawa@gmail.com](mailto:adipthaumadawa@gmail.com).
-- General support: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), available to the public only after repository visibility is changed.
+- Proposed publisher name: **Spendly Group 07**, pending explicit agreement by all responsible members. The group is not described as a registered company or separate legal entity.
+- The owner proposes shared publisher responsibility among consenting Spendly Group 07 members. Each responsible person's legal identity and agreement must be confirmed before this policy is published. Do not infer that agreement from group membership.
+- Support, privacy and security contact supplied by the owner: [spendly85@gmail.com](mailto:spendly85@gmail.com).
+- General issue reporting: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), available to the public only after repository visibility is changed.
+- Country: Sri Lanka. This does not establish a legal publisher identity or substitute for jurisdiction-specific review.
 - Effective date: **set to the actual date this policy is published**; no publication date is claimed by this draft.
 
 ## Information Spendly stores
@@ -41,7 +43,7 @@ The reviewed source manifest has no Internet permission and the declared app dep
 
 ## Children, jurisdiction, and rights
 
-The intended audience is described in project materials as young adults, but no age-gating or jurisdiction-specific legal review is documented here. The owner must determine applicable age, consumer, privacy, and data-subject requirements before release. Privacy inquiries may be sent to the contact above; no response-time commitment is stated.
+The intended audience is described in project materials as young adults, but no age-gating or jurisdiction-specific legal review is documented here. The responsible publisher(s) must determine applicable age, consumer, privacy, and data-subject requirements before release. Inquiries may be sent to the contact above; no response-time commitment is stated.
 
 ## Approval checklist
 

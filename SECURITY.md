@@ -2,7 +2,7 @@
 
 ## Reporting a security concern
 
-Contact **adipthaumadawa@gmail.com** with a concise description and steps to reproduce. Do not include financial records, credentials, signing files, PINs, or unredacted logs. Please avoid posting unpatched vulnerability details in a public issue. No response-time commitment is made. This is the contact supplied by the project owner; it does not imply a staffed security response service.
+Contact **spendly85@gmail.com** with a concise description and steps to reproduce. Do not include financial records, credentials, signing files, PINs, or unredacted logs. Please avoid posting unpatched vulnerability details in a public issue. No response-time commitment is made. This is the contact supplied by the project owner; it does not imply a staffed security response service.
 
 ## Application access
 

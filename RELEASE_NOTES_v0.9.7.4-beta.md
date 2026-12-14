@@ -14,6 +14,8 @@
 
 Spendly began with the HCI work and original prototype by Spendly Group 07. The Android implementation and tests were produced by project contributors with OpenAI Codex assistance under the owner's direction; the app itself does not use generative AI. See [`CONTRIBUTORS.md`](CONTRIBUTORS.md) for attribution scope.
 
+Support, privacy and security contact: [spendly85@gmail.com](mailto:spendly85@gmail.com). General issue reporting: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), once public. The proposed publisher is Spendly Group 07, with shared responsibility among consenting members subject to confirmation of their agreement and responsible legal identities. The group is not a registered company or separate legal entity. Final Privacy Policy approval remains pending; no effective date or policy URL is claimed in this draft.
+
 ## Before publication
 
 Attach only the verified production-signed APK named `Spendly-v0.9.7.4-beta.apk` and its SHA-256 checksum/certificate fingerprint. Add final supported-Android/device notes, the approved Privacy Policy URL, and applicable third-party notices. Do not publish this draft until publisher identity, policy approval, signing, historical author-email exposure decision, and final package review are complete. The owner reports approval of public group-level credit and original team assets; participant research remains excluded.
