@@ -1,15 +1,17 @@
 # Spendly Privacy Policy — draft for owner/legal review
 
-**Not approved for publication.** Draft prepared 2026-12-14 from the current source and security documentation. Confirm every statement against the exact release binary, identify the legal data controller, review applicable jurisdictions, and approve the final text before publication. Set the effective date to the actual publication date. This is not legal advice and has not received legal review.
+**Draft for final owner review; not yet approved for publication.** Prepared 2026-12-14 from the current source and security documentation. Confirm every statement against the exact release binary, determine whether applicable requirements call for publishing the responsible members' legal names or another legal controller identity, review applicable jurisdictions, and approve the final text before publication. Set the effective date to the actual publication date. This is not legal advice and has not received legal review.
 
-The remaining publisher responsibility and legal-identity confirmation, final policy approval, release signing, and package review are consolidated in [`OWNER_RELEASE_CHECKLIST.md`](OWNER_RELEASE_CHECKLIST.md). The owner supplied `spendly85@gmail.com` for support, privacy and security inquiries, with GitHub Issues as the issue-reporting route after publication. The research Drive locations were rechecked on 2026-12-14 and showed no anonymous public access. This draft must remain unpublished until the remaining privacy items are completed and reviewed.
+The confirmed shared-responsibility arrangement, any legal-identity disclosure determination, final policy approval, release signing, and package review are consolidated in [`OWNER_RELEASE_CHECKLIST.md`](OWNER_RELEASE_CHECKLIST.md). The owner supplied `spendly85@gmail.com` for privacy and security inquiries and GitHub Issues for support and issue reporting after publication. The research Drive locations were rechecked on 2026-12-14 and showed no anonymous public access. This draft must remain unpublished until the remaining privacy items are completed and reviewed.
 
-## Proposed publisher and contact — confirmation required
+## Publisher and contact
 
-- Proposed publisher name: **Spendly Group 07**, pending explicit agreement by all responsible members. The group is not described as a registered company or separate legal entity.
-- The owner proposes shared publisher responsibility among consenting Spendly Group 07 members. Each responsible person's legal identity and agreement must be confirmed before this policy is published. Do not infer that agreement from group membership.
-- Support, privacy and security contact supplied by the owner: [spendly85@gmail.com](mailto:spendly85@gmail.com).
-- General issue reporting: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), available to the public only after repository visibility is changed.
+- Publisher designation: **Spendly Group 07**. All relevant members have explicitly agreed to shared publisher responsibility. The group is not a registered company or separate legal entity.
+- Developer: **Spendly Team**.
+- Privacy coordinator: **Repository owner**, who handles privacy-related requests and coordinates data-protection responsibilities on behalf of the team. The coordinator's legal name is not stated here.
+- Privacy and security contact: [spendly85@gmail.com](mailto:spendly85@gmail.com).
+- Support and general issue reporting: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), available to the public only after repository visibility is changed.
+- Legal controller identity: this draft does not assert that the group name identifies a legal person or determine which members qualify as controllers under applicable law. Before publication, establish whether the law applicable to the release requires one or more responsible members' legal names or another legal identity in the notice. Do not publish personal names without the responsible person's approval.
 - Country: Sri Lanka. This does not establish a legal publisher identity or substitute for jurisdiction-specific review.
 - Effective date: **set to the actual date this policy is published**; no publication date is claimed by this draft.
 
@@ -47,7 +49,8 @@ The intended audience is described in project materials as young adults, but no 
 
 ## Approval checklist
 
-- [ ] Confirm the legal publisher/data controller and review the policy text.
+- [ ] Determine with appropriate legal review whether the applicable law requires publication of responsible members' legal names or another controller identity; obtain approval before publishing any personal name.
+- [ ] Review and approve the policy text and confirm the privacy-coordinator description.
 - [ ] Confirm local data, backup, deletion, cache, OCR, speech-provider and export behavior in the final release binary.
 - [ ] Review ML Kit, Android speech provider, Play Store, and applicable jurisdiction requirements.
 - [ ] Set the effective date to the actual publication date and publish the approved policy at a stable public URL.

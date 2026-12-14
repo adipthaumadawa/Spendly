@@ -4,7 +4,7 @@
 
 Spendly originated as the work of **Spendly Group 07**, the human-computer interaction team credited in the project submission materials. The group developed the product concept, HCI research, and original Figma prototype. The owner approved this group-level acknowledgement for the beta; individual names and ordering are not asserted.
 
-The owner proposes shared publisher responsibility among consenting Spendly Group 07 members. This proposal is not evidence of unanimous agreement, does not identify the members' legal identities, and does not describe the group as a company or separate legal entity. Confirm the responsible members and their agreement before publication.
+All relevant Spendly Group 07 members have confirmed shared publisher responsibility. This group designation does not identify a registered company or separate legal entity, and does not by itself identify the natural or legal person(s) who may be controllers under applicable law. Legal-name disclosure remains subject to the applicable-law review and each person's approval.
 
 ## Android application
 
