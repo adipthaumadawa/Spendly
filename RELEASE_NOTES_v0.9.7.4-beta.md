@@ -22,7 +22,7 @@
 
 Spendly began with the HCI work and original prototype by Spendly Group 07. The Android implementation and tests were produced by project contributors with OpenAI Codex assistance under the owner's direction; the app itself does not use generative AI. See [`CONTRIBUTORS.md`](CONTRIBUTORS.md) for attribution scope.
 
-Direct support, privacy and security contact: [spendly85@gmail.com](mailto:spendly85@gmail.com). General issue reporting: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), once public. Publisher designation: Spendly Group 07; all relevant members confirmed shared publisher responsibility. The group is not a registered company or separate legal entity. Legal controller-identity review, email-retention practice, final Privacy Policy approval, encrypted signing-key backup confirmation, and the preserved Git author-email disclosure decision remain pending; no effective date or policy URL is claimed in this draft.
+Direct support, privacy and security contact: [spendly85@gmail.com](mailto:spendly85@gmail.com). General issue reporting: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), once public. Publisher designation: Spendly Group 07; all relevant members confirmed shared publisher responsibility. The group is not a registered company or separate legal entity. Legal controller-identity review, final Privacy Policy approval, encrypted signing-key backup confirmation, and the preserved Git author-email disclosure decision remain pending; the team retention policy for request emails is 90 days after resolution with specified exceptions. No effective date or policy URL is claimed in this draft.
 
 ## Before publication
 

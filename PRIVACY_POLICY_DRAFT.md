@@ -1,4 +1,4 @@
-## Spendly Privacy Policy
+# Spendly Privacy Policy
 
 **Draft — not approved for publication and not yet effective.**
 
@@ -42,7 +42,7 @@ An export is created only after an explicit save or share action. The Android do
 
 ## Contacting Spendly by email or GitHub Issues
 
-If you email `spendly85@gmail.com`, the privacy coordinator and team members authorized to handle the request may receive your sender address, message text and any attachments you choose to send. The mailbox is provided by Gmail; Google processes and stores email content under its own [Privacy Policy](https://policies.google.com/privacy) and [Gmail privacy information](https://support.google.com/mail/answer/10434152). Google may use service providers and infrastructure under its own terms. Spendly does not control Google's retention or processing locations. The Spendly team uses the correspondence to answer the request, follow up where needed and address security reports. The team has not established a fixed retention period for correspondence. Team-held copies are retained until deleted, subject to applicable recordkeeping obligations; Gmail applies its own retention and deletion behavior to the mailbox.
+If you email `spendly85@gmail.com`, the privacy coordinator and team members authorized to handle the request may receive your sender address, message text and any attachments you choose to send. The mailbox is provided by Gmail; Google processes and stores email content under its own [Privacy Policy](https://policies.google.com/privacy) and [Gmail privacy information](https://support.google.com/mail/answer/10434152). Google may use service providers and infrastructure under its own terms. Spendly does not control Google's retention or processing locations. The Spendly team uses the correspondence to answer the request, follow up where needed and address security reports. The Spendly team deletes team-controlled copies of request correspondence within 90 days after resolving the request. The team may retain correspondence longer while a matter remains unresolved or when retention is necessary for legitimate legal or security obligations. Gmail applies its own processing, retention and deletion practices to provider-controlled copies.
 
 GitHub Issues are public after launch. Reports may include the issue author's account identity, issue text and attachments and are processed by GitHub under GitHub's own privacy terms. Do not use a public issue for a private privacy request or security vulnerability.
 
