@@ -1,6 +1,14 @@
 # Spendly v0.9.7.4 Beta — proposed release notes
 
-**Draft only — not published.** Adopted target: `Spendly v0.9.7.4 Beta`, `versionName 0.9.7.4-beta`, `versionCode 90704`, proposed Git tag `v0.9.7.4-beta`. No tag, production-signed APK, or GitHub Release exists. The owner has authorized public distribution of the original team designs/branding and approved app screenshots; publication still awaits the release gates in `OWNER_RELEASE_CHECKLIST.md`.
+**Draft only — not published.** Target: `Spendly v0.9.7.4 Beta`, `versionName 0.9.7.4-beta`, `versionCode 90704`, Git tag `v0.9.7.4-beta`. The production-signed APK has been built and verified, but no tag or GitHub Release has been published. The existing repository remains private while publication gates in `OWNER_RELEASE_CHECKLIST.md` are unresolved. The owner approved public distribution of original team designs/branding and approved app screenshots.
+
+## Verified release artifact (2026-12-14; not yet distributed)
+
+- File: `Spendly-v0.9.7.4-beta.apk` (55,731,109 bytes).
+- SHA-256: `58db8b546c74269ebd8c9c99fe08fd7c6a685842370e84f94d05dde86224d22a`.
+- APK signature: verified with APK Signature Scheme v2; RSA 2048-bit signing certificate SHA-256: `0e94d3e9066c92fc85c4acecfe6d8f6d70314e8aa6209367d96b9b6ecd66043a`.
+- Package/version: `com.spendly.app`, `0.9.7.4-beta` / `90704`; minimum SDK 24, target SDK 36.
+- Device: the owner reports installation and successful manual launch/use on HONOR JDY-LX2 / Android 16 (API 36). ADB confirmed installed package metadata and that `MainActivity` resolves. This is a focused signed-release install/launch check, not a repeat of the full test suite.
 
 ## Highlights
 
@@ -14,11 +22,11 @@
 
 Spendly began with the HCI work and original prototype by Spendly Group 07. The Android implementation and tests were produced by project contributors with OpenAI Codex assistance under the owner's direction; the app itself does not use generative AI. See [`CONTRIBUTORS.md`](CONTRIBUTORS.md) for attribution scope.
 
-Direct support, privacy and security contact: [spendly85@gmail.com](mailto:spendly85@gmail.com). General issue reporting: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), once public. Publisher designation: Spendly Group 07; all relevant members confirmed shared publisher responsibility. The group is not a registered company or separate legal entity. Legal controller-identity review and final Privacy Policy approval remain pending; no effective date or policy URL is claimed in this draft.
+Direct support, privacy and security contact: [spendly85@gmail.com](mailto:spendly85@gmail.com). General issue reporting: the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues), once public. Publisher designation: Spendly Group 07; all relevant members confirmed shared publisher responsibility. The group is not a registered company or separate legal entity. Legal controller-identity review, email-retention practice, final Privacy Policy approval, encrypted signing-key backup confirmation, and the preserved Git author-email disclosure decision remain pending; no effective date or policy URL is claimed in this draft.
 
 ## Before publication
 
-Attach only the verified production-signed APK named `Spendly-v0.9.7.4-beta.apk` and its SHA-256 checksum/certificate fingerprint. Add final supported-Android/device notes, the approved Privacy Policy URL, and applicable third-party notices. Do not publish this draft until publisher identity, policy approval, signing, historical author-email exposure decision, and final package review are complete. The owner reports approval of public group-level credit and original team assets; participant research remains excluded.
+Attach only the verified production-signed APK named `Spendly-v0.9.7.4-beta.apk` and its SHA-256 checksum/certificate fingerprint. Add the approved Privacy Policy URL and applicable third-party notices. Do not publish until publisher/controller identification, policy and retention approval, signing-key backup confirmation, historical author-email exposure decision, and final package review are complete. The owner reports approval of public group-level credit and original team assets; participant research remains excluded.
 
 ## Known limitations
 

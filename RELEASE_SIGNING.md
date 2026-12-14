@@ -1,6 +1,6 @@
 # Android release signing preparation
 
-**The owner reports a production key has been created; no signed artifact has yet been built or verified.** The local keystore was observed at `$HOME/.local/share/spendly-signing/spendly-release.jks`, mode `600`, owned by the current user. Owner-reported alias is `spendly-release`, RSA 2048-bit, validity 10000 days, certificate subject `CN=Spendly, OU=Development, O=Spendly Group 07, C=LK`. The password-protected keystore and certificate have not been inspected because the owner must enter its password locally. The certificate's `O` field is metadata and does not represent Spendly Group 07 as a registered company or separate legal entity. The existing `release` build type remains unsigned for CI. A separate `publicRelease` build type reads four owner-managed environment variables and runs `verifyPublicReleaseSigning` before packaging.
+**The signed beta artifact has been built and verified.** The owner-controlled keystore is at `$HOME/.local/share/spendly-signing/spendly-release.jks`, mode `600`, owned by the current user; the owner reports alias `spendly-release`, RSA 2048-bit, validity 10000 days, and subject `CN=Spendly, OU=Development, O=Spendly Group 07, C=LK`. The supplied artifact independently verifies with APK Signature Scheme v2 and certificate SHA-256 `0e94d3e9066c92fc85c4acecfe6d8f6d70314e8aa6209367d96b9b6ecd66043a`. Its SHA-256 is `58db8b546c74269ebd8c9c99fe08fd7c6a685842370e84f94d05dde86224d22a`; package/version is `com.spendly.app`, `0.9.7.4-beta` / `90704`. The keystore password was not read or recorded in this review. The certificate's `O` field is metadata and does not represent Spendly Group 07 as a registered company or separate legal entity. The existing `release` build type remains unsigned for CI. A separate `publicRelease` build type reads four owner-managed environment variables and runs `verifyPublicReleaseSigning` before packaging.
 
 ## Distribution choice
 
@@ -39,7 +39,7 @@ Keep the keystore outside the repository and restrict it to the owner. The obser
 - `SPENDLY_SIGNING_KEY_ALIAS`
 - `SPENDLY_SIGNING_KEY_PASSWORD`
 
-The `prePublicReleaseBuild` lifecycle depends on a guard that fails if any value is absent or the keystore path is not a file. `assembleRelease` and existing CI continue to produce an unsigned verification artifact. `assemblePublicRelease` and `bundlePublicRelease` are the signed APK/AAB entry points. Neither has yet been run with the supplied key. The release-preparation version is `90704` / `0.9.7.4-beta`; no tag or artifact exists. `publicRelease` inherits the current release shrinking setting (`isMinifyEnabled = false`). Google Play is deferred; do not build an AAB for this beta.
+The `prePublicReleaseBuild` lifecycle depends on a guard that fails if any value is absent or the keystore path is not a file. `assembleRelease` and existing CI continue to produce an unsigned verification artifact. `assemblePublicRelease` and `bundlePublicRelease` are the signed APK/AAB entry points. The owner supplied a signed APK produced with the configured key; the exact APK was independently verified as described above. The release-preparation version is `90704` / `0.9.7.4-beta`; the artifact is built, but no tag or GitHub release exists. `publicRelease` inherits the current release shrinking setting (`isMinifyEnabled = false`). Google Play is deferred; do not build an AAB for this beta.
 
 ## Owner-side build and verification commands
 
@@ -58,7 +58,7 @@ export SPENDLY_SIGNING_KEY_ALIAS='spendly-release'
 unset SPENDLY_SIGNING_STORE_PASSWORD SPENDLY_SIGNING_KEY_PASSWORD SPENDLY_SIGNING_STORE_FILE SPENDLY_SIGNING_KEY_ALIAS
 ```
 
-The commands have not yet been run with the key. Expected APK output is under `app/build/outputs/apk/publicRelease/`. Verify before distribution:
+The supplied artifact is outside the repository in the owner-controlled release-staging directory as `Spendly-v0.9.7.4-beta.apk` and was re-verified on 2026-12-14. Its staged file mode is `600`; it is excluded from the repository. The following are reproduction and verification commands for a future rebuild; no rebuild was performed in this review:
 
 ```sh
 APK=app/build/outputs/apk/publicRelease/app-publicRelease.apk
@@ -73,12 +73,11 @@ For direct download, keep the generated output in the ignored build directory du
 
 Only upload the artifact selected for the confirmed channel. For a focused installation check, use a dedicated test device: if Spendly is absent, run `adb install "$APK"`; if an existing Spendly installation is already signed with this exact certificate, run `adb install -r "$APK"`. Then verify `adb shell dumpsys package com.spendly.app` and launch with `adb shell monkey -p com.spendly.app 1`. For an upgrade check, first install the signed 90704 build, create disposable synthetic data, then install a later incremented build with the same certificate using `adb install -r <next-signed.apk>` and verify launch/data continuity. Do not clear or uninstall a user's app to work around a signing mismatch. A production key must not enter CI.
 
-## Remaining owner verification before using signing
+## Remaining key-custody confirmation for publication
 
-1. The owner selected direct GitHub Release APK distribution for `0.9.7.4-beta` / `90704`; Google Play is deferred. Verify and back up the existing key; do not generate another.
-2. Owner supplies environment-backed inputs locally through hidden prompts. No password is requested through chat, hard-coded, or stored in repository files.
-3. Review the `publicRelease` guard and the separate unsigned CI path before using production credentials.
-4. Verify the signed APK manifest, certificate, checksum, package identity, output artifact, and install/upgrade path on a test device.
-5. Add only the public certificate fingerprint and APK SHA-256 to release notes after verification. Never publish private key material.
+1. The owner selected direct GitHub Release APK distribution for `0.9.7.4-beta` / `90704`; Google Play is deferred. The existing key must be retained; do not generate another.
+2. Confirm two independent encrypted backups and one restore check. Keep passwords separate from the encrypted media and never transmit them through chat.
+3. The signed APK manifest, certificate, checksum, package identity and focused HONOR install/launch have been verified. No full suite was repeated.
+4. Only the public certificate fingerprint and APK SHA-256 may appear in release materials. Never publish private key material.
 
-The Gradle signing configuration was prepared without reading, storing or transmitting credentials. The owner reports a key exists; it has not been used to produce a release artifact. The unsigned `release` output must not be distributed.
+The signed APK was installed on the owner's HONOR JDY-LX2 / Android 16 (API 36) device. The owner reports successful manual launch and normal use; ADB confirmed package version and MainActivity resolution. This focused check does not replace the earlier documented regression results or constitute a full release suite. The unsigned `release` output must not be distributed.
