@@ -22,17 +22,17 @@ keytool -list -v \
 
 Keep the keystore outside the repository and restrict it to the owner. The observed mode is `600`; retain restrictive file and parent-directory permissions. Never put the key or secret values in the repository, shell history, command-line arguments, repository `gradle.properties`, logs, GitHub Actions, issue reports, screenshots, or chat. The `publicRelease` guard checks that the configured keystore exists and is outside the repository, and does not print secret values.
 
-### Encrypted backup procedure
+### Owner-approved backup arrangement
 
-1. Prepare two separate owner-controlled offline media locations encrypted at rest. Do not use the repository or an unencrypted/shared folder.
-2. Copy the keystore to each location with owner-only file permissions. Keep the keystore password in a password manager separate from the backup media.
-3. Compare SHA-256 hashes of the original and copies locally. Keep hashes only in private owner records if desired; never copy the keystore itself into public records.
-4. Restore one copy to a temporary secure directory, check its mode, and run the `keytool -list -v` command above. Confirm the alias and certificate SHA-256 fingerprint match the original. Remove the temporary restored copy securely after verification.
-5. Keep the key and backup passwords separate, document the custodian, and include key loss/rotation response in the release procedure. A different signing identity generally cannot upgrade existing direct APK installations.
+The owner replaced the former two-offline-media requirement. Publication custody requires: (1) the owner-controlled original key; (2) an encrypted local backup; (3) a verified encrypted off-device backup in restricted personal storage; (4) an additional encrypted copy on a separate owner-controlled device; and (5) a successful restore verification. Do not describe online/restricted personal storage as offline storage. Keep each encrypted copy outside Git, with mode `600`; store its password separately in a password manager. Verify ciphertext and restored-key hashes locally, and confirm the alias and certificate fingerprint using the hidden `keytool` prompt. Do not publish local paths, ciphertext hashes, key material, or passwords.
+
+The owner reports a successful restore test for Backup 1. Current local evidence identifies an encrypted local copy, but both local backup paths are on the laptop's same NVMe partition and hash identically. No restricted off-device copy or separate owner-controlled-device copy was found in the paths/devices checked. A targeted Google Drive filename search returned no result; this does not establish that no copy exists in other services or locations. Therefore the revised custody requirements are not yet independently evidenced.
+
+Keep the key and backup passwords separate, document the custodian, and include key loss/rotation response in the release procedure. A different signing identity generally cannot upgrade existing direct APK installations.
 
 ### Current owner backup evidence (2026-12-14)
 
-The owner reports that Backup 1 was decrypted locally, matched the original keystore byte-for-byte, and passed `keytool` verification for alias `spendly-release` and certificate SHA-256 `0e94d3e9066c92fc85c4acecfe6d8f6d70314e8aa6209367d96b9b6ecd66043a`. Local checks found both encrypted files have identical SHA-256 hashes; packet metadata identifies AES-256 in CFB mode. The two files are in different folders on the same laptop NVMe filesystem, so they are duplicate copies, not independent offline media backups. Their modes were changed to `600`. The key remains unverified against a second independent storage medium; this is still a publication gate. The restore result is owner-reported, not independently repeated in this session.
+The owner reports that Backup 1 was decrypted locally, matched the original keystore byte-for-byte, and passed `keytool` verification for alias `spendly-release` and certificate SHA-256 `0e94d3e9066c92fc85c4acecfe6d8f6d70314e8aa6209367d96b9b6ecd66043a`. Local checks found both encrypted files have identical SHA-256 hashes; packet metadata identifies AES-256 in CFB mode. The two files are in different folders on the same laptop NVMe filesystem. Their modes are `600`. The restore result is owner-reported, not independently repeated in this session.
 
 ## Prepared Gradle configuration
 
@@ -80,7 +80,7 @@ Only upload the artifact selected for the confirmed channel. For a focused insta
 ## Remaining key-custody confirmation for publication
 
 1. The owner selected direct GitHub Release APK distribution for `0.9.7.4-beta` / `90704`; Google Play is deferred. The existing key must be retained; do not generate another.
-2. The owner reports one successful restore check and local verification confirms the encrypted copies are byte-identical, but both are on the same laptop disk. Before publication, put verified copies on two separate owner-controlled offline media locations; do not count separate folders on the same disk as independent backups. Keep passwords separate from the encrypted media and never transmit them through chat.
+2. Apply the owner's revised custody arrangement: keep the encrypted local copy, verify an encrypted off-device copy in restricted personal storage, and keep an additional encrypted copy on a separate owner-controlled device. The owner reports one successful restore check. Current evidence only confirms two byte-identical encrypted files on the laptop's same NVMe partition; those do not satisfy the off-device or separate-device parts. Do not describe online storage as offline. Keep passwords separate from the encrypted media and never transmit them through chat.
 3. The signed APK manifest, certificate, checksum, package identity and focused HONOR install/launch have been verified. No full suite was repeated.
 4. Only the public certificate fingerprint and APK SHA-256 may appear in release materials. Never publish private key material.
 
