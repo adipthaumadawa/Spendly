@@ -15,10 +15,12 @@ The build checks the Gradle wrapper JAR, assembles a debug APK, runs the entire 
 
 ## Reports, security and storage
 
-- `spendly-debug-apk` contains the installable debug APK after the build job succeeds. No release upload or distribution is configured.
-- `android-build-reports` contains unit test HTML and XML and debug lint reports. `android-connected-reports` contains connected test HTML and XML and available emulator process diagnostics. The run page carries job logs. Uploaded artifacts expire after five days and are accessible through the private repository's permissions.
+- The public-release preparation removes the debug APK upload step. New workflow runs do not publish or retain an installable debug APK artifact. The 14 active historical `spendly-debug-apk` artifacts were deleted on 2026-12-14; the GitHub artifacts API then reported zero active artifacts with that name. Recheck immediately before changing repository visibility. Short-lived test/lint reports remain and should be reviewed before publication.
+- `android-build-reports` contains unit test HTML/XML and debug lint reports. `android-connected-reports` contains connected test HTML/XML and available emulator diagnostics. These are synthetic test outputs with five-day retention; inspect their contents before any repository visibility change. GitHub workflow artifacts are available to readers of the repository, so old artifacts must not be assumed private after public visibility is enabled.
 - The workflow uses `contents: read`, leaves checkout credentials out of Git configuration, and pins upstream actions by full commit SHA. The PR workflow uses the ordinary unprivileged PR event. No repository secret, signing credential, private database, receipt image, or device filesystem dump is passed to a job or artifact. The connected suite uses synthetic fixtures.
 - Gradle caches are writable on `main` for the build job and read-only on PRs and for the connected job. No paid runner label or external service is configured. Superseded runs are canceled per event and ref, with unrelated label events isolated. The build and emulator jobs stop after 20 and 25 minutes respectively. Neither uses more than two Gradle workers. [GitHub artifact action](https://github.com/actions/upload-artifact).
+
+The release-preparation branch changes artifact policy so CI keeps short-lived test/lint reports but no longer uploads debug APKs. Previously completed run records in this document still reflect the artifact contents and sizes at their recorded execution dates; they were not rewritten. No production key or signed app package is provided to CI.
 
 ## Billing and branch protection
 
@@ -86,3 +88,14 @@ Hosted run [49071317973](https://github.com/adipthaumadawa/Spendly/actions/runs/
 - The connected Android job was **skipped by the opt-in policy**. The separate local HONOR JDY-LX2 / Android 16 API 36 connected run passed **70/70**; this is not hosted emulator verification.
 
 Local two-worker offline verification passed debug and unsigned release APK builds, 66/66 JVM tests and lint (0 errors / 17 warnings). The PDF Canvas `UseKtx` findings were addressed with scoped AndroidX helpers. No emulator was launched and no CI billing configuration was changed.
+
+## Public beta preparation — PR #15
+
+Hosted run [49221540929](https://github.com/adipthaumadawa/Spendly/actions/runs/49221540929) completed successfully on commit `1c1c53c4625cf693f17c261cca24325abb69bf8e`. The build/JVM/lint job took **4 minutes 59 seconds**; the workflow completed in about **5 minutes 1 second**.
+
+- Wrapper validation, debug APK assembly, unsigned release APK assembly, JVM tests and lint passed.
+- Uploaded XML confirms **66 JVM tests, 0 failures, 0 errors, 0 skipped**.
+- Lint reported **0 errors and 18 warnings**. No warning suppression or application dependency/toolchain change was made for this documentation-only release preparation.
+- The connected Android job was skipped by its opt-in policy.
+- The only artifact was `android-build-reports` (**66,057 bytes**, five-day retention). No installable APK was uploaded.
+- On 2026-12-14, the 14 active historical `spendly-debug-apk` artifacts were deleted with owner authorization; a subsequent API query returned zero active matching artifacts. Source, run records, reports, branches and commits were not deleted.

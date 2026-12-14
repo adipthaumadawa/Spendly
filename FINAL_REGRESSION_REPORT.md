@@ -16,8 +16,8 @@ The transient failures were test synchronization defects; they did not establish
 |---|---|---|
 | Low | `SpendlyShellTest.textSuggestionCanBeOverriddenAndSavedTransactionCanBeEditedAndDeleted` intermittently could not find Save Expense after text entry. | Dismiss IME, wait for Review, and assert the synthetic repository is still empty before explicit save. Individual rerun passed; final suite passed. No production defect established. |
 | Low | `VisualVerificationTest.amountLayoutsEnglish` once lost its Compose hierarchy while moving through report routes. | Added state-based waits for Activity content, report folders, the period chooser, and the daily report. Individual rerun passed; final suite passed. No fixed sleeps or retry wrapper added. |
-| Informational | Physical populated CSV file reported by the owner was not retrievable for content inspection. | No physical failure is claimed. Added a connected regression that inspects an actual generated private CSV file with synthetic expenses and income. Physical viewing of a populated SAF export remains pending. |
-| Informational | Physical notification tap while locked was not observed because the reminder disappeared before it could be tapped. | Existing authenticated pending-intent and active-draft tests pass. Device-level tap remains unverified; no bypass or publication change was made. |
+| Informational | The first physical populated CSV file reported by the owner was not retrievable for content inspection. | At that point no physical failure was claimed; the connected regression covered synthetic content. A separate owner-observed populated SAF export was subsequently opened in a spreadsheet on 2026-12-13; see the additional owner checks below. The earlier inaccessible file remains inconclusive. |
+| Informational | In the initial manual run, the physical reminder disappeared before it could be tapped. | No failure was inferred from that run. A later 2026-12-13 owner-observed test tapped a scheduled reminder while locked with a synthetic draft; authentication appeared first, the draft survived unlock, and queued reminder navigation proceeded after draft dismissal. Reboot/time-zone behavior remains unverified. |
 | Low | AndroidX canvas-extension lint suggestions in PDF drawing. | Replaced manual canvas save/restore and translate/clip pairs with scoped `withTranslation` and `withClip`; PDF visual and export tests pass. |
 
 No Critical or High defect was found in the audited paths. The earlier physical populated-CSV observation, unsupported offline speech model, missing Switch Access service, and missing broad human usability observations are limitations, not reproduced product defects.
@@ -76,14 +76,28 @@ The project is **ready for continued internal QA, but not ready for a public sta
 
 Pending human/device checklist:
 
-- Use a populated synthetic profile to save a CSV through the Android picker, retrieve that exact local file, open it in a spreadsheet/viewer, verify all rows and formula-like notes, and cancel a Sharesheet without sending externally.
-- With an isolated synthetic profile and active draft, tap a real reminder while Spendly is locked; verify authentication appears first and the draft/request is preserved.
-- Test reminder reboot/time-zone rescheduling and delivery under OEM battery management; Android delivery remains inexact.
-- Test camera permission denial and additional synthetic receipt ambiguity/rotation cases.
-- Test live speech for English, Sinhala, Tamil and mixed input only where the selected recognition provider reports support; no Sinhala/Tamil offline capability is claimed on the HONOR device. Check cancellation and remote-recognition consent.
-- Perform full physical TalkBack traversal (selected routes only were owner-observed), Switch Access on a device where it is installed, keyboard/D-pad navigation, Android system font scale changes, and high-contrast/display checks.
+- Verify the reminder alarm after Spendly resumes with its restored 8:00 PM preference. The owner confirmed the setting screen shows enabled at 8:00 PM; before opening the app ADB still showed the next-day 12:47 alarm, and the phone disconnected before the post-open ADB check. Under Run in background Off (Auto-launch/Secondary launch On), ADB recorded a reminder posted by 12:54 for a 12:47 target, and the owner saw it in the shade around 12:57. This single inexact delivery is not a guarantee. Reboot and same-offset zone-change alarm persistence passed; different-offset/DST and OEM battery-policy behavior remain incomplete. The active alarm window is one hour.
+- Test denial/retry inside the external camera provider and additional physical receipt ambiguity cases. Spendly delegates capture via Android `TakePicture` and declares no `CAMERA` permission, so app-level camera denial is not applicable.
+- Test live speech only if a supported recognition model/provider is available and consent is appropriate. The owner previously saw an offline-model-unavailable message and successfully used manual text; live speech was not verified and no remote-recognition consent was granted. No offline Sinhala/Tamil capability is claimed.
+- Perform full physical TalkBack traversal (representative export-dialog flow was owner-observed), Switch Access on a device where it is installed, keyboard/D-pad navigation, and broader screen-by-screen contrast/display checks. Largest system font scale was owner-checked on Home and daily Report without clipping; representative High contrast screens were also observed readable.
 - Ask fluent Sinhala and Tamil speakers to review wording and screen-reader pronunciation; automated string parity does not establish translation quality.
 - Run consent-based participant sessions with synthetic records and report observed results without inferring usability outcomes from developer testing.
+
+## Additional owner-observed release checks — 2026-12-13
+
+After this regression report, the owner completed a populated CSV export with a synthetic LKR 1.23 transaction and `=1+1` note. The CSV opened in a spreadsheet; the owner reported the formula-like note displayed literally. A second export with Include notes disabled retained the transaction row/value and omitted the note. The exact synthetic expense was deleted afterward. The exported file was not retrieved for independent byte-level inspection.
+
+The owner also observed the export confirmation and Android Sharesheet for an empty report, then pressed Back without selecting a recipient; the flow returned to Spendly. On the HONOR, the owner set Android font size to its largest option and checked Home and the daily Report; labels and amounts remained readable without clipping/overlap. ADB confirmed the prior system font scale of 1.0 was restored. These are bounded owner observations, not a complete usability or accessibility certification.
+
+The owner also completed a physical locked-reminder test with an active unsaved synthetic review draft: lock appeared before financial content, unlock restored the draft, and dismissing the draft allowed the queued reminder to navigate to Add Expense. This verifies that specific observed path; it does not cover reboot, timezone changes, or OEM battery restrictions.
+
+The owner also used TalkBack for a representative Reports → Export → Share route. Confirmation text/actions were understandable, Cancel returned focus to a usable Spendly control, and ADB afterward showed TalkBack disabled. This does not establish full-app TalkBack or Switch Access coverage.
+
+The owner compared the opposite Light/Dark theme on Home, Activity, and Reports, reported readable text and status cues in both, and restored the original theme. The owner also enabled Spendly High contrast, checked Home, Add Expense, and Reports for legibility and status cues, reported clear readable screens, and restored the prior preference. This is representative-screen observation rather than exhaustive contrast measurement.
+
+The owner enabled Hide amounts and observed masked Home/report amounts plus the export hidden notice with no Save/Share controls. The prior preference was restored; no report was produced or shared. This is a physical check of the sensitive export gate, in addition to connected regression coverage.
+
+The owner reviewed Sinhala and Tamil wording on Home, Add Expense, Reports, and Profile/Privacy and reported both natural and clear, then restored English. These are limited owner checks and do not replace professional translation or pronunciation review.
 
 ## Change list
 
