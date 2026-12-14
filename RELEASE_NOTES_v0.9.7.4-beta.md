@@ -26,7 +26,7 @@ Direct support, privacy and security contact: [spendly85@gmail.com](mailto:spend
 
 ## Before publication
 
-Attach only the verified production-signed APK named `Spendly-v0.9.7.4-beta.apk` and its SHA-256 checksum/certificate fingerprint. Before publication, verify the existing encrypted signing-key backups and restore check, set the policy effective date to the actual release date, and complete the final release preflight. The owner reports approval of public group-level credit and original team assets; participant research remains excluded.
+Attach only the verified production-signed APK named `Spendly-v0.9.7.4-beta.apk` and its SHA-256 checksum/certificate fingerprint. Before publication, verify the revised signing-key custody arrangement documented in `RELEASE_SIGNING.md`, set the policy effective date to the actual release date, and complete the final release preflight. The owner reports approval of public group-level credit and original team assets; participant research remains excluded.
 
 ## Known limitations
 
