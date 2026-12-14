@@ -6,15 +6,15 @@ Spendly's original source code and team-owned visual assets have separate terms;
 
 The font license texts are bundled in `app/src/main/assets/licenses/` and remain included as application assets. Retain those files in source and binary distributions.
 
-| Font | App files | Included notice and terms |
+| Font | Embedded version and app files | Included notice and source evidence |
 |---|---|---|
-| Abhaya Libre | `app/src/main/res/font/abhaya_*.ttf` | [`abhaya_libre.txt`](app/src/main/assets/licenses/abhaya_libre.txt), SIL Open Font License 1.1 |
-| Inter | `app/src/main/res/font/inter_*.otf` | [`inter.txt`](app/src/main/assets/licenses/inter.txt), includes OFL 1.1 and Apache 2.0 text as supplied by the packaged Debian copyright notice. Preserve both; the exact upstream binary version was not recorded with the font import. |
-| Noto Sans Tamil | `app/src/main/res/font/noto_sans_tamil.ttf` | [`noto_sans_tamil.txt`](app/src/main/assets/licenses/noto_sans_tamil.txt), SIL Open Font License 1.1 |
-| Noto Serif Tamil | `app/src/main/res/font/noto_serif_tamil.ttf` | [`noto_serif_tamil.txt`](app/src/main/assets/licenses/noto_serif_tamil.txt), SIL Open Font License 1.1 |
-| Playfair Display | `app/src/main/res/font/playfair_display.ttf` | [`playfair_display.txt`](app/src/main/assets/licenses/playfair_display.txt), SIL Open Font License 1.1; includes Reserved Font Name “Playfair Display”. |
+| Abhaya Libre | Version 1.050; `app/src/main/res/font/abhaya_*.ttf` | [`abhaya_libre.txt`](app/src/main/assets/licenses/abhaya_libre.txt), SIL Open Font License 1.1. Upstream project and OFL metadata: [Google Fonts Abhaya Libre](https://github.com/google/fonts/tree/main/ofl/abhayalibre). |
+| Inter | Version 4.001, build `git-9221beed3`; `app/src/main/res/font/inter_*.otf` | [`inter.txt`](app/src/main/assets/licenses/inter.txt) preserves the OFL 1.1 and Apache 2.0 texts from the packaged Debian copyright notice. The embedded build identifier matches the short upstream revision in [rsms/inter](https://github.com/rsms/inter/tree/9221beed3); keep both supplied notices with the binaries. |
+| Noto Sans Tamil | Version 2.004; `app/src/main/res/font/noto_sans_tamil.ttf` | [`noto_sans_tamil.txt`](app/src/main/assets/licenses/noto_sans_tamil.txt), SIL Open Font License 1.1. The [upstream Noto Tamil project](https://github.com/notofonts/tamil) documents v2.004 and OFL 1.1. |
+| Noto Serif Tamil | Version 2.004; `app/src/main/res/font/noto_serif_tamil.ttf` | [`noto_serif_tamil.txt`](app/src/main/assets/licenses/noto_serif_tamil.txt), SIL Open Font License 1.1. The [upstream Noto Tamil project](https://github.com/notofonts/tamil) documents v2.004 and OFL 1.1. |
+| Playfair Display | Version 1.203; `app/src/main/res/font/playfair_display.ttf` | [`playfair_display.txt`](app/src/main/assets/licenses/playfair_display.txt), SIL Open Font License 1.1 with Reserved Font Name “Playfair Display”. The [Google Fonts upstream record](https://github.com/google/fonts/tree/main/ofl/playfairdisplay) identifies the OFL and reserved name. |
 
-The available notices allow bundled-font redistribution under their stated terms. The exact imported font revisions should be identified if a future source update replaces these binaries. Do not modify a font and retain a reserved name unless its license permits it.
+The binary OpenType name tables were inspected locally to record embedded version/copyright metadata; no font file was modified. The checked-in license texts and upstream records establish the applicable redistribution notices for these versions. The inspection did not byte-compare each binary against an upstream archive, so retain the original files and re-check provenance if a font is replaced. Do not modify a font and retain a reserved name unless its license permits it.
 
 ## Resolved Android runtime components
 
