@@ -1,6 +1,6 @@
 # Public beta release plan
 
-**Preparation only.** The existing GitHub repository remains private. This plan does not change visibility, create a release tag, upload an APK, or publish a release.
+**Preparation only.** The existing GitHub repository remains private. This plan does not change visibility, create a release tag, upload an APK, or publish a release. The owner confirms the encrypted Drive backup is Restricted with no public link access; the connector could not independently read that item's sharing metadata.
 
 ## Approved release target
 
@@ -24,7 +24,7 @@
 
 1. **Research-link access control — remediated, recheck before launch.** On 2026-12-14, metadata for all four previously identified Drive locations showed only owner access and no `anyone` permission. Historical URLs remain in preserved Git commits, but the linked materials are no longer anonymously shared according to current metadata. This does not establish the complete collaborator roster or rule out previous access. Do not remove or alter historical commits.
 2. **Historical CI debug APK artifacts — cleared, recheck before visibility change.** The 14 active `spendly-debug-apk` artifacts were deleted on 2026-12-14 with owner authorization, and the artifacts API then reported zero active matches. Future workflow runs no longer upload debug APKs. Short-lived test/lint reports remain and should be reviewed again immediately before changing visibility.
-3. **Production signing — APK verified; revised backup arrangement not yet evidenced.** The supplied APK was independently verified on 2026-12-14 for signature, certificate, hash, package, version and SDK range; the owner reports successful HONOR installation and launch/use, with ADB package confirmation. The owner reports a successful restore test of Backup 1. Local checks show two byte-identical AES-256/CFB encrypted files on the laptop's same NVMe partition. The revised owner requirement also needs an encrypted off-device copy in restricted personal storage and an additional encrypted copy on a separate owner-controlled device; those were not found in the checked local paths, mounted devices, or targeted Drive filename search. Do not describe online storage as offline and never send passwords or key material through chat or Git.
+3. **Production signing — backup requirements owner-confirmed:** on 2026-12-15, the supplied APK was re-verified for signature, certificate, hash, package, version and SDK range; the owner reports successful HONOR installation and launch/use. The owner reports a successful restore test of Backup 1 and confirms the encrypted Drive backup folder and file are Restricted with no public link access. Local checks confirm the laptop encrypted copy, the owner-downloaded Drive candidate, and the separate HONOR-device copy have matching ciphertext. Two laptop copies share one filesystem. Drive access is owner-confirmed; connector metadata was unavailable. Do not describe online storage as offline and never publish passwords, key material, backup links, paths or hashes.
 4. **Responsible-party identification — owner designation recorded.** The owner designates Spendly Group 07, an unincorporated development team, as jointly responsible for publishing and operating Spendly; the repository owner coordinates privacy requests. The owner-approved policy identifies this designation, contact routes, Gmail handling, local storage, backup, export and deletion behavior. The document does not claim a legal determination of controller status or legal clearance. Set the effective date to the actual publication date.
 5. **Third-party notices — prepared for the reviewed graph.** All 121 resolved runtime artifacts have license/service-term declarations in artifact or parent POM metadata; no blank or unknown declaration was found in the checked inventory. Apache/BSD texts, all five bundled font notices, Android SDK terms and ML Kit terms are recorded. The supplied signed release APK contains all five bundled font-license assets. No mandatory redistribution omission was identified in this scoped review. This inventory is not legal advice or a complete binary SBOM. The separate build-tool advisory and mitigation are disclosed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 6. **HCI acknowledgement — resolved at group level.** The owner approved crediting Spendly Group 07; no individual names are inferred.
@@ -42,8 +42,8 @@
 
 ## Publication sequence after blockers
 
-1. Complete the remaining items in [`OWNER_RELEASE_CHECKLIST.md`](OWNER_RELEASE_CHECKLIST.md): verify an encrypted off-device copy in restricted personal storage and an additional encrypted copy on a separate owner-controlled device. The owner reports one successful restore check. Publisher designation, policy approval, history exposure and publication operations are already confirmed.
-2. Do not rebuild the signed APK. Retain the previously verified owner-staged artifact and confirm its recorded SHA-256 before upload.
-3. Immediately before publication, recheck current `main`, GitHub artifacts, Drive link access and repository history exposure; do not rewrite history.
-4. Set the Privacy Policy effective date to the actual publication date and perform the concise final package/repository preflight.
-5. After key-custody evidence and preflight are complete, carry out the already-authorized visibility change and GitHub prerelease through the existing repository. Do not create another repository or snapshot.
+1. Merge the reviewed documentation update and verify its expected CI checks; preserve all history.
+2. Do not rebuild the signed APK. Confirm the existing artifact and matching `.sha256` sidecar immediately before upload.
+3. Recheck current `main` and active GitHub artifacts; do not rewrite history.
+4. Confirm the Privacy Policy effective date matches the actual publication date. It is currently dated 15 December 2026.
+5. Carry out the already-authorized visibility change and GitHub prerelease through the existing repository. Do not create another repository or snapshot.

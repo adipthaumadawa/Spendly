@@ -2,7 +2,7 @@
 
 Spendly is an offline-first Android expense tracker for Sri Lankan young adults. It helps users record income and expenses in Sri Lankan rupees, understand spending patterns, and plan budgets and savings. The app supports English, Sinhala, and Tamil.
 
-> **Release status:** `v0.9.7.4 Beta` is the prepared target, not a published or downloadable build. This existing GitHub repository remains private. Team approval covers the original Spendly designs, branding, and approved screenshots; the signed APK and public repository have not been released. See [Release readiness](RELEASE_READINESS.md) and [owner actions](OWNER_RELEASE_CHECKLIST.md).
+> **Current release:** Spendly v0.9.7.4 Beta. Download the production-signed APK and checksum from the [official GitHub prerelease](https://github.com/adipthaumadawa/Spendly/releases/tag/v0.9.7.4-beta); review the [installation instructions](INSTALLATION.md) and [Privacy Policy](PRIVACY_POLICY.md).
 
 ## Features
 
@@ -55,7 +55,7 @@ See [Architecture](ARCHITECTURE.md) for data flow, schema, and offline behavior.
 
 ## Download and install
 
-There is currently no public release download. Do not install an unsigned release artifact or a debug APK as a public beta. Once a signed beta is approved, this section will link to its GitHub Release and document the package version, supported Android range, SHA-256 checksum, and Android's install flow. See [Installation](INSTALLATION.md) for the prepared draft.
+The signed beta package is prepared but is not downloadable until the GitHub prerelease is published. Do not install an unsigned release artifact or debug APK as the public beta. See [Installation](INSTALLATION.md) for the package identity, checksum, certificate fingerprint, and Android installation steps.
 
 ## Build and run (developers)
 
@@ -94,13 +94,13 @@ See [Roadmap](ROADMAP.md) for milestone details and [Testing](TESTING.md) for ve
 
 The repository and its existing commit history are maintained under the `adipthaumadawa` GitHub account. [Contributor acknowledgements](CONTRIBUTORS.md) credit Spendly Group 07 for the original HCI concept, research, and Figma prototype without inventing individual names. Existing Git author records are preserved.
 
-Contribution and issue-reporting steps are in [CONTRIBUTING.md](CONTRIBUTING.md) and [SUPPORT.md](SUPPORT.md). The repository is currently private. Contact [spendly85@gmail.com](mailto:spendly85@gmail.com) for direct support, privacy, or security matters; general issues use GitHub Issues after publication. Existing Git author records are preserved; their public-email exposure decision remains pending. All relevant Spendly Group 07 members confirmed shared publisher responsibility. The group is not a registered company or separate legal entity. The repository owner coordinates privacy requests and data-protection responsibilities on the team's behalf. See [the release checklist](OWNER_RELEASE_CHECKLIST.md) for the remaining legal-identity disclosure review.
+Contribution and issue-reporting steps are in [CONTRIBUTING.md](CONTRIBUTING.md) and [SUPPORT.md](SUPPORT.md). Contact [spendly85@gmail.com](mailto:spendly85@gmail.com) for direct support, privacy, or security matters; general issues use GitHub Issues. The owner approved public visibility of the historical commit-author email; existing commits and contributor attribution remain unchanged. Spendly Group 07 is an unincorporated development team whose members share publisher responsibility; it is not a registered company or separate legal entity. The repository owner coordinates privacy requests and data-protection responsibilities on the team's behalf.
 
 OpenAI Codex assisted with implementation, tests, and documentation under the project owner's direction. It is disclosed as an AI development tool, not as a human contributor or rights holder. The app uses local rules, bundled OCR, and Android speech recognition; it does not call a generative AI service.
 
 ## Privacy and licensing
 
-The root [MIT license](LICENSE) applies only to the eligible source paths in [SOURCE_LICENSE_SCOPE.md](SOURCE_LICENSE_SCOPE.md), as approved by the project owner. It does not license design assets, screenshots, fonts, or dependencies. Team-owned Spendly artwork and the approved app screenshots have separate owner-approved public redistribution; participant information and confidential research are excluded. Third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), the [runtime metadata inventory](DEPENDENCY_LICENSE_INVENTORY.csv), and the app's [bundled font notices](app/src/main/assets/licenses/). The [Privacy Policy](PRIVACY_POLICY_DRAFT.md) remains a draft pending confirmation of the legal publisher/data controller and final owner review; its effective date must be the actual publication date. The repository is not yet public; see [release readiness](RELEASE_READINESS.md) and [the owner checklist](OWNER_RELEASE_CHECKLIST.md).
+The root [MIT license](LICENSE) applies only to the eligible source paths in [SOURCE_LICENSE_SCOPE.md](SOURCE_LICENSE_SCOPE.md). It does not license design assets, screenshots, fonts, or dependencies. Team-owned Spendly artwork and approved app screenshots have separate owner-approved public redistribution; participant information and confidential research are excluded. Third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), the [runtime metadata inventory](DEPENDENCY_LICENSE_INVENTORY.csv), and the app's [bundled font notices](app/src/main/assets/licenses/). Read the [Privacy Policy](PRIVACY_POLICY.md) for the app's local data handling, optional device services, exports, and contact practices. Repository publication status and known limitations are documented in [Release readiness](RELEASE_READINESS.md).
 
 ## Functional audit
 

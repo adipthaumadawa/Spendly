@@ -1,6 +1,6 @@
-# Contributing to Spendly — draft
+# Contributing to Spendly
 
-Spendly's existing GitHub repository is currently private. After the owner enables public visibility, contributions to the eligible source paths will be governed by [`LICENSE`](LICENSE) and [`SOURCE_LICENSE_SCOPE.md`](SOURCE_LICENSE_SCOPE.md). That license does not cover design assets, screenshots, fonts, dependencies, or research materials.
+Contributions to the eligible source paths are governed by [`LICENSE`](LICENSE) and [`SOURCE_LICENSE_SCOPE.md`](SOURCE_LICENSE_SCOPE.md). That license does not cover design assets, screenshots, fonts, dependencies, or research materials.
 
 ## Before proposing a change
 
@@ -16,4 +16,4 @@ Spendly's existing GitHub repository is currently private. After the owner enabl
 - Do not modify Figma artwork or add new third-party assets without documented rights and attribution.
 - Do not include private signing keys or release passwords. Releases are owner-controlled.
 
-Public contribution intake starts only after the existing repository is made public and its issue/moderation and security-reporting routes are reviewed. Do not submit private research, participant data, personal financial records, signing credentials, or third-party assets without documented rights.
+The repository's [issue tracker](https://github.com/adipthaumadawa/Spendly/issues) is for public, non-sensitive reports. Do not submit private research, participant data, personal financial records, signing credentials, or third-party assets without documented rights. For private security or privacy reports, use [Spendly's contact information](SUPPORT.md).

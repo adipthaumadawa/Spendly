@@ -1,6 +1,6 @@
 # Spendly Privacy Policy
 
-**Owner-approved policy text. Effective on its first public release with Spendly v0.9.7.4-beta. No legal review or clearance is represented.**
+**Effective date: 15 December 2026.** This policy reflects the approved Spendly beta data practices. It is not a representation of legal review or clearance.
 
 ## Publisher and contacts
 
@@ -8,9 +8,8 @@
 - **Developer:** Spendly Team.
 - **Privacy coordinator:** the repository owner, who handles privacy-related requests and coordinates the team’s response on its behalf.
 - **Privacy, security and direct support contact:** [spendly85@gmail.com](mailto:spendly85@gmail.com).
-- **General issue reporting:** the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues). Issues are public after repository publication; do not post personal or financial information there.
+- **General issue reporting:** the [Spendly GitHub Issues page](https://github.com/adipthaumadawa/Spendly/issues). Issues are public; do not post personal or financial information there.
 - **Country:** Sri Lanka.
-- **Effective date:** the first public release date shown with this policy.
 
 ## Information handled by the Spendly app
 
