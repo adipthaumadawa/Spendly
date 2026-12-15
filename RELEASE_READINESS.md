@@ -1,10 +1,10 @@
 # Spendly release readiness
 
-Assessment date: 2026-12-14. This is an engineering readiness review, not a publication or legal approval.
+Assessment date: 2026-12-15. This is an engineering readiness review, not a publication or legal approval.
 
 ## Decision
 
-**Internal QA: ready on the documented baseline. Signed beta package: verified. Public beta: not yet publishable.** PR #17 is merged. On 2026-12-14, the supplied signed APK was verified for signature, certificate, package/version, SDK range, file size and SHA-256. The owner reports successful installation and launch/use on HONOR JDY-LX2 / Android 16 (API 36); ADB confirmed installed package metadata and MainActivity resolution. These focused release checks do not repeat the full suites. Hosted connected tests remain opt-in and were skipped. The repository remains private, with no public tag or release. Signing-key backup evidence and the final publication preflight remain outstanding.
+**Internal QA: ready on the documented baseline. Signed beta package: verified. Public beta: ready for publication after this release-preparation change is merged.** On 2026-12-15, the supplied APK was re-verified for signature, certificate, package/version, SDK range, file size and SHA-256. The owner reports successful installation and launch/use on HONOR JDY-LX2 / Android 16 (API 36); the prior ADB check confirmed installed package metadata and MainActivity resolution. These focused release checks do not repeat the full suites. Hosted connected tests remain opt-in and were skipped. The repository remains private with no public tag or release. The owner confirms the Google Drive backup folder/file are Restricted with no public link access; the connected Drive integration could not independently retrieve its metadata.
 
 ## Release configuration review
 
@@ -35,12 +35,12 @@ The two-worker offline verification command completed successfully:
 
 The baseline debug APK measured 61,805,588 bytes and the unsigned release APK 55,718,809 bytes. After applying beta version metadata, the local outputs measured 61,520,993 bytes and 55,718,821 bytes respectively; both are ignored build outputs. The version-only verification ran `:app:assembleDebug :app:assembleRelease` and passed in 27 seconds. `aapt dump badging` reported `com.spendly.app`, versionName `0.9.7.4-beta`, versionCode `90704`. This was a metadata/build check only; JVM, connected and lint suites were not rerun because no source behavior or dependencies changed. Full physical connected Android testing previously passed 70/70 on HONOR JDY-LX2 / Android 16 API 36. Hosted PR #14 run 49071317973 passed wrapper validation, debug/unsigned-release builds, 66 JVM tests and lint (0 errors / 18 warnings); its debug APK and test/lint report artifacts uploaded successfully with five-day retention. Hosted connected emulator tests remained skipped by policy. Details are in `CI_CD.md`.
 
-## Publication blockers for the beta
+## Publication checks and qualifications
 
-1. **Signing-key custody under revised owner requirement:** the owner replaced the earlier two-offline-media rule with an encrypted local copy, an encrypted off-device copy in restricted personal storage, an additional encrypted copy on a separate owner-controlled device, and successful restore verification. The owner reports one restore test. Local checks confirm two byte-identical AES-256/CFB encrypted files, mode `600`, both on the laptop's same NVMe partition. No restricted off-device copy or separate-device copy was found in the checked locations; this remains a publication blocker. No password or key material was accessed.
+1. **Drive backup access — owner confirmed:** the owner confirms the backup file and folder are Restricted and have no public link access. On 2026-12-15 ADB verified the HONOR-device ciphertext matches the local ciphertext; the owner-downloaded Drive candidate also matches and is mode `600`. The connected Drive integration did not return the item, so its permission metadata was not independently inspected. The owner reports successful restore verification. No password or key material was accessed.
 2. **Responsible-party identification — owner designation recorded:** the owner identifies Spendly Group 07, an unincorporated development team, as jointly responsible for publishing and operating Spendly. The repository owner coordinates privacy requests, and `spendly85@gmail.com` is the privacy contact. The owner-approved policy identifies this team and contact. This records the responsible party the owner designated; it is not a legal determination that the team has a separate legal personality or that the notice satisfies every applicable law.
 3. **History privacy — cleared by owner:** public visibility of the preserved author email was explicitly approved. History remains unchanged.
-4. **Final preflight:** review release notices and active GitHub artifacts again immediately before publication. The runtime-license inventory and scoped OSV query have documented coverage limits; see `THIRD_PARTY_NOTICES.md`. Original team designs, branding, artwork and approved screenshots have team approval for public redistribution; third-party assets retain their separate terms.
+4. **Final preflight:** recheck release notices and active GitHub artifacts immediately before publication. The runtime-license inventory and scoped OSV query have documented coverage limits; see `THIRD_PARTY_NOTICES.md`. Original team designs, branding, artwork and approved screenshots have team approval for public redistribution; third-party assets retain their separate terms.
 5. Non-critical hardware, speech, broad accessibility and moderated usability work has been deferred by the owner and is listed in the release notes. Earlier test results remain tied to their recorded commits; the signed package received only focused install/launch verification.
 
 ## Human-only release checklist
@@ -83,7 +83,7 @@ The owner approved publishing the existing repository and approved Spendly team 
 6. **Contributor acknowledgement — resolved at group level:** the owner approved “Spendly Group 07”; no individual names are inferred.
 7. **Commit-author privacy — cleared by owner:** public visibility of the preserved author email was explicitly approved. History remains unchanged.
 
-The one-place owner action list is [`OWNER_RELEASE_CHECKLIST.md`](OWNER_RELEASE_CHECKLIST.md). The detailed publication sequence is [`PUBLIC_RELEASE_PLAN.md`](PUBLIC_RELEASE_PLAN.md). Do not change repository visibility, create the tag, or upload a package until key backup evidence and the final publication preflight are complete. The owner has already confirmed the publisher designation, policy, historical author-email exposure and release channel; do not ask for those decisions again.
+The one-place owner action list is [`OWNER_RELEASE_CHECKLIST.md`](OWNER_RELEASE_CHECKLIST.md). The detailed publication sequence is [`PUBLIC_RELEASE_PLAN.md`](PUBLIC_RELEASE_PLAN.md). The owner has confirmed the publisher designation, policy, historical author-email and generic keystore-path exposure, backup custody, and release channel; do not ask for those decisions again.
 
 ### Non-critical work deferred beyond the beta
 

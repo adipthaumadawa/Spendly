@@ -1,23 +1,35 @@
-# Spendly installation instructions — release draft
+# Install Spendly v0.9.7.4 Beta
 
-**No public installable release is available yet.** The existing repository is private, and no production-signed APK or AAB has been produced or approved for distribution. Do not install `app-debug.apk` or `app-release-unsigned.apk` as the public beta.
+Once published, Spendly will be available as a signed APK through the [official GitHub prerelease](https://github.com/adipthaumadawa/Spendly/releases/tag/v0.9.7.4-beta). If the release page is not available, publication is still pending; do not download a debug or unsigned APK from CI.
 
-## Future direct APK installation
+## Package details
 
-After the owner resolves the release gates, approves the final package, and publishes the signed `v0.9.7.4 Beta` release (`versionName 0.9.7.4-beta`, `versionCode 90704`, tag `v0.9.7.4-beta`) in the existing Spendly GitHub repository:
+- Package: `com.spendly.app`
+- Version: `0.9.7.4-beta` (version code `90704`)
+- Minimum Android version: Android 7.0 (API 24)
+- APK: `Spendly-v0.9.7.4-beta.apk` (55,731,109 bytes)
+- SHA-256: `58db8b546c74269ebd8c9c99fe08fd7c6a685842370e84f94d05dde86224d22a`
+- Signing certificate SHA-256: `0e94d3e9066c92fc85c4acecfe6d8f6d70314e8aa6209367d96b9b6ecd66043a`
 
-1. Download the APK from the official Spendly GitHub Release page linked by the project owner.
-2. Verify its published SHA-256 checksum and signing-certificate fingerprint against the release page.
-3. Open the downloaded APK on an Android device and follow Android's one-time prompt to allow installation from that source, if needed.
-4. Review the package name (`com.spendly.app`) and version in Android's installer before confirming.
-5. If Android reports a signature mismatch with an existing Spendly installation, stop. Do not uninstall or clear data to work around it; ask for help through the [Spendly issue tracker](https://github.com/adipthaumadawa/Spendly/issues) after it is public or email [spendly85@gmail.com](mailto:spendly85@gmail.com).
+The matching checksum file is attached to the release. Verify the APK checksum and signing certificate fingerprint against these values before installation.
 
-The final release must document its tested Android versions, file size, version code, signature fingerprint, and known limitations before these instructions are activated.
+## Install on Android
 
-## Google Play installation
+1. Download the APK from the official release page above.
+2. Verify its SHA-256 checksum before opening it. On a computer, for example, run `sha256sum Spendly-v0.9.7.4-beta.apk` and compare the output with the value above.
+3. Open the downloaded APK on your Android device. Android may ask you to allow installation from the browser or file manager you used; grant that one-time permission only if you trust the source.
+4. Review the app name and package in Android's installer, then confirm installation.
 
-If the owner chooses Play distribution, users install from the official Play listing. The AAB is a store upload artifact and is not installed directly by ordinary users. The listing URL and supported-device details are pending the owner's distribution decision.
+Spendly's production signing key differs from development/debug keys. If Android reports a signature conflict with an existing development build, stop and contact [Spendly support](mailto:spendly85@gmail.com). Do not uninstall or clear existing app data just to bypass a signature mismatch. Back up any records you need before removing an existing installation; the app does not provide cloud synchronization.
+
+## Privacy and support
+
+Review the [Privacy Policy](PRIVACY_POLICY.md) before installation. Direct privacy, security, and support contact: [spendly85@gmail.com](mailto:spendly85@gmail.com). General issues can be reported through [GitHub Issues](https://github.com/adipthaumadawa/Spendly/issues). Do not include financial records, PINs, credentials, identifiable receipts, or unredacted logs in an issue.
+
+## Google Play
+
+Google Play distribution is deferred. The APK is for direct installation; there is no Play Store listing or AAB download for this beta.
 
 ## Developer build
 
-Developers with repository access can follow the source-build steps in `README.md`. A locally built debug APK is for development/testing only, has a different signature, and must not be presented as the public beta.
+Developers can build from source by following the instructions in `README.md`. Debug and unsigned release outputs are for development or verification only and are not the public beta.
